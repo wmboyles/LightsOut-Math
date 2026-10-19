@@ -22,8 +22,12 @@ import nullity2.PrimePowerOrder
 import nullity2.RamanujanSum
 import nullity2.SignedOrder
 import nullity2.SignedOrderPrimePower
+import nullity2.PrimePowerStabilization
+import nullity2.FiniteSupportStabilization
 
 /-! Import foundational, grid, Fibonacci-polynomial root, rank, and small-gcd
 results, odd-grid nullity and divisibility, Ore-gcd, LTE, prime-power orders,
-signed order, field-extension degrees and traces, and MCP results.
-`GridFibonacci` and `GridFibonacciRank` identify their cited assumptions. -/
+signed order, field-extension degrees and traces, prime-power and
+finite-support stabilization, and MCP results.
+`GridFibonacci`, `GridFibonacciRank`, and `PrimePowerStabilization` identify
+their cited assumptions. -/

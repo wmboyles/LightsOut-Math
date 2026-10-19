@@ -86,6 +86,14 @@ name = "nullity2.SignedOrderPrimePower"
 srcDir = "tex"
 
 [[lean_lib]]
+name = "nullity2.PrimePowerStabilization"
+srcDir = "tex"
+
+[[lean_lib]]
+name = "nullity2.FiniteSupportStabilization"
+srcDir = "tex"
+
+[[lean_lib]]
 name = "nullity2.FieldExtensionDegree"
 srcDir = "tex"
 
