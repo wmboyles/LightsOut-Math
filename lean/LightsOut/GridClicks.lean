@@ -1,5 +1,5 @@
-import nullity2.GridFive
-import nullity2.MostClicks
+import LightsOut.GridFive
+import LightsOut.MostClicks
 
 /-! Click bounds on square grids from quiet press patterns.
 

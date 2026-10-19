@@ -1,8 +1,8 @@
-import nullity2.GridFibonacciRank
-import nullity2.GridFibonacciFiniteGCD
-import nullity2.GridFibonacciFiniteRank
-import nullity2.GridNullityClicks
-import nullity2.GridSmallFibonacci
+import LightsOut.GridFibonacciRank
+import LightsOut.GridFibonacciFiniteGCD
+import LightsOut.GridFibonacciFiniteRank
+import LightsOut.GridNullityClicks
+import LightsOut.GridSmallFibonacci
 
 /-! The first even value not attained by square-grid nullity. -/
 

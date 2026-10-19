@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Field.ZMod
-import nullity2.Core
+import LightsOut.Core
 
 /-! The most clicks required to produce any solvable Lights Out configuration. -/
 

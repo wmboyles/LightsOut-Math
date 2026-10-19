@@ -1,5 +1,5 @@
-import nullity2.GridFibonacciCertificates
-import nullity2.OreGCD
+import LightsOut.GridFibonacciCertificates
+import LightsOut.OreGCD
 
 /-! Finite Fibonacci gcd certificates checked by packed coefficients.
 The masks were found using `code\polynomials.py`; Lean verifies their

@@ -1,5 +1,5 @@
 import Mathlib.Data.Nat.Factorization.Basic
-import nullity2.PrimePowerStabilization
+import LightsOut.PrimePowerStabilization
 
 /-! Finite-support variables, `S`-truncation, and order growth after
 truncation: Definition 4.18 and Lemma 4.19 (`orderGrowthTruncation`) of

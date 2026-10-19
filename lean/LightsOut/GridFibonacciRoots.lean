@@ -1,5 +1,5 @@
 import Mathlib.FieldTheory.IsAlgClosed.Basic
-import nullity2.GridFibonacci
+import LightsOut.GridFibonacci
 
 /-! Roots of Fibonacci polynomials over algebraically closed fields of
 characteristic two. -/

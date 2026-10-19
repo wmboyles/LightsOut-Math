@@ -2,7 +2,7 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import Mathlib.Algebra.Squarefree.Basic
 import Mathlib.RingTheory.Polynomial.Content
-import nullity2.Grid
+import LightsOut.Grid
 
 /-! Fibonacci-polynomial prediction of Lights Out grid nullity.
 

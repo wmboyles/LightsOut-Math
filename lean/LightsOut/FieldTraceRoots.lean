@@ -1,5 +1,5 @@
-import nullity2.FieldExtensionDegree
-import nullity2.FieldTrace
+import LightsOut.FieldExtensionDegree
+import LightsOut.FieldTrace
 
 /-! A trace of `ζ + ζ⁻¹` as a sum over signed powers of two. -/
 

@@ -1,5 +1,5 @@
-import nullity2.GridFibonacci
-import nullity2.OreGCD
+import LightsOut.GridFibonacci
+import LightsOut.OreGCD
 
 /-! Small square-grid nullities from explicit Fibonacci-polynomial gcds. -/
 

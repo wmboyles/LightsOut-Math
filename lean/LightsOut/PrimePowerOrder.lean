@@ -1,4 +1,4 @@
-import nullity2.LiftingTheExponent
+import LightsOut.LiftingTheExponent
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.FieldTheory.Finite.Basic
 

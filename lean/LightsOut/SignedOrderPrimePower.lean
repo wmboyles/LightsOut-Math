@@ -1,4 +1,4 @@
-import nullity2.SignedOrder
+import LightsOut.SignedOrder
 import Mathlib.RingTheory.ZMod.UnitsCyclic
 
 /-! Signed order of two modulo powers of an odd prime. -/

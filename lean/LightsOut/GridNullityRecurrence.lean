@@ -1,5 +1,5 @@
-import nullity2.OreGCD
-import nullity2.GridFibonacci
+import LightsOut.OreGCD
+import LightsOut.GridFibonacci
 import Mathlib.Data.Nat.Factorization.Basic
 
 /-! Odd-grid nullity recurrence and its two-adic corollary. -/

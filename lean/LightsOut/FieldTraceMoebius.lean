@@ -1,5 +1,5 @@
-import nullity2.FieldTraceRoots
-import nullity2.RamanujanSum
+import LightsOut.FieldTraceRoots
+import LightsOut.RamanujanSum
 
 /-! Corollary 4.11: a full signed-residue orbit gives the Möbius trace. -/
 

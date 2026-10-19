@@ -1,12 +1,12 @@
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.Tactic.NormNum.Prime
-import nullity2.FieldExtensionDegree
-import nullity2.FieldTraceMoebius
-import nullity2.GridFibonacciRoots
-import nullity2.GridNullityRecurrence
-import nullity2.GridSmallFibonacci
-import nullity2.PrimePowerOrder
-import nullity2.SignedOrderPrimePower
+import LightsOut.FieldExtensionDegree
+import LightsOut.FieldTraceMoebius
+import LightsOut.GridFibonacciRoots
+import LightsOut.GridNullityRecurrence
+import LightsOut.GridSmallFibonacci
+import LightsOut.PrimePowerOrder
+import LightsOut.SignedOrderPrimePower
 
 /-! Prime-power stabilization of square-grid nullity, Theorem 4.12 and
 Corollary 4.13 of `finite_fields.tex`. -/

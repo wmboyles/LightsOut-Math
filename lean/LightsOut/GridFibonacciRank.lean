@@ -1,4 +1,4 @@
-import nullity2.GridFibonacci
+import LightsOut.GridFibonacci
 
 /-! Rank of a nonzero polynomial in the Fibonacci-polynomial sequence. -/
 

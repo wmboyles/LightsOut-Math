@@ -1,4 +1,4 @@
-import nullity2.GridSmallFibonacci
+import LightsOut.GridSmallFibonacci
 
 /-! Two explicit quiet patterns on the five-by-five grid. Their span is the
 kernel by the Fibonacci-polynomial nullity formula. -/
