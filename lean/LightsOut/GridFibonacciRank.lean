@@ -6,18 +6,9 @@ namespace GridFibonacci
 
 open Polynomial
 
-/-- **External assumption (not proved in Lean):** every nonzero polynomial
-over `ZMod 2` divides a Fibonacci polynomial at a positive index.
-
-Hunziker, Machiavelo, and Park, "Chebyshev polynomials over finite fields
-and reversibility of σ-automata on square grids", *Theoretical Computer
-Science* 320 (2004), Corollary 2.8; see `finite_fields.tex`, Definition 3.5.
-The zero polynomial is excluded: `fib n ≠ 0` for `n > 0`. -/
-axiom exists_pos_fib_dvd (P : (ZMod 2)[X]) (hP : P ≠ 0) :
-    ∃ n : ℕ, 0 < n ∧ P ∣ fib n
-
 /-- Every polynomial divides some Fibonacci polynomial. For the zero
-polynomial the index is zero; nonzero polynomials have a positive witness. -/
+polynomial the index is zero; nonzero polynomials have a positive witness
+from `exists_pos_fib_dvd` in `LightsOut.Axioms`. -/
 theorem exists_fib_dvd (P : (ZMod 2)[X]) :
     ∃ n : ℕ, P ∣ fib n := by
   by_cases hP : P = 0

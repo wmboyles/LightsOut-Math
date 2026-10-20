@@ -2,26 +2,19 @@ import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import Mathlib.Algebra.Squarefree.Basic
 import Mathlib.RingTheory.Polynomial.Content
-import LightsOut.Grid
+import LightsOut.Axioms
 
 /-! Fibonacci-polynomial prediction of Lights Out grid nullity.
 
 The recurrence, four divisibility tests, and power-of-two factorization
-are proved below. The square-free root result, Fibonacci gcd identity,
-and identification of gcd degree with grid nullity are explicitly cited
-external assumptions, not Lean proofs.
+are proved below. The cited external assumptions (`fib_gcd`,
+`fib_odd_square_root_squarefree`, and `nullityGrid_eq_fibonacci_gcd_degree`)
+are declared in `LightsOut.Axioms`.
 -/
 
 namespace GridFibonacci
 
 open Polynomial
-
-/-- Fibonacci polynomials over `ZMod 2`: `f₀ = 0`, `f₁ = 1`, and
-`fₙ₊₂ = X * fₙ₊₁ + fₙ`. -/
-noncomputable def fib : ℕ → (ZMod 2)[X]
-  | 0 => 0
-  | 1 => 1
-  | n + 2 => X * fib (n + 1) + fib n
 
 @[simp] theorem fib_zero : fib 0 = 0 := rfl
 
@@ -105,17 +98,6 @@ theorem X_dvd_fib_shift_iff (n : ℕ) :
   rw [he, eval_one_fib, Nat.dvd_iff_mod_eq_zero]
   by_cases h : n % 3 = 0 <;> simp [h]
 
-/-- **External assumption (not proved in Lean):** strong divisibility of
-Fibonacci polynomials over `ZMod 2`, including the cases where an index is zero.
-
-Hunziker, Machiavelo, and Park, "Chebyshev polynomials over finite fields
-and reversibility of σ-automata on square grids", *Theoretical Computer
-Science* 320 (2004), Proposition 2.2; see also
-`finite_fields.tex`, Lemma `FibonacciDivisibility`.
--/
-axiom fib_gcd (m n : ℕ) :
-    gcd (fib m) (fib n) = fib (Nat.gcd m n)
-
 /-- The common divisors of two Fibonacci polynomials are exactly the
 divisors of the polynomial at the gcd index. This uses `fib_gcd`. -/
 theorem dvd_fib_gcd_iff (p : (ZMod 2)[X]) (m n : ℕ) :
@@ -160,19 +142,9 @@ theorem fib_odd_square (n : ℕ) :
   rw [(fib_double_pair n).2, add_sq]
   simp [CharTwo.two_eq_zero]
 
-/-- **External assumption (not proved in Lean):** the explicit square root
-of an odd-indexed Fibonacci polynomial is square-free.
-
-Hunziker, Machiavelo, and Park, "Chebyshev polynomials over finite fields
-and reversibility of σ-automata on square grids", *Theoretical Computer
-Science* 320 (2004), Proposition 2.11; see also `finite_fields.tex`,
-Lemma `SquareSquareFree`. The square identity itself is proved in
-`fib_odd_square`. -/
-axiom fib_odd_square_root_squarefree (n : ℕ) :
-    Squarefree (fib (n + 1) + fib n)
-
 /-- Lemma 1.5 of `finite_fields.tex`: every odd-indexed Fibonacci polynomial
-is the square of a square-free polynomial. The square-freeness is cited. -/
+is the square of a square-free polynomial. The square-freeness is cited in
+`LightsOut.Axioms`. -/
 theorem fib_odd_square_squarefree (n : ℕ) :
     ∃ p : (ZMod 2)[X], Squarefree p ∧ fib (2 * n + 1) = p ^ 2 :=
   ⟨_, fib_odd_square_root_squarefree n, fib_odd_square n⟩
@@ -260,11 +232,6 @@ theorem fib_succ_isMonicOfDegree (n : ℕ) :
 theorem fib_succ_ne_zero (n : ℕ) : fib (n + 1) ≠ 0 :=
   (fib_succ_isMonicOfDegree n).ne_zero
 
-/-- The degree predicted for an `n × m` grid by Sutner's gcd formula.
-The second polynomial is composed with `X + 1` over `ZMod 2`. -/
-noncomputable def gcdDegree (n m : ℕ) : ℕ :=
-  (gcd (fib (n + 1)) ((fib (m + 1)).comp (X + 1))).natDegree
-
 /-- A grid with no rows has predicted nullity zero. -/
 @[simp] theorem gcdDegree_zero_left (m : ℕ) : gcdDegree 0 m = 0 := by
   simp [gcdDegree]
@@ -302,19 +269,8 @@ theorem gcdDegree_le_tiled (n m k l : ℕ) (hk : 0 < k) (hl : 0 < l) :
 
 end GridFibonacci
 
-/-- **External assumption (not proved in Lean):** Sutner's rectangular-grid
-nullity formula over `ZMod 2`.
-
-K. Sutner, "σ-Automata and Chebyshev-Polynomials", *Theoretical Computer
-Science* 230 (2000), 49–73. The square-grid specialization is stated as
-Theorem 2.1 in W. Boyles, "Resolution to Sutner's Conjecture",
-https://arxiv.org/html/2202.09878v3 .
--/
-axiom nullityGrid_eq_fibonacci_gcd_degree (n m : ℕ) :
-    nullityGrid n m = GridFibonacci.gcdDegree n m
-
 /-- Square-grid specialization of Sutner's formula; depends on the external
-assumption `nullityGrid_eq_fibonacci_gcd_degree`. -/
+assumption `nullityGrid_eq_fibonacci_gcd_degree` in `LightsOut.Axioms`. -/
 theorem nullitySquare_eq_fibonacci_gcd_degree (n : ℕ) :
     nullitySquare n = GridFibonacci.gcdDegree n n :=
   nullityGrid_eq_fibonacci_gcd_degree n n
