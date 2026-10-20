@@ -13,12 +13,9 @@ import LightsOut.GridNullityRecurrence
 import LightsOut.GridNullityValues
 import LightsOut.GridNullityTwentySix
 import LightsOut.FieldExtensionDegree
-import LightsOut.FieldTrace
 import LightsOut.FieldTraceRoots
-import LightsOut.FieldTraceMoebius
 import LightsOut.LiftingTheExponent
 import LightsOut.MostClicks
-import LightsOut.OreGCD
 import LightsOut.PrimePowerOrder
 import LightsOut.RamanujanSum
 import LightsOut.SignedOrder

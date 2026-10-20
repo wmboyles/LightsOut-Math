@@ -1,5 +1,4 @@
 import LightsOut.GridFibonacci
-import LightsOut.OreGCD
 
 /-! Small square-grid nullities from explicit Fibonacci-polynomial gcds. -/
 
@@ -11,7 +10,7 @@ private theorem gcd_X_add_one_pow_X_pow (a b : ℕ) :
     gcd ((X + 1 : (ZMod 2)[X]) ^ a) (X ^ b) = 1 := by
   have hcop : IsCoprime (X + 1 : (ZMod 2)[X]) X :=
     ⟨1, 1, by simp [add_comm, add_left_comm, CharTwo.add_self_eq_zero]⟩
-  exact OreGCD.gcd_eq_one_of_isCoprime hcop.pow
+  exact gcd_eq_one_of_isCoprime hcop.pow
 
 /-- The third Fibonacci polynomial and its translate are coprime. -/
 theorem gcd_fib_three :
@@ -19,7 +18,7 @@ theorem gcd_fib_three :
   have hthree : fib 3 = (X + 1 : (ZMod 2)[X]) ^ 2 := by
     rw [fib_three]
     simp [add_sq, CharTwo.two_eq_zero]
-  rw [hthree, pow_comp, OreGCD.comp_X_add_one_self, gcd_X_add_one_pow_X_pow]
+  rw [hthree, pow_comp, comp_X_add_one_self, gcd_X_add_one_pow_X_pow]
 
 /-- The two-by-two nullity follows from the polynomial gcd formula. -/
 theorem nullitySquare_two_via_fibonacci : nullitySquare 2 = 0 := by
@@ -49,7 +48,7 @@ theorem fib_five_shift :
 theorem gcd_fib_five :
     gcd (fib 5) ((fib 5).comp (X + 1)) = fib 5 := by
   rw [fib_five_shift]
-  exact (gcd_eq_left_iff _ _ (OreGCD.normalize_f2_poly _)).mpr (dvd_refl _)
+  exact (gcd_eq_left_iff _ _ (normalize_f2_poly _)).mpr (dvd_refl _)
 
 /-- The six-by-six Fibonacci gcd has degree two. Its two residual
 factors are coprime: `(X + 1)^3` and `X^3`. -/
@@ -68,9 +67,9 @@ theorem gcd_fib_six :
     ring
   have hshift : (fib 6).comp (X + 1) =
       (X * (X + 1) : (ZMod 2)[X]) * X ^ 3 := by
-    rw [hsix, mul_comp, pow_comp, X_comp, OreGCD.comp_X_add_one_self]
+    rw [hsix, mul_comp, pow_comp, X_comp, comp_X_add_one_self]
     ring
-  rw [hshift, hfactor, gcd_mul_left, OreGCD.normalize_f2_poly,
+  rw [hshift, hfactor, gcd_mul_left, normalize_f2_poly,
     gcd_X_add_one_pow_X_pow, mul_one]
 
 /-- The short five-by-five nullity calculation via Sutner's cited formula. -/
@@ -108,7 +107,7 @@ theorem rankFifteenFactor_shift :
 
 theorem rankSeventeenFactor_shift :
     rankSeventeenFactor.comp (X + 1) = rankFifteenFactor := by
-  rw [← rankFifteenFactor_shift, comp_assoc, OreGCD.comp_X_add_one_self, comp_X]
+  rw [← rankFifteenFactor_shift, comp_assoc, comp_X_add_one_self, comp_X]
 
 /-- A square-root factorization of `f₁₅` through `f₅`. -/
 theorem fib_fifteen_factor :
@@ -149,7 +148,7 @@ theorem gcd_fib_fifteen :
   have hshift :
       ((X + 1) * rankFifteenFactor : (ZMod 2)[X]).comp (X + 1) =
         X * rankSeventeenFactor := by
-    rw [mul_comp, OreGCD.comp_X_add_one_self, rankFifteenFactor_shift]
+    rw [mul_comp, comp_X_add_one_self, rankFifteenFactor_shift]
   have hcop : IsCoprime
       ((X + 1) * rankFifteenFactor : (ZMod 2)[X])
       (X * rankSeventeenFactor) := by
@@ -164,12 +163,12 @@ theorem gcd_fib_fifteen :
   have hgcd : gcd
       (((X + 1) * rankFifteenFactor : (ZMod 2)[X]) ^ 2)
       ((X * rankSeventeenFactor) ^ 2) = 1 :=
-    OreGCD.gcd_eq_one_of_isCoprime hcop.pow
+    gcd_eq_one_of_isCoprime hcop.pow
   have htranslated : (fib 15).comp (X + 1) =
       fib 5 * (X * rankSeventeenFactor) ^ 2 := by
     rw [fib_fifteen_factor, mul_comp, pow_comp, fib_five_shift, hshift]
   rw [htranslated, fib_fifteen_factor, gcd_mul_left,
-    OreGCD.normalize_f2_poly, hgcd, mul_one]
+    normalize_f2_poly, hgcd, mul_one]
 
 theorem nullitySquare_fourteen_via_fibonacci : nullitySquare 14 = 4 := by
   rw [nullitySquare_eq_fibonacci_gcd_degree]

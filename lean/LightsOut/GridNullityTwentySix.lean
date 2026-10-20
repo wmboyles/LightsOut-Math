@@ -661,7 +661,7 @@ theorem odd_three_nullity_ne_twelve (b : ℕ) (hb : Odd b) (hb3 : 3 ∣ b) :
   have hshift : H.comp (X + 1) = H :=
     GridNullityValues.gcd_shift_invariant R
   have hG : H ^ 2 = gcd (fib b) ((fib b).comp (X + 1)) := by
-    rw [hindex, fib_odd_square, pow_comp, OreGCD.gcd_sq_f2_polynomial]
+    rw [hindex, fib_odd_square, pow_comp, gcd_sq_f2_polynomial]
   have hbm : b - 1 + 1 = b := by omega
   have hHdegree : H.natDegree = 6 := by
     have hd : (H ^ 2).natDegree = 12 := by

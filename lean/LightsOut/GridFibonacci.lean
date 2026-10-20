@@ -1,6 +1,7 @@
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Algebra.Polynomial.Degree.IsMonicOfDegree
 import Mathlib.Algebra.Squarefree.Basic
+import Mathlib.RingTheory.Polynomial.Chebyshev
 import Mathlib.RingTheory.Polynomial.Content
 import LightsOut.Axioms
 
@@ -16,12 +17,64 @@ namespace GridFibonacci
 
 open Polynomial
 
+/-- Every polynomial over `ZMod 2` is already normalized, including zero. -/
+theorem normalize_f2_poly (p : (ZMod 2)[X]) : normalize p = p := by
+  by_cases hp : p = 0
+  · subst p; simp
+  · apply Polynomial.Monic.normalize_eq_self
+    have hbit : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
+    exact hbit p.leadingCoeff (Polynomial.leadingCoeff_ne_zero.mpr hp)
+
+/-- Coprime polynomials over `ZMod 2` have normalized `gcd` equal to `1`. -/
+theorem gcd_eq_one_of_isCoprime {P Q : (ZMod 2)[X]} (h : IsCoprime P Q) :
+    gcd P Q = 1 :=
+  (normalize_gcd P Q).symm.trans
+    (normalize_eq_one.mpr
+      (h.isUnit_of_dvd' (gcd_dvd_left P Q) (gcd_dvd_right P Q)))
+
+/-- Composing `X + 1` with itself over `ZMod 2` gives `X`. -/
+@[simp] theorem comp_X_add_one_self :
+    (X + 1 : (ZMod 2)[X]).comp (X + 1) = X := by
+  simp [add_assoc, CharTwo.add_self_eq_zero]
+
+/-- Gcd commutes with squaring over `ZMod 2[X]`, proved directly from
+Mathlib's `extract_gcd`, `gcd_pow_left_dvd_pow_gcd`, and `gcd_pow_right_dvd_pow_gcd`. -/
+theorem gcd_sq_f2_polynomial (P Q : (ZMod 2)[X]) :
+    gcd (P ^ 2) (Q ^ 2) = (gcd P Q) ^ 2 := by
+  obtain ⟨P', Q', hP, hQ, hu⟩ := extract_gcd P Q
+  have hu2 : IsUnit (gcd (P' ^ 2) (Q' ^ 2)) :=
+    isUnit_of_dvd_unit
+      (gcd_pow_left_dvd_pow_gcd.trans
+        (pow_dvd_pow_of_dvd gcd_pow_right_dvd_pow_gcd 2))
+      ((hu.pow 2).pow 2)
+  have h1 : gcd (P' ^ 2) (Q' ^ 2) = 1 :=
+    (normalize_gcd _ _).symm.trans (normalize_eq_one.mpr hu2)
+  calc
+    gcd (P ^ 2) (Q ^ 2) =
+        gcd ((gcd P Q) ^ 2 * P' ^ 2) ((gcd P Q) ^ 2 * Q' ^ 2) := by
+      rw [← mul_pow, ← mul_pow, ← hP, ← hQ]
+    _ = (gcd P Q) ^ 2 := by
+      rw [gcd_mul_left, normalize_f2_poly, h1, mul_one]
+
 @[simp] theorem fib_zero : fib 0 = 0 := rfl
 
 @[simp] theorem fib_one : fib 1 = 1 := rfl
 
 theorem fib_add_two (n : ℕ) :
     fib (n + 2) = X * fib (n + 1) + fib n := rfl
+
+/-- Over `ZMod 2`, `fib n` coincides with Mathlib's Vieta–Fibonacci
+(rescaled second-kind Chebyshev) polynomial `Polynomial.Chebyshev.S (ZMod 2) (n - 1)`. -/
+theorem fib_eq_chebyshev_S (n : ℕ) :
+    fib n = Polynomial.Chebyshev.S (ZMod 2) ((n : ℤ) - 1) := by
+  induction n using Nat.twoStepInduction with
+  | zero => simp
+  | one => simp
+  | more n ih ih1 =>
+    rw [fib_add_two, ih1, ih, ← CharTwo.sub_eq_add,
+      show ((n + 2 : ℕ) : ℤ) - 1 = ((n : ℤ) - 1) + 2 by push_cast; ring,
+      Polynomial.Chebyshev.S_add_two,
+      show ((n : ℤ) - 1) + 1 = ((n + 1 : ℕ) : ℤ) - 1 by push_cast; ring]
 
 @[simp] theorem fib_two : fib 2 = X := by simp [fib_add_two]
 

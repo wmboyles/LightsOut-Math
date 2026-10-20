@@ -23,13 +23,11 @@ private theorem sum_nthRoots_one {K : Type*} [Field K] {n : ℕ} (hn : 0 < n)
       exact ⟨i, Finset.mem_range.mpr hi, hix⟩
     · rintro ⟨i, _, rfl⟩
       rw [← pow_mul, mul_comm i n, pow_mul, hζ.pow_eq_one, one_pow]
-  rw [hset, Finset.sum_image]
-  · by_cases h1 : n = 1
-    · simp [h1]
-    · rw [ite_eq_right h1]
-      exact hζ.geom_sum_eq_zero (by omega)
-  · intro i hi j hj he
-    exact hζ.pow_inj (Finset.mem_range.mp hi) (Finset.mem_range.mp hj) he
+  rw [hset, Finset.sum_image hζ.injOn_pow]
+  by_cases h1 : n = 1
+  · simp [h1]
+  · rw [ite_eq_right h1]
+    exact hζ.geom_sum_eq_zero (by omega)
 
 /-- Ramanujan's primitive-root sum formula, valid in any field containing
 a primitive `n`-th root of unity. -/

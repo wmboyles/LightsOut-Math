@@ -1,7 +1,7 @@
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.Tactic.NormNum.Prime
 import LightsOut.FieldExtensionDegree
-import LightsOut.FieldTraceMoebius
+import LightsOut.FieldTraceRoots
 import LightsOut.GridFibonacciRoots
 import LightsOut.GridNullityRecurrence
 import LightsOut.GridSmallFibonacci
@@ -383,7 +383,7 @@ theorem dvd_of_squarefree_of_root_imp {A B : (ZMod 2)[X]}
       intro hu
       apply hq1
       calc
-        q = normalize q := (OreGCD.normalize_f2_poly q).symm
+        q = normalize q := (normalize_f2_poly q).symm
         _ = 1 := normalize_eq_one.mpr hu
     have hq_deg : q.degree ≠ 0 :=
       fun hdeg => hq_not_unit (Polynomial.isUnit_iff_degree_eq_zero.mpr hdeg)
@@ -431,9 +431,9 @@ theorem gcdDegree_eq_of_dvd_of_common_root_imp {M N : ℕ}
   have hfib_N : fib N = RN ^ 2 := by rw [hrN]; exact fib_odd_square rN
   have hfib_M : fib M = RM ^ 2 := by rw [hrM]; exact fib_odd_square rM
   have hgcd_N : gcd (fib N) ((fib N).comp (X + 1)) = GN ^ 2 := by
-    rw [hfib_N, pow_comp, OreGCD.gcd_sq_f2_polynomial]
+    rw [hfib_N, pow_comp, gcd_sq_f2_polynomial]
   have hgcd_M : gcd (fib M) ((fib M).comp (X + 1)) = GM ^ 2 := by
-    rw [hfib_M, pow_comp, OreGCD.gcd_sq_f2_polynomial]
+    rw [hfib_M, pow_comp, gcd_sq_f2_polynomial]
   have hGN_sq : Squarefree GN :=
     Squarefree.gcd_left _ (fib_odd_square_root_squarefree rN)
   have hGM0 : GM ^ 2 ≠ 0 := by

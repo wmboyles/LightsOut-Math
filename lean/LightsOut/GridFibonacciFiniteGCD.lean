@@ -1,5 +1,4 @@
 import LightsOut.GridFibonacciCertificates
-import LightsOut.OreGCD
 
 /-! Finite Fibonacci gcd certificates checked by packed coefficients.
 The masks were found using `code\polynomials.py`; Lean verifies their
@@ -25,13 +24,8 @@ private theorem gcd_odd_of_bit_cert (k ng g na a shifted root : ℕ)
   have hfib : fib (2 * k + 1) =
       (bitPolynomial ng g * bitPolynomial na a) ^ 2 := by
     rw [fib_odd_eq_square_of_bitmask k root hroot, ← hproduct]
-  have hu : IsUnit (gcd (bitPolynomial na a) (bitPolynomial na shifted)) :=
-    hcop.isUnit_of_dvd' (gcd_dvd_left _ _) (gcd_dvd_right _ _)
-  have hgcd : gcd (bitPolynomial na a) (bitPolynomial na shifted) = 1 := by
-    calc
-      _ = normalize (gcd (bitPolynomial na a) (bitPolynomial na shifted)) :=
-        (normalize_gcd _ _).symm
-      _ = 1 := normalize_eq_one.mpr hu
+  have hgcd : gcd (bitPolynomial na a) (bitPolynomial na shifted) = 1 :=
+    gcd_eq_one_of_isCoprime hcop
   calc
     gcd (fib (2 * k + 1)) ((fib (2 * k + 1)).comp (X + 1)) =
         gcd ((bitPolynomial ng g * bitPolynomial na a) ^ 2)
@@ -39,10 +33,10 @@ private theorem gcd_odd_of_bit_cert (k ng g na a shifted root : ℕ)
             rw [hfib, pow_comp, mul_comp, hgshift, hashift]
     _ = (gcd (bitPolynomial ng g * bitPolynomial na a)
           (bitPolynomial ng g * bitPolynomial na shifted)) ^ 2 :=
-      OreGCD.gcd_sq_f2_polynomial _ _
+      gcd_sq_f2_polynomial _ _
     _ = (bitPolynomial ng g *
           gcd (bitPolynomial na a) (bitPolynomial na shifted)) ^ 2 := by
-      rw [gcd_mul_left, OreGCD.normalize_f2_poly]
+      rw [gcd_mul_left, normalize_f2_poly]
     _ = (bitPolynomial ng g) ^ 2 := by rw [hgcd, mul_one]
 
 /-- A checked certificate for the original sixteen-by-sixteen witness. -/

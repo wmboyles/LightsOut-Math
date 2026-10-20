@@ -115,7 +115,7 @@ private theorem even_natDegree_of_shift_invariant (p : (ZMod 2)[X])
 /-- Translation by one is an involution over `ZMod 2`. -/
 theorem shift_twice (p : (ZMod 2)[X]) :
     (p.comp (X + 1)).comp (X + 1) = p := by
-  rw [comp_assoc, OreGCD.comp_X_add_one_self, comp_X]
+  rw [comp_assoc, GridFibonacci.comp_X_add_one_self, comp_X]
 
 /-- The gcd of a polynomial and its translate is fixed by translation. -/
 theorem gcd_shift_invariant (p : (ZMod 2)[X]) :
@@ -134,7 +134,7 @@ theorem gcd_shift_invariant (p : (ZMod 2)[X]) :
     change (g.comp (X + 1)).comp (X + 1) ∣ g.comp (X + 1) at h
     rwa [shift_twice] at h
   exact (associated_of_dvd_dvd hdiv hdiv').eq_of_normalized
-    (OreGCD.normalize_f2_poly _) (OreGCD.normalize_f2_poly _)
+    (GridFibonacci.normalize_f2_poly _) (GridFibonacci.normalize_f2_poly _)
 
 /-- The square-grid Fibonacci gcd has even degree, independently of the
 cited formula identifying that degree with grid nullity. -/
@@ -154,7 +154,7 @@ theorem gcdDegree_even_side_dvd_four (n : ℕ) (hn : Even n) :
   obtain ⟨k, rfl⟩ := even_iff_exists_two_mul.mp hn
   unfold GridFibonacci.gcdDegree
   rw [GridFibonacci.fib_odd_square k, pow_comp,
-    OreGCD.gcd_sq_f2_polynomial, natDegree_pow]
+    GridFibonacci.gcd_sq_f2_polynomial, natDegree_pow]
   obtain ⟨j, hj⟩ := even_natDegree_of_shift_invariant _
     (gcd_shift_invariant (GridFibonacci.fib (k + 1) + GridFibonacci.fib k))
   rw [hj]

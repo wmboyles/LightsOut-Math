@@ -1,11 +1,47 @@
+import Mathlib.FieldTheory.Finite.Trace
 import LightsOut.FieldExtensionDegree
-import LightsOut.FieldTrace
+import LightsOut.RamanujanSum
 
 /-! A trace of `ζ + ζ⁻¹` as a sum over signed powers of two. -/
 
 namespace LightsOutNumberTheory
 
 open IntermediateField
+
+/-- Definition 4.8 (`fieldTrace`) of `finite_fields.tex`: the trace from
+`F(a)` to a finite field `F` is mathlib's `Algebra.trace F F⟮a⟯`.
+Under the algebra map into `F(a)`, it is the sum of the Frobenius powers
+of `z`. -/
+theorem trace_adjoin_eq_sum_pow {F L : Type*}
+    [Field F] [Finite F] [Field L] [Algebra F L]
+    (a : L) (ha : IsIntegral F a) (z : F⟮a⟯) :
+    algebraMap F F⟮a⟯ (Algebra.trace F F⟮a⟯ z) =
+      ∑ r ∈ Finset.range (Module.finrank F F⟮a⟯),
+        z ^ (Nat.card F ^ r) := by
+  have : FiniteDimensional F F⟮a⟯ :=
+    IntermediateField.finiteDimensional_adjoin (S := {a}) (by simpa using ha)
+  have : Finite F⟮a⟯ := Module.finite_of_finite F
+  exact FiniteField.algebraMap_trace_eq_sum_pow F F⟮a⟯ z
+
+/-- The Frobenius-sum formula after embedding `F(a)` into the ambient field. -/
+theorem trace_adjoin_eq_sum_pow_in_ambient {F L : Type*}
+    [Field F] [Finite F] [Field L] [Algebra F L]
+    (a : L) (ha : IsIntegral F a) (z : F⟮a⟯) :
+    algebraMap F L (Algebra.trace F F⟮a⟯ z) =
+      ∑ r ∈ Finset.range (Module.finrank F F⟮a⟯),
+        (z : L) ^ (Nat.card F ^ r) := by
+  have hcast := congrArg (fun w : F⟮a⟯ => (w : L)) (trace_adjoin_eq_sum_pow a ha z)
+  simpa [IsScalarTower.algebraMap_apply, map_sum] using hcast
+
+/-- Corollary 4.9 (`traceAt1`) of `finite_fields.tex`: the trace of one
+from `F(a)` to `F` is the extension degree, viewed as an element of `F`. -/
+theorem trace_adjoin_one {F L : Type*}
+    [Field F] [Finite F] [Field L] [Algebra F L]
+    (a : L) (ha : IsIntegral F a) :
+    Algebra.trace F F⟮a⟯ (1 : F⟮a⟯) =
+      (Module.finrank F F⟮a⟯ : F) := by
+  apply (FaithfulSMul.algebraMap_injective F F⟮a⟯)
+  simpa using trace_adjoin_eq_sum_pow a ha (1 : F⟮a⟯)
 
 /-- The residue set `G_M = {±2^r : r ≥ 0}` from Lemma 4.10, represented
 as a finite subset of the units modulo `M`. -/
@@ -275,5 +311,24 @@ theorem trace_add_inv_eq_sum_signedPowerResidues {K : Type*}
       rw [add_pow_char_pow, inv_pow]
     _ = ∑ u ∈ signedPowerResidues M hcop, ζ ^ (u : ZMod M).val :=
       (sum_signedPowerResidues_eq_sum_pow ζ hM hodd hζ).symm
+
+/-- Corollary 4.11 (`traceMobius`) of `finite_fields.tex`: if the signed
+powers of two contain every unit modulo the odd order `M`, then the trace
+of `ζ + ζ⁻¹` is `μ(M)` in `ZMod 2`. -/
+theorem trace_add_inv_eq_moebius {K : Type*}
+    [Field K] [CharP K 2] [Algebra (ZMod 2) K]
+    {M : ℕ} (hM : 1 < M) (hodd : Odd M) {ζ : K}
+    (hζ : orderOf ζ = M)
+    (hfull : ∀ u : (ZMod M)ˣ,
+      u ∈ signedPowerResidues M (Nat.coprime_two_left.mpr hodd)) :
+    let α := ζ + ζ⁻¹
+    let F : IntermediateField (ZMod 2) K := (ZMod 2)⟮α⟯
+    Algebra.trace (ZMod 2) F
+        (⟨α, IntermediateField.mem_adjoin_simple_self (ZMod 2) α⟩ : F) =
+      (ArithmeticFunction.moebius M : ZMod 2) := by
+  have : NeZero M := ⟨by omega⟩
+  apply (algebraMap (ZMod 2) K).injective
+  rw [map_intCast, trace_add_inv_eq_sum_signedPowerResidues hM hodd hζ,
+    Finset.eq_univ_of_forall hfull, sum_unit_powers_eq_moebius hζ]
 
 end LightsOutNumberTheory

@@ -5,6 +5,22 @@ import Mathlib.GroupTheory.OrderOfElement
 
 namespace LightsOutNumberTheory
 
+theorem zmod_two_pow_eq_one_iff (m r : ℕ) :
+    (2 : ZMod m) ^ r = 1 ↔ m ∣ 2 ^ r - 1 := by
+  have hpos : 1 ≤ 2 ^ r := one_le_pow₀ (by decide)
+  calc
+    (2 : ZMod m) ^ r = 1 ↔
+        ((1 : ℕ) : ZMod m) = ((2 ^ r : ℕ) : ZMod m) := by
+          simp only [Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, eq_comm]
+    _ ↔ 1 ≡ 2 ^ r [MOD m] := ZMod.natCast_eq_natCast_iff 1 (2 ^ r) m
+    _ ↔ m ∣ 2 ^ r - 1 := Nat.modEq_iff_dvd' hpos
+
+theorem zmod_two_pow_eq_neg_one_iff (m r : ℕ) :
+    (2 : ZMod m) ^ r = -1 ↔ m ∣ 2 ^ r + 1 := by
+  have hcast : ((2 ^ r + 1 : ℕ) : ZMod m) = (2 : ZMod m) ^ r + 1 := by
+    push_cast; rfl
+  rw [eq_neg_iff_add_eq_zero, ← hcast, ZMod.natCast_eq_zero_iff]
+
 /-- Coprimality guarantees a positive exponent with `b^r ≡ ±1 (mod n)`.
 When `n = 0`, coprimality forces `b = 1`, so the statement still holds. -/
 theorem exists_signed_order (b n : ℕ) (hcop : b.Coprime n) :

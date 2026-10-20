@@ -1,20 +1,10 @@
 import LightsOut.LiftingTheExponent
-import Mathlib.Algebra.Field.ZMod
+import LightsOut.SignedOrder
 import Mathlib.FieldTheory.Finite.Basic
 
 /-! The multiplicative order of two modulo powers of an odd prime. -/
 
 namespace LightsOutNumberTheory
-
-theorem zmod_two_pow_eq_one_iff (m r : ℕ) :
-    (2 : ZMod m) ^ r = 1 ↔ m ∣ 2 ^ r - 1 := by
-  have hpos : 1 ≤ 2 ^ r := one_le_pow₀ (by decide)
-  calc
-    (2 : ZMod m) ^ r = 1 ↔
-        ((1 : ℕ) : ZMod m) = ((2 ^ r : ℕ) : ZMod m) := by
-          simp only [Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, eq_comm]
-    _ ↔ 1 ≡ 2 ^ r [MOD m] := ZMod.natCast_eq_natCast_iff 1 (2 ^ r) m
-    _ ↔ m ∣ 2 ^ r - 1 := Nat.modEq_iff_dvd' hpos
 
 theorem two_order_pos {p : ℕ} (hp : p.Prime) (hodd : Odd p) :
     0 < orderOf (2 : ZMod p) := by

@@ -9,69 +9,26 @@ namespace LightsOutNumberTheory
 
 open IntermediateField
 
-private theorem add_inv_eq_add_inv_iff {K : Type*} [Field K] [CharP K 2]
+private theorem add_inv_eq_add_inv_iff {K : Type*} [Field K]
     (a b : K) (ha : a ≠ 0) (hb : b ≠ 0) :
     a + a⁻¹ = b + b⁻¹ ↔ a = b ∨ a = b⁻¹ := by
-  have he : (a + b) * (a * b + 1) =
-      a * b * ((a + a⁻¹) + (b + b⁻¹)) := by
-    field_simp
-    ring
-  constructor
-  · intro h
-    have hs : (a + b) * (a * b + 1) = 0 := by
-      rw [he, h, CharTwo.add_self_eq_zero, mul_zero]
-    rcases mul_eq_zero.mp hs with hh | hh
-    · exact Or.inl (by simpa only [CharTwo.neg_eq] using
-        eq_neg_of_add_eq_zero_left hh)
-    · right
-      have heq : a * b = 1 := by
-        simpa only [CharTwo.neg_eq] using eq_neg_of_add_eq_zero_left hh
-      exact (mul_eq_one_iff_eq_inv₀ hb).mp heq
-  · rintro (rfl | rfl)
-    · rfl
-    · simp [add_comm]
-
-private theorem pow_eq_self_iff {K : Type*} [Field K]
-    (z : K) (hz : z ≠ 0) (m : ℕ) (hm : 0 < m) :
-    z ^ m = z ↔ z ^ (m - 1) = 1 := by
-  have he : z ^ (m - 1) * z = z ^ m := pow_sub_one_mul (by omega) z
-  constructor
-  · intro h
-    apply mul_right_cancel₀ hz
-    simpa only [he, one_mul] using h
-  · intro h
-    rw [← he, h, one_mul]
+  rw [← sub_eq_zero, ← mul_right_inj' (mul_ne_zero ha hb), mul_zero,
+    show a * b * (a + a⁻¹ - (b + b⁻¹)) = (a - b) * (a * b - 1) by
+      field_simp; ring,
+    mul_eq_zero, sub_eq_zero, sub_eq_zero, mul_eq_one_iff_eq_inv₀ hb]
 
 private theorem root_power_eq_self_iff {K : Type*} [Field K]
     (z : K) (hz : z ≠ 0) (M r : ℕ) (horder : orderOf z = M) :
     z ^ (2 ^ r) = z ↔ (2 : ZMod M) ^ r = 1 := by
-  have hmod : (2 : ZMod M) ^ r = 1 ↔ M ∣ 2 ^ r - 1 := by
-    have hge : 1 ≤ 2 ^ r := one_le_pow₀ (by decide)
-    calc
-      (2 : ZMod M) ^ r = 1 ↔
-          ((1 : ℕ) : ZMod M) = ((2 ^ r : ℕ) : ZMod M) := by
-            simp only [Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, eq_comm]
-      _ ↔ 1 ≡ 2 ^ r [MOD M] := ZMod.natCast_eq_natCast_iff 1 (2 ^ r) M
-      _ ↔ M ∣ 2 ^ r - 1 := Nat.modEq_iff_dvd' hge
-  calc
-    z ^ (2 ^ r) = z ↔ z ^ (2 ^ r - 1) = 1 :=
-      pow_eq_self_iff z hz _ (pow_pos (by decide) _)
-    _ ↔ M ∣ 2 ^ r - 1 := by rw [← horder, orderOf_dvd_iff_pow_eq_one]
-    _ ↔ (2 : ZMod M) ^ r = 1 := hmod.symm
+  rw [← pow_sub_one_mul (pow_pos (by decide) r).ne' z, mul_left_eq_self₀,
+    or_iff_left hz, ← orderOf_dvd_iff_pow_eq_one, horder,
+    ← zmod_two_pow_eq_one_iff]
 
 private theorem root_power_eq_inv_iff {K : Type*} [Field K]
     (z : K) (hz : z ≠ 0) (M r : ℕ) (horder : orderOf z = M) :
     z ^ (2 ^ r) = z⁻¹ ↔ (2 : ZMod M) ^ r = -1 := by
-  have hmod : (2 : ZMod M) ^ r = -1 ↔ M ∣ 2 ^ r + 1 := by
-    have hcast : ((2 ^ r + 1 : ℕ) : ZMod M) =
-        (2 : ZMod M) ^ r + 1 := by push_cast; rfl
-    rw [eq_neg_iff_add_eq_zero, ← hcast]
-    exact ZMod.natCast_eq_zero_iff (2 ^ r + 1) M
-  calc
-    z ^ (2 ^ r) = z⁻¹ ↔ z ^ (2 ^ r + 1) = 1 := by
-      rw [pow_succ, mul_eq_one_iff_eq_inv₀ hz]
-    _ ↔ M ∣ 2 ^ r + 1 := by rw [← horder, orderOf_dvd_iff_pow_eq_one]
-    _ ↔ (2 : ZMod M) ^ r = -1 := hmod.symm
+  rw [← mul_eq_one_iff_eq_inv₀ hz, ← pow_succ,
+    ← orderOf_dvd_iff_pow_eq_one, horder, ← zmod_two_pow_eq_neg_one_iff]
 
 /-- The sum of a finite-order element and its inverse is integral over the
 base field. -/
@@ -79,15 +36,9 @@ theorem isIntegral_add_inv_of_orderOf {K : Type*}
     [Field K] [Algebra (ZMod 2) K] (ζ : K) {M : ℕ}
     (hM : 0 < M) (hζ : orderOf ζ = M) :
     IsIntegral (ZMod 2) (ζ + ζ⁻¹) := by
-  have hpow : ζ ^ M = 1 := by
-    rw [← hζ]
-    exact pow_orderOf_eq_one ζ
-  have hζint : IsIntegral (ZMod 2) ζ :=
-    IsIntegral.of_pow hM (by rw [hpow]; exact isIntegral_one)
-  have hζinvint : IsIntegral (ZMod 2) ζ⁻¹ :=
-    IsIntegral.of_pow hM
-      (by rw [inv_pow, hpow, inv_one]; exact isIntegral_one)
-  exact hζint.add hζinvint
+  have hpow : ζ ^ M = 1 := hζ ▸ pow_orderOf_eq_one ζ
+  exact (IsIntegral.of_pow hM (by simp [hpow, isIntegral_one])).add
+    (IsIntegral.of_pow hM (by simp [hpow, isIntegral_one]))
 
 /-- Lemma 4.7 (`fieldExtensionSize`) of `finite_fields.tex`: for an odd
 `M > 1` and an element `ζ` of exact order `M` in characteristic two,
