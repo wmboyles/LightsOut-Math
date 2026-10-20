@@ -6,7 +6,7 @@ import Mathlib.FieldTheory.Finite.Basic
 
 namespace LightsOutNumberTheory
 
-private theorem zmod_two_pow_eq_one_iff (m r : ℕ) :
+theorem zmod_two_pow_eq_one_iff (m r : ℕ) :
     (2 : ZMod m) ^ r = 1 ↔ m ∣ 2 ^ r - 1 := by
   have hpos : 1 ≤ 2 ^ r := one_le_pow₀ (by decide)
   calc
@@ -16,15 +16,23 @@ private theorem zmod_two_pow_eq_one_iff (m r : ℕ) :
     _ ↔ 1 ≡ 2 ^ r [MOD m] := ZMod.natCast_eq_natCast_iff 1 (2 ^ r) m
     _ ↔ m ∣ 2 ^ r - 1 := Nat.modEq_iff_dvd' hpos
 
-private theorem two_order_pos {p : ℕ} (hp : p.Prime) (hodd : Odd p) :
+theorem two_order_pos {p : ℕ} (hp : p.Prime) (hodd : Odd p) :
     0 < orderOf (2 : ZMod p) := by
   have : NeZero p := ⟨hp.ne_zero⟩
-  have hcop : Nat.Coprime 2 p :=
-    (Nat.prime_two.coprime_iff_not_dvd).mpr (by
-      simpa only [← even_iff_two_dvd] using (Nat.not_even_iff_odd.mpr hodd))
-  have hu : IsUnit (2 : ZMod p) :=
-    (ZMod.isUnit_iff_coprime 2 p).mpr hcop
-  exact hu.isOfFinOrder.orderOf_pos
+  have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hodd
+  exact ((ZMod.isUnit_iff_coprime 2 p).mpr hcop).isOfFinOrder.orderOf_pos
+
+theorem one_le_padicValNat_two_pow_orderOf {p : ℕ}
+    (hp : p.Prime) (hodd : Odd p) :
+    1 ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) := by
+  have hh : 0 < orderOf (2 : ZMod p) := two_order_pos hp hodd
+  have hdiv : p ∣ 2 ^ orderOf (2 : ZMod p) - 1 :=
+    (zmod_two_pow_eq_one_iff p _).mp (pow_orderOf_eq_one _)
+  have hne : 2 ^ orderOf (2 : ZMod p) - 1 ≠ 0 := by
+    have : 1 < 2 ^ orderOf (2 : ZMod p) := Nat.one_lt_pow hh.ne' (by decide)
+    omega
+  exact (padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mp
+    (by simpa using hdiv)
 
 private theorem pow_dvd_two_pow_mul_sub_one_iff {p h j t : ℕ}
     (hp : p.Prime) (hodd : Odd p) (hh : 0 < h)
@@ -100,22 +108,17 @@ as in `finite_fields.tex`, Section 4.1. -/
 def IsWieferichPrime (p : ℕ) : Prop :=
   p.Prime ∧ p ^ 2 ∣ 2 ^ (p - 1) - 1
 
-/-- Lemma 4.3 (`wieferichEquivalence`) of `finite_fields.tex`: for an odd
-prime, the Wieferich condition can be tested at the order of two modulo `p`
-instead of at `p - 1`. -/
-theorem isWieferichPrime_iff_orderOf {p : ℕ}
+/-- For an odd prime `p`, `v_p(2^(p - 1) - 1) = v_p(2^(ord_p(2)) - 1)`. -/
+theorem padicValNat_two_pow_sub_one_eq_orderOf {p : ℕ}
     (hp : p.Prime) (hodd : Odd p) :
-    IsWieferichPrime p ↔
-      p ^ 2 ∣ 2 ^ orderOf (2 : ZMod p) - 1 := by
+    padicValNat p (2 ^ (p - 1) - 1) =
+      padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hp_not_two : p ≠ 2 := by
-    intro he
-    subst p
-    exact (Nat.not_even_iff_odd.mpr hodd) ⟨1, by decide⟩
-  have ha0 : (2 : ZMod p) ≠ 0 := by
-    intro he
-    have h2 : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp he
-    exact hp_not_two ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
+  have hp_not_two : p ≠ 2 := fun he =>
+    (Nat.not_even_iff_odd.mpr hodd) (he ▸ ⟨1, by decide⟩)
+  have ha0 : (2 : ZMod p) ≠ 0 := fun he =>
+    hp_not_two ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+      ((ZMod.natCast_eq_zero_iff 2 p).mp he))
   let h := orderOf (2 : ZMod p)
   have hh : 0 < h := two_order_pos hp hodd
   have hdiv : p ∣ 2 ^ h - 1 :=
@@ -123,30 +126,51 @@ theorem isWieferichPrime_iff_orderOf {p : ℕ}
   obtain ⟨k, hk_eq⟩ := ZMod.orderOf_dvd_card_sub_one ha0
   have hpk : h * k = p - 1 := hk_eq.symm
   have hpgt : 1 < p := hp.one_lt
-  have hp1 : 0 < p - 1 := by omega
   have hkpos : 0 < k := by
-    by_contra hknot
-    have hkzero : k = 0 := by omega
-    rw [hkzero, mul_zero] at hpk
+    by_contra h0
+    have : k = 0 := by omega
+    rw [this, mul_zero] at hpk
     omega
-  have hplt : k < p := by
-    have hkdiv : k ∣ p - 1 := ⟨h, by simpa only [mul_comm] using hpk.symm⟩
-    have hkle : k ≤ p - 1 := Nat.le_of_dvd hp1 hkdiv
-    omega
-  have hnot : ¬p ∣ k := Nat.not_dvd_of_pos_of_lt hkpos hplt
-  have hval : padicValNat p (2 ^ (p - 1) - 1) =
-      padicValNat p (2 ^ h - 1) := by
-    rw [← hpk, padicValNat_two_pow_mul_sub_one hp hodd hh hkpos hdiv,
-      padicValNat.eq_zero_of_not_dvd hnot, add_zero]
-  have hne : 2 ^ h - 1 ≠ 0 := by
-    have hpow : 1 < 2 ^ h := Nat.one_lt_pow (by omega) (by decide)
+  have hkle : k ≤ p - 1 :=
+    Nat.le_of_dvd (by omega) ⟨h, by rw [mul_comm, hpk]⟩
+  have hnot : ¬p ∣ k := Nat.not_dvd_of_pos_of_lt hkpos (by omega)
+  rw [← hpk, padicValNat_two_pow_mul_sub_one hp hodd hh hkpos hdiv,
+    padicValNat.eq_zero_of_not_dvd hnot, add_zero]
+
+/-- Lemma 4.3 (`wieferichEquivalence`) of `finite_fields.tex`: for an odd
+prime, the Wieferich condition can be tested at the order of two modulo `p`
+instead of at `p - 1`. -/
+theorem isWieferichPrime_iff_orderOf {p : ℕ}
+    (hp : p.Prime) (hodd : Odd p) :
+    IsWieferichPrime p ↔
+      p ^ 2 ∣ 2 ^ orderOf (2 : ZMod p) - 1 := by
+  have hh : 0 < orderOf (2 : ZMod p) := two_order_pos hp hodd
+  have hpgt : 1 < p := hp.one_lt
+  have hne : 2 ^ orderOf (2 : ZMod p) - 1 ≠ 0 := by
+    have : 1 < 2 ^ orderOf (2 : ZMod p) := Nat.one_lt_pow hh.ne' (by decide)
     omega
   have hne' : 2 ^ (p - 1) - 1 ≠ 0 := by
-    have hpow : 1 < 2 ^ (p - 1) := Nat.one_lt_pow (by omega) (by decide)
+    have : 1 < 2 ^ (p - 1) := Nat.one_lt_pow (by omega) (by decide)
     omega
   unfold IsWieferichPrime
   rw [and_iff_right hp, padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne',
-    padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne, hval]
+    padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne,
+    padicValNat_two_pow_sub_one_eq_orderOf hp hodd]
+
+theorem padicValNat_two_pow_orderOf_eq_one_of_not_wieferich {p : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hnot : ¬IsWieferichPrime p) :
+    padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) = 1 := by
+  have hh : 0 < orderOf (2 : ZMod p) := two_order_pos hp hodd
+  have hne : 2 ^ orderOf (2 : ZMod p) - 1 ≠ 0 := by
+    have : 1 < 2 ^ orderOf (2 : ZMod p) := Nat.one_lt_pow hh.ne' (by decide)
+    omega
+  have hlo := one_le_padicValNat_two_pow_orderOf hp hodd
+  have hnotSq : ¬p ^ 2 ∣ 2 ^ orderOf (2 : ZMod p) - 1 :=
+    fun hsq => hnot ((isWieferichPrime_iff_orderOf hp hodd).mpr hsq)
+  have hhi : padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) < 2 := by
+    by_contra hge
+    exact hnotSq ((padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mpr (by omega))
+  omega
 
 /-- Corollary 4.4 (`nonWieferichOrd`) of `finite_fields.tex`: for an odd
 non-Wieferich prime, the order of two modulo `p^j` grows by `p` at each
@@ -156,24 +180,7 @@ theorem orderOf_two_mod_prime_pow_of_not_wieferich {p j : ℕ}
     (hj : 0 < j) :
     orderOf (2 : ZMod (p ^ j)) =
       orderOf (2 : ZMod p) * p ^ (j - 1) := by
-  let h := orderOf (2 : ZMod p)
-  have hh : 0 < h := two_order_pos hp hodd
-  have hdiv : p ∣ 2 ^ h - 1 :=
-    (zmod_two_pow_eq_one_iff p h).mp (pow_orderOf_eq_one _)
-  have hne : 2 ^ h - 1 ≠ 0 := by
-    have hpow : 1 < 2 ^ h := Nat.one_lt_pow (by omega) (by decide)
-    omega
-  have hnotSq : ¬p ^ 2 ∣ 2 ^ h - 1 :=
-    fun hsq => hnot ((isWieferichPrime_iff_orderOf hp hodd).mpr hsq)
-  have hval : padicValNat p (2 ^ h - 1) = 1 := by
-    have hlo : 1 ≤ padicValNat p (2 ^ h - 1) :=
-      (padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mp
-        (by simpa only [pow_one] using hdiv)
-    have hhi : padicValNat p (2 ^ h - 1) < 2 := by
-      by_contra hge
-      exact hnotSq ((padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mpr
-        (by omega))
-    omega
-  rw [orderOf_two_mod_prime_pow hp hodd hj, hval]
+  rw [orderOf_two_mod_prime_pow hp hodd hj,
+    padicValNat_two_pow_orderOf_eq_one_of_not_wieferich hp hodd hnot]
 
 end LightsOutNumberTheory

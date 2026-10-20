@@ -15,12 +15,12 @@ namespace LightsOutNumberTheory
 
 open Polynomial IntermediateField GridFibonacci
 
-private theorem orderOf_two_zmod_congr {m n : ℕ} (h : m = n) :
+theorem orderOf_two_zmod_congr {m n : ℕ} (h : m = n) :
     orderOf (2 : ZMod m) = orderOf (2 : ZMod n) := by
   subst h
   rfl
 
-private theorem signedOrder_two_congr {m n : ℕ} (h : m = n)
+theorem signedOrder_two_congr {m n : ℕ} (h : m = n)
     (hm : (2 : ℕ).Coprime m) (hn : (2 : ℕ).Coprime n) :
     signedOrder 2 m hm = signedOrder 2 n hn := by
   subst h
@@ -33,11 +33,7 @@ theorem signedOrder_two_prime_pow_eq {p j : ℕ} (hp : p.Prime)
     signedOrder 2 (p ^ j) (two_coprime_odd_pow hodd j) =
       signedOrder 2 p (Nat.coprime_two_left.mpr hodd) *
         p ^ (j - padicValNat p (2 ^ orderOf (2 : ZMod p) - 1)) := by
-  have h1 : signedOrder 2 (p ^ 1) (two_coprime_odd_pow hodd 1) =
-      if Even (orderOf (2 : ZMod (p ^ 1))) then
-        orderOf (2 : ZMod (p ^ 1)) / 2
-      else orderOf (2 : ZMod (p ^ 1)) :=
-    signedOrder_two_prime_pow hp hodd (by decide)
+  have h1 := signedOrder_two_prime_pow hp hodd (by decide : 0 < 1)
   rw [signedOrder_two_congr (pow_one p) (two_coprime_odd_pow hodd 1)
       (Nat.coprime_two_left.mpr hodd),
     orderOf_two_zmod_congr (pow_one p)] at h1
@@ -56,63 +52,42 @@ theorem signedOrder_two_prime_pow_eq {p j : ℕ} (hp : p.Prime)
   change (if Even (h * m) then h * m / 2 else h * m) =
     (if Even h then h / 2 else h) * m
   by_cases he : Even h
-  · have hem : Even (h * m) := heven_iff.mpr he
-    simp only [ite_eq_left he, ite_eq_left hem]
+  · simp only [ite_eq_left he, ite_eq_left (heven_iff.mpr he)]
     obtain ⟨k, hk⟩ := even_iff_exists_two_mul.mp he
-    have hdiv1 : 2 * k * m / 2 = k * m := by
-      rw [show 2 * k * m = 2 * (k * m) by ring]
-      exact Nat.mul_div_right (k * m) (by decide : 0 < 2)
-    have hdiv2 : 2 * k / 2 = k :=
-      Nat.mul_div_right k (by decide : 0 < 2)
-    rw [hk, hdiv1, hdiv2]
-  · have hem : ¬Even (h * m) := fun hm' => he (heven_iff.mp hm')
-    simp only [ite_eq_right he, ite_eq_right hem]
+    rw [hk, show 2 * k * m = 2 * (k * m) by ring,
+      Nat.mul_div_right (k * m) (by decide : 0 < 2),
+      Nat.mul_div_right k (by decide : 0 < 2)]
+  · simp only [ite_eq_right he,
+      ite_eq_right (fun hm' => he (heven_iff.mp hm'))]
 
-private theorem zmod_two_pow_eq_one_iff' (m r : ℕ) :
-    (2 : ZMod m) ^ r = 1 ↔ m ∣ 2 ^ r - 1 := by
-  have hpos : 1 ≤ 2 ^ r := one_le_pow₀ (by decide)
-  calc
-    (2 : ZMod m) ^ r = 1 ↔
-        ((1 : ℕ) : ZMod m) = ((2 ^ r : ℕ) : ZMod m) := by
-          simp only [Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one, eq_comm]
-    _ ↔ 1 ≡ 2 ^ r [MOD m] := ZMod.natCast_eq_natCast_iff 1 (2 ^ r) m
-    _ ↔ m ∣ 2 ^ r - 1 := Nat.modEq_iff_dvd' hpos
-
-/-- For an element `z` of exact order `p^j` in characteristic two, with
-`H` the order of `2` modulo `p^(j-1)` above the plateau, the Frobenius orbit
-sum over `p` steps vanishes. -/
-private theorem sum_frobenius_step_eq_zero {K : Type*} [Field K]
-    {p j H : ℕ} (hj : 2 ≤ j)
-    (hdiv_prev : p ^ (j - 1) ∣ 2 ^ H - 1)
-    (hndiv_curr : ¬p ^ j ∣ 2 ^ H - 1)
-    {z : K} (hz : orderOf z = p ^ j) :
+/-- For an element `z` of exact order `M` in a field, if `p ∣ M / p`,
+`M / p ∣ 2^H - 1`, and `¬ M ∣ 2^H - 1`, then the `p`-step Frobenius-orbit sum
+`∑_{t < p} z^(2^(H * t))` vanishes. -/
+theorem sum_frobenius_step_eq_zero_general {K : Type*} [Field K]
+    {p M H : ℕ} (hp_dvd : p ∣ M / p) (hmul : M / p * p = M)
+    (hdiv_prev : M / p ∣ 2 ^ H - 1) (hndiv_curr : ¬M ∣ 2 ^ H - 1)
+    {z : K} (hz : orderOf z = M) :
     ∑ t ∈ Finset.range p, z ^ (2 ^ (H * t)) = 0 := by
   let ω : K := z ^ (2 ^ H - 1)
   have hpos : 1 ≤ 2 ^ H := one_le_pow₀ (by decide)
-  have hz_pow : z ^ (p ^ j) = 1 := hz ▸ pow_orderOf_eq_one z
+  have hz_pow : z ^ M = 1 := hz ▸ pow_orderOf_eq_one z
   have hz_step : z ^ (2 ^ H) = z * ω := by
     dsimp [ω]
     rw [← pow_succ', Nat.sub_add_cancel hpos]
   have hω_pow_p : ω ^ p = 1 := by
     obtain ⟨d, hd⟩ := hdiv_prev
-    have hmul : (2 ^ H - 1) * p = p ^ j * d := by
-      rw [hd]
+    have hmul_exp : (2 ^ H - 1) * p = M * d := by
       calc
-        p ^ (j - 1) * d * p = p ^ (j - 1) * p * d := by ring
-        _ = p ^ j * d := by rw [← pow_succ, show j - 1 + 1 = j by omega]
+        (2 ^ H - 1) * p = M / p * d * p := by rw [hd]
+        _ = M / p * p * d := by ring
+        _ = M * d := by rw [hmul]
     dsimp [ω]
-    rw [← pow_mul, hmul, pow_mul, hz_pow, one_pow]
-  have hω_ne_one : ω ≠ 1 := by
-    intro h1
-    apply hndiv_curr
-    rw [← hz]
-    exact (orderOf_dvd_iff_pow_eq_one).mpr h1
-  have hp_dvd : p ∣ 2 ^ H - 1 :=
-    (dvd_pow_self p (by omega : j - 1 ≠ 0)).trans hdiv_prev
+    rw [← pow_mul, hmul_exp, pow_mul, hz_pow, one_pow]
+  have hω_ne_one : ω ≠ 1 := fun h1 =>
+    hndiv_curr (hz ▸ (orderOf_dvd_iff_pow_eq_one).mpr h1)
   have hω_fix : ω ^ (2 ^ H) = ω := by
-    obtain ⟨d, hd⟩ := hp_dvd
-    have h1 : ω ^ (2 ^ H - 1) = 1 := by
-      rw [hd, pow_mul, hω_pow_p, one_pow]
+    obtain ⟨d, hd⟩ := hp_dvd.trans hdiv_prev
+    have h1 : ω ^ (2 ^ H - 1) = 1 := by rw [hd, pow_mul, hω_pow_p, one_pow]
     calc
       ω ^ (2 ^ H) = ω ^ (2 ^ H - 1) * ω := by
         rw [← pow_succ, Nat.sub_add_cancel hpos]
@@ -125,9 +100,9 @@ private theorem sum_frobenius_step_eq_zero {K : Type*} [Field K]
           ← pow_mul, pow_mul', hω_fix]
         ring
   have hgeom : ∑ t ∈ Finset.range p, ω ^ t = 0 := by
-    have hmul := geom_sum_mul ω p
-    rw [hω_pow_p, sub_self] at hmul
-    exact (mul_eq_zero.mp hmul).resolve_right (sub_ne_zero.mpr hω_ne_one)
+    have hmul_geom := geom_sum_mul ω p
+    rw [hω_pow_p, sub_self] at hmul_geom
+    exact (mul_eq_zero.mp hmul_geom).resolve_right (sub_ne_zero.mpr hω_ne_one)
   calc
     ∑ t ∈ Finset.range p, z ^ (2 ^ (H * t)) =
         ∑ t ∈ Finset.range p, z * ω ^ t :=
@@ -135,7 +110,7 @@ private theorem sum_frobenius_step_eq_zero {K : Type*} [Field K]
     _ = z * ∑ t ∈ Finset.range p, ω ^ t := (Finset.mul_sum _ _ _).symm
     _ = 0 := by rw [hgeom, mul_zero]
 
-private theorem orderOf_inv_field {K : Type*} [Field K] (z : K) :
+theorem orderOf_inv_field {K : Type*} [Field K] (z : K) :
     orderOf z⁻¹ = orderOf z := by
   apply Nat.dvd_antisymm
   · rw [orderOf_dvd_iff_pow_eq_one, inv_pow, pow_orderOf_eq_one, inv_one]
@@ -143,49 +118,17 @@ private theorem orderOf_inv_field {K : Type*} [Field K] (z : K) :
     rw [inv_pow, inv_eq_one] at h
     exact (orderOf_dvd_iff_pow_eq_one).mpr h
 
-/-- No five-term relation `1 + ζ + ζ⁻¹ + η + η⁻¹ = 0` can hold in
-characteristic two when both `ζ` and `η` have exact order `p^j` above the
-Wieferich plateau `c`. -/
-private theorem not_five_term_above_plateau {K : Type*} [Field K] [CharP K 2]
-    {p j : ℕ} (hp : p.Prime) (hodd : Odd p)
-    (hj : padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) < j)
-    {ζ η : K} (hζ : orderOf ζ = p ^ j) (hη : orderOf η = p ^ j)
+/-- General five-term Frobenius-step obstruction in characteristic two:
+no relation `(ζ + ζ⁻¹) + 1 = η + η⁻¹` can hold when `ζ` and `η` have orders
+`M` and `L` whose `p`-quotients divide `2^H - 1` while `M` and `L` do not. -/
+theorem not_five_term_of_frobenius_step {K : Type*} [Field K] [CharP K 2]
+    {p M L H : ℕ} (hp_odd : Odd p)
+    (hpM : p ∣ M / p) (hMmul : M / p * p = M)
+    (hdivM : M / p ∣ 2 ^ H - 1) (hndivM : ¬M ∣ 2 ^ H - 1)
+    (hpL : p ∣ L / p) (hLmul : L / p * p = L)
+    (hdivL : L / p ∣ 2 ^ H - 1) (hndivL : ¬L ∣ 2 ^ H - 1)
+    {ζ η : K} (hζ : orderOf ζ = M) (hη : orderOf η = L)
     (hrel : (ζ + ζ⁻¹) + 1 = η + η⁻¹) : False := by
-  let h := orderOf (2 : ZMod p)
-  let c := padicValNat p (2 ^ h - 1)
-  change c < j at hj
-  have hh_pos : 0 < h := by
-    have : NeZero p := ⟨hp.ne_zero⟩
-    have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hodd
-    exact ((ZMod.isUnit_iff_coprime 2 p).mpr hcop).isOfFinOrder.orderOf_pos
-  have hc_pos : 1 ≤ c := by
-    have hdiv : p ∣ 2 ^ h - 1 :=
-      (zmod_two_pow_eq_one_iff' p h).mp (pow_orderOf_eq_one _)
-    have hne : 2 ^ h - 1 ≠ 0 := by
-      have : 1 < 2 ^ h := Nat.one_lt_pow hh_pos.ne' (by decide)
-      omega
-    exact (padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mp
-      (by simpa using hdiv)
-  have hj2 : 2 ≤ j := by omega
-  let H := orderOf (2 : ZMod (p ^ (j - 1)))
-  have hdiv_prev : p ^ (j - 1) ∣ 2 ^ H - 1 :=
-    (zmod_two_pow_eq_one_iff' (p ^ (j - 1)) H).mp (pow_orderOf_eq_one _)
-  have hord_prev : H = h * p ^ (j - 1 - c) :=
-    orderOf_two_mod_prime_pow hp hodd (by omega)
-  have hord_curr : orderOf (2 : ZMod (p ^ j)) = H * p := by
-    have hcur := orderOf_two_mod_prime_pow hp hodd (by omega : 0 < j)
-    change orderOf (2 : ZMod (p ^ j)) = h * p ^ (j - c) at hcur
-    rw [hcur, hord_prev, mul_assoc, ← pow_succ,
-      show j - 1 - c + 1 = j - c by omega]
-  have hH_pos : 0 < H := by
-    rw [hord_prev]
-    exact mul_pos hh_pos (pow_pos hp.pos _)
-  have hndiv_curr : ¬p ^ j ∣ 2 ^ H - 1 := by
-    rw [← zmod_two_pow_eq_one_iff', ← orderOf_dvd_iff_pow_eq_one, hord_curr]
-    intro hdvd
-    have hle := Nat.le_of_dvd hH_pos hdvd
-    have hgt : 1 < p := hp.one_lt
-    nlinarith
   have hsum_zero : (1 : K) + ζ + ζ⁻¹ + η + η⁻¹ = 0 := by
     calc
       (1 : K) + ζ + ζ⁻¹ + η + η⁻¹ =
@@ -205,21 +148,65 @@ private theorem not_five_term_above_plateau {K : Type*} [Field K] [CharP K 2]
           η ^ (2 ^ (H * t)) + (η⁻¹) ^ (2 ^ (H * t))) = 0 :=
     Finset.sum_eq_zero (fun t _ => hpow_step t)
   simp only [Finset.sum_add_distrib] at hsum_all
-  rw [sum_frobenius_step_eq_zero hj2 hdiv_prev hndiv_curr hζ,
-    sum_frobenius_step_eq_zero hj2 hdiv_prev hndiv_curr
+  rw [sum_frobenius_step_eq_zero_general hpM hMmul hdivM hndivM hζ,
+    sum_frobenius_step_eq_zero_general hpM hMmul hdivM hndivM
       ((orderOf_inv_field ζ).trans hζ),
-    sum_frobenius_step_eq_zero hj2 hdiv_prev hndiv_curr hη,
-    sum_frobenius_step_eq_zero hj2 hdiv_prev hndiv_curr
+    sum_frobenius_step_eq_zero_general hpL hLmul hdivL hndivL hη,
+    sum_frobenius_step_eq_zero_general hpL hLmul hdivL hndivL
       ((orderOf_inv_field η).trans hη)] at hsum_all
   simp only [add_zero, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
     mul_one] at hsum_all
-  obtain ⟨m, rfl⟩ := hodd
+  obtain ⟨m, rfl⟩ := hp_odd
   have hp_one : ((2 * m + 1 : ℕ) : K) = 1 := by
     push_cast
     simp [CharTwo.two_eq_zero]
   exact one_ne_zero (hp_one ▸ hsum_all)
 
-private theorem adjoin_add_one_eq {K : Type*} [Field K] [CharP K 2]
+/-- No five-term relation `1 + ζ + ζ⁻¹ + η + η⁻¹ = 0` can hold in
+characteristic two when both `ζ` and `η` have exact order `p^j` above the
+Wieferich plateau `c`. -/
+private theorem not_five_term_above_plateau {K : Type*} [Field K] [CharP K 2]
+    {p j : ℕ} (hp : p.Prime) (hodd : Odd p)
+    (hj : padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) < j)
+    {ζ η : K} (hζ : orderOf ζ = p ^ j) (hη : orderOf η = p ^ j)
+    (hrel : (ζ + ζ⁻¹) + 1 = η + η⁻¹) : False := by
+  let h := orderOf (2 : ZMod p)
+  let c := padicValNat p (2 ^ h - 1)
+  change c < j at hj
+  have hh_pos : 0 < h := two_order_pos hp hodd
+  have hc_pos : 1 ≤ c := one_le_padicValNat_two_pow_orderOf hp hodd
+  have hj2 : 2 ≤ j := by omega
+  let H := orderOf (2 : ZMod (p ^ (j - 1)))
+  have hdiv_prev : p ^ (j - 1) ∣ 2 ^ H - 1 :=
+    (zmod_two_pow_eq_one_iff (p ^ (j - 1)) H).mp (pow_orderOf_eq_one _)
+  have hord_prev : H = h * p ^ (j - 1 - c) :=
+    orderOf_two_mod_prime_pow hp hodd (by omega)
+  have hord_curr : orderOf (2 : ZMod (p ^ j)) = H * p := by
+    have hcur := orderOf_two_mod_prime_pow hp hodd (by omega : 0 < j)
+    change orderOf (2 : ZMod (p ^ j)) = h * p ^ (j - c) at hcur
+    rw [hcur, hord_prev, mul_assoc, ← pow_succ,
+      show j - 1 - c + 1 = j - c by omega]
+  have hH_pos : 0 < H := by
+    rw [hord_prev]
+    exact mul_pos hh_pos (pow_pos hp.pos _)
+  have hndiv_curr : ¬p ^ j ∣ 2 ^ H - 1 := by
+    rw [← zmod_two_pow_eq_one_iff, ← orderOf_dvd_iff_pow_eq_one, hord_curr]
+    intro hdvd
+    have hle := Nat.le_of_dvd hH_pos hdvd
+    have hgt : 1 < p := hp.one_lt
+    nlinarith
+  have hmul : p ^ (j - 1) * p = p ^ j := by
+    rw [← pow_succ, show j - 1 + 1 = j by omega]
+  have hdiv : p ^ j / p = p ^ (j - 1) := by
+    rw [← hmul, Nat.mul_div_cancel _ hp.pos]
+  have hp_dvd : p ∣ p ^ j / p := by
+    rw [hdiv]
+    exact dvd_pow_self p (by omega : j - 1 ≠ 0)
+  rw [← hdiv] at hdiv_prev hmul
+  exact not_five_term_of_frobenius_step hodd hp_dvd hmul hdiv_prev hndiv_curr
+    hp_dvd hmul hdiv_prev hndiv_curr hζ hη hrel
+
+theorem adjoin_add_one_eq {K : Type*} [Field K] [CharP K 2]
     [Algebra (ZMod 2) K] (a : K) :
     IntermediateField.adjoin (ZMod 2) ({a + 1} : Set K) =
       IntermediateField.adjoin (ZMod 2) ({a} : Set K) := by
@@ -242,6 +229,46 @@ private theorem adjoin_add_one_eq {K : Type*} [Field K] [CharP K 2]
         (one_mem _)
     rwa [ha] at hmem
 
+/-- Common-root extraction for odd index `N`: any common root `a` of `fib N`
+and `fib N (X + 1)` over an algebraically closed characteristic-two field
+yields nontrivial `N`-th roots of unity `ζ, η` with `a = ζ + ζ⁻¹`,
+`a + 1 = η + η⁻¹`, and equal signed orders `ρ₂(ord(ζ)) = ρ₂(ord(η))`. -/
+theorem exists_roots_of_common_fib_root {K : Type*} [Field K] [IsAlgClosed K]
+    [CharP K 2] [Algebra (ZMod 2) K] {N : ℕ} (hN : Odd N) (a : K)
+    (ha1 : eval₂ (ZMod.castHom (dvd_refl 2) K) a (fib N) = 0)
+    (ha2 : eval₂ (ZMod.castHom (dvd_refl 2) K) (a + 1) (fib N) = 0) :
+    ∃ (ζ η : K) (hM_odd : Odd (orderOf ζ)) (hL_odd : Odd (orderOf η)),
+      1 < orderOf ζ ∧ 1 < orderOf η ∧
+      orderOf ζ ∣ N ∧ orderOf η ∣ N ∧
+      a = ζ + ζ⁻¹ ∧ a + 1 = η + η⁻¹ ∧
+      signedOrder 2 (orderOf ζ) (Nat.coprime_two_left.mpr hM_odd) =
+        signedOrder 2 (orderOf η) (Nat.coprime_two_left.mpr hL_odd) := by
+  have hN_not_even : ¬Even N := Nat.not_even_iff_odd.mpr hN
+  rcases (eval₂_fib_eq_zero_iff N a).mp ha1 with ⟨_, hev⟩ |
+      ⟨ζ, hζ1, hζpow, haζ⟩
+  · exact False.elim (hN_not_even hev)
+  rcases (eval₂_fib_eq_zero_iff N (a + 1)).mp ha2 with ⟨_, hev⟩ |
+      ⟨η, hη1, hηpow, haη⟩
+  · exact False.elim (hN_not_even hev)
+  have hM_dvd : orderOf ζ ∣ N := (orderOf_dvd_iff_pow_eq_one).mpr hζpow
+  have hL_dvd : orderOf η ∣ N := (orderOf_dvd_iff_pow_eq_one).mpr hηpow
+  have hM_pos : 0 < orderOf ζ := Nat.pos_of_dvd_of_pos hM_dvd hN.pos
+  have hL_pos : 0 < orderOf η := Nat.pos_of_dvd_of_pos hL_dvd hN.pos
+  have hM_gt : 1 < orderOf ζ := by
+    by_contra hle
+    exact hζ1 (orderOf_eq_one_iff.mp (by omega))
+  have hL_gt : 1 < orderOf η := by
+    by_contra hle
+    exact hη1 (orderOf_eq_one_iff.mp (by omega))
+  have hM_odd : Odd (orderOf ζ) := Odd.of_dvd_nat hN hM_dvd
+  have hL_odd : Odd (orderOf η) := Odd.of_dvd_nat hN hL_dvd
+  have hdegζ := finrank_adjoin_add_inv_eq_signedOrder hM_gt hM_odd rfl
+  have hdegη := finrank_adjoin_add_inv_eq_signedOrder hL_gt hL_odd rfl
+  rw [← haζ] at hdegζ
+  rw [← haη, adjoin_add_one_eq a] at hdegη
+  exact ⟨ζ, η, hM_odd, hL_odd, hM_gt, hL_gt, hM_dvd, hL_dvd, haζ, haη,
+    hdegζ.symm.trans hdegη⟩
+
 /-- Every common root of `fib (p^k)` and `(fib (p^k)).comp (X + 1)` in an
 algebraically closed field of characteristic two is already a common root
 at index `p^c`. -/
@@ -255,43 +282,22 @@ theorem common_root_fib_prime_pow_imp_plateau {K : Type*}
     eval₂ (ZMod.castHom (dvd_refl 2) K) a (fib (p ^ c)) = 0 ∧
       eval₂ (ZMod.castHom (dvd_refl 2) K) (a + 1) (fib (p ^ c)) = 0 := by
   intro c
-  have hpk_not_even : ¬Even (p ^ k) :=
-    Nat.not_even_iff_odd.mpr (Odd.pow hodd)
-  have hpc_not_even : ¬Even (p ^ c) :=
-    Nat.not_even_iff_odd.mpr (Odd.pow hodd)
-  rcases (eval₂_fib_eq_zero_iff (p ^ k) a).mp ha1 with ⟨_, hev⟩ |
-      ⟨ζ, hζ1, hζpow, haζ⟩
-  · exact False.elim (hpk_not_even hev)
-  rcases (eval₂_fib_eq_zero_iff (p ^ k) (a + 1)).mp ha2 with ⟨_, hev⟩ |
-      ⟨η, hη1, hηpow, haη⟩
-  · exact False.elim (hpk_not_even hev)
-  obtain ⟨j, _, hζord⟩ :=
-    (Nat.dvd_prime_pow hp).mp ((orderOf_dvd_iff_pow_eq_one).mpr hζpow)
-  obtain ⟨ℓ, _, hηord⟩ :=
-    (Nat.dvd_prime_pow hp).mp ((orderOf_dvd_iff_pow_eq_one).mpr hηpow)
+  obtain ⟨ζ, η, hM_odd, hL_odd, hM_gt, hL_gt, hM_dvd, hL_dvd,
+    haζ, haη, hsigned_eq⟩ :=
+    exists_roots_of_common_fib_root (Odd.pow hodd) a ha1 ha2
+  obtain ⟨j, _, hζord⟩ := (Nat.dvd_prime_pow hp).mp hM_dvd
+  obtain ⟨ℓ, _, hηord⟩ := (Nat.dvd_prime_pow hp).mp hL_dvd
   have hj_pos : 0 < j := by
     by_contra hj0
-    have hj0' : j = 0 := by omega
-    rw [hj0', pow_zero, orderOf_eq_one_iff] at hζord
-    exact hζ1 hζord
+    rw [show j = 0 by omega, pow_zero] at hζord
+    omega
   have hℓ_pos : 0 < ℓ := by
     by_contra hℓ0
-    have hℓ0' : ℓ = 0 := by omega
-    rw [hℓ0', pow_zero, orderOf_eq_one_iff] at hηord
-    exact hη1 hηord
-  have hpj_gt : 1 < p ^ j := Nat.one_lt_pow hj_pos.ne' hp.one_lt
-  have hpℓ_gt : 1 < p ^ ℓ := Nat.one_lt_pow hℓ_pos.ne' hp.one_lt
-  have hdegζ := finrank_adjoin_add_inv_eq_signedOrder hpj_gt
-    (Odd.pow hodd) hζord
-  have hdegη := finrank_adjoin_add_inv_eq_signedOrder hpℓ_gt
-    (Odd.pow hodd) hηord
-  rw [← haζ] at hdegζ
-  rw [← haη, adjoin_add_one_eq a] at hdegη
-  have hsigned_eq :
-      signedOrder 2 (p ^ j) (two_coprime_odd_pow hodd j) =
-        signedOrder 2 (p ^ ℓ) (two_coprime_odd_pow hodd ℓ) :=
-    hdegζ.symm.trans hdegη
-  rw [signedOrder_two_prime_pow_eq hp hodd hj_pos,
+    rw [show ℓ = 0 by omega, pow_zero] at hηord
+    omega
+  rw [signedOrder_two_congr hζord _ (two_coprime_odd_pow hodd j),
+    signedOrder_two_congr hηord _ (two_coprime_odd_pow hodd ℓ),
+    signedOrder_two_prime_pow_eq hp hodd hj_pos,
     signedOrder_two_prime_pow_eq hp hodd hℓ_pos] at hsigned_eq
   have hρ_pos : 0 < signedOrder 2 p (Nat.coprime_two_left.mpr hodd) :=
     (signedOrder_spec 2 p (Nat.coprime_two_left.mpr hodd)).1
@@ -305,6 +311,8 @@ theorem common_root_fib_prime_pow_imp_plateau {K : Type*}
     rcases hgt with ⟨hcj, rfl⟩
     exact not_five_term_above_plateau hp hodd hcj hζord hηord
       (by rw [← haζ, ← haη])
+  have hζ1 : ζ ≠ 1 := fun h1 => by rw [orderOf_eq_one_iff.mpr h1] at hM_gt; omega
+  have hη1 : η ≠ 1 := fun h1 => by rw [orderOf_eq_one_iff.mpr h1] at hL_gt; omega
   have hζc : ζ ^ (p ^ c) = 1 := by
     rw [← orderOf_dvd_iff_pow_eq_one, hζord]
     exact pow_dvd_pow p hjc.1
@@ -394,6 +402,75 @@ theorem dvd_of_squarefree_of_root_imp {A B : (ZMod 2)[X]}
       add_zero] at heval
     exact zero_ne_one heval
 
+/-- General polynomial-gcd degree equality for odd indices `M ∣ N` when every
+common root of `fib N` and `(fib N).comp (X + 1)` in `AlgebraicClosure (ZMod 2)`
+is already a common root at index `M`. -/
+theorem gcdDegree_eq_of_dvd_of_common_root_imp {M N : ℕ}
+    (hM_odd : Odd M) (hN_odd : Odd N) (hdvd : M ∣ N)
+    (hroots : ∀ a : AlgebraicClosure (ZMod 2),
+      eval₂ (ZMod.castHom (dvd_refl 2) (AlgebraicClosure (ZMod 2))) a
+          (fib N) = 0 →
+        eval₂ (ZMod.castHom (dvd_refl 2) (AlgebraicClosure (ZMod 2))) (a + 1)
+          (fib N) = 0 →
+        eval₂ (ZMod.castHom (dvd_refl 2) (AlgebraicClosure (ZMod 2))) a
+            (fib M) = 0 ∧
+          eval₂ (ZMod.castHom (dvd_refl 2) (AlgebraicClosure (ZMod 2))) (a + 1)
+            (fib M) = 0) :
+    gcdDegree (N - 1) (N - 1) = gcdDegree (M - 1) (M - 1) := by
+  have hN_succ : N - 1 + 1 = N := Nat.sub_add_cancel hN_odd.pos
+  have hM_succ : M - 1 + 1 = M := Nat.sub_add_cancel hM_odd.pos
+  have hle : gcdDegree (M - 1) (M - 1) ≤ gcdDegree (N - 1) (N - 1) := by
+    apply gcdDegree_mono_of_dvd <;> rw [hM_succ, hN_succ] <;> exact hdvd
+  apply le_antisymm _ hle
+  obtain ⟨rN, hrN⟩ := hN_odd
+  obtain ⟨rM, hrM⟩ := hM_odd
+  let RN := fib (rN + 1) + fib rN
+  let RM := fib (rM + 1) + fib rM
+  let GN := gcd RN (RN.comp (X + 1))
+  let GM := gcd RM (RM.comp (X + 1))
+  have hfib_N : fib N = RN ^ 2 := by rw [hrN]; exact fib_odd_square rN
+  have hfib_M : fib M = RM ^ 2 := by rw [hrM]; exact fib_odd_square rM
+  have hgcd_N : gcd (fib N) ((fib N).comp (X + 1)) = GN ^ 2 := by
+    rw [hfib_N, pow_comp, OreGCD.gcd_sq_f2_polynomial]
+  have hgcd_M : gcd (fib M) ((fib M).comp (X + 1)) = GM ^ 2 := by
+    rw [hfib_M, pow_comp, OreGCD.gcd_sq_f2_polynomial]
+  have hGN_sq : Squarefree GN :=
+    Squarefree.gcd_left _ (fib_odd_square_root_squarefree rN)
+  have hGM0 : GM ^ 2 ≠ 0 := by
+    rw [← hgcd_M]
+    intro hg
+    have h0 := ((gcd_eq_zero_iff _ _).mp hg).1
+    rw [← hM_succ] at h0
+    exact fib_succ_ne_zero (M - 1) h0
+  have hdvd_G : GN ∣ GM := by
+    apply dvd_of_squarefree_of_root_imp hGN_sq
+    intro a ha
+    let f : ZMod 2 →+* AlgebraicClosure (ZMod 2) :=
+      ZMod.castHom (dvd_refl 2) (AlgebraicClosure (ZMod 2))
+    have ha_sq : eval₂ f a (GN ^ 2) = 0 := by
+      rw [pow_two, eval₂_mul, ha, zero_mul]
+    have ha_fib_N : eval₂ f a (fib N) = 0 := by
+      obtain ⟨q, hq⟩ :=
+        hgcd_N ▸ gcd_dvd_left (fib N) ((fib N).comp (X + 1))
+      rw [hq, eval₂_mul, ha_sq, zero_mul]
+    have ha_shift_N : eval₂ f (a + 1) (fib N) = 0 := by
+      obtain ⟨q, hq⟩ :=
+        hgcd_N ▸ gcd_dvd_right (fib N) ((fib N).comp (X + 1))
+      have hcomp : eval₂ f a ((fib N).comp (X + 1)) = 0 := by
+        rw [hq, eval₂_mul, ha_sq, zero_mul]
+      simpa [eval₂_comp] using hcomp
+    obtain ⟨ha_fib_M, ha_shift_M⟩ := hroots a ha_fib_N ha_shift_N
+    have hshift_eval_M : eval₂ f a ((fib M).comp (X + 1)) = 0 := by
+      simpa [eval₂_comp] using ha_shift_M
+    have ha_GM_sq : eval₂ f a (GM ^ 2) = 0 := by
+      rw [← hgcd_M]
+      exact eval₂_gcd_eq_zero f a ha_fib_M hshift_eval_M
+    rw [pow_two, eval₂_mul] at ha_GM_sq
+    exact (mul_eq_zero.mp ha_GM_sq).elim id id
+  unfold gcdDegree
+  rw [hN_succ, hM_succ, hgcd_N, hgcd_M]
+  exact Polynomial.natDegree_le_of_dvd (pow_dvd_pow_of_dvd hdvd_G 2) hGM0
+
 /-- Polynomial form of Theorem 4.12: for an odd prime `p` and `k ≥ c`,
 the square-grid Fibonacci gcd at `p^k` equals that at `p^c`. -/
 theorem gcdDegree_prime_pow_eq_plateau {p k : ℕ}
@@ -401,75 +478,9 @@ theorem gcdDegree_prime_pow_eq_plateau {p k : ℕ}
     (hk : padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) ≤ k) :
     let c := padicValNat p (2 ^ orderOf (2 : ZMod p) - 1)
     gcdDegree (p ^ k - 1) (p ^ k - 1) =
-      gcdDegree (p ^ c - 1) (p ^ c - 1) := by
-  intro c
-  have hpk_pos : 0 < p ^ k := pow_pos hp.pos k
-  have hpc_pos : 0 < p ^ c := pow_pos hp.pos c
-  have hpk_succ : p ^ k - 1 + 1 = p ^ k := by omega
-  have hpc_succ : p ^ c - 1 + 1 = p ^ c := by omega
-  have hle : gcdDegree (p ^ c - 1) (p ^ c - 1) ≤
-      gcdDegree (p ^ k - 1) (p ^ k - 1) := by
-    apply gcdDegree_mono_of_dvd <;>
-      rw [hpc_succ, hpk_succ] <;>
-      exact pow_dvd_pow p hk
-  apply le_antisymm _ hle
-  obtain ⟨rk, hrk⟩ := Odd.pow (n := k) hodd
-  obtain ⟨rc, hrc⟩ := Odd.pow (n := c) hodd
-  let Rk := fib (rk + 1) + fib rk
-  let Rc := fib (rc + 1) + fib rc
-  let Gk := gcd Rk (Rk.comp (X + 1))
-  let Gc := gcd Rc (Rc.comp (X + 1))
-  have hfib_k : fib (p ^ k) = Rk ^ 2 := by
-    rw [hrk]
-    exact fib_odd_square rk
-  have hfib_c : fib (p ^ c) = Rc ^ 2 := by
-    rw [hrc]
-    exact fib_odd_square rc
-  have hgcd_k :
-      gcd (fib (p ^ k)) ((fib (p ^ k)).comp (X + 1)) = Gk ^ 2 := by
-    rw [hfib_k, pow_comp, OreGCD.gcd_sq_f2_polynomial]
-  have hgcd_c :
-      gcd (fib (p ^ c)) ((fib (p ^ c)).comp (X + 1)) = Gc ^ 2 := by
-    rw [hfib_c, pow_comp, OreGCD.gcd_sq_f2_polynomial]
-  have hGk_sq : Squarefree Gk :=
-    Squarefree.gcd_left _ (fib_odd_square_root_squarefree rk)
-  have hGc0 : Gc ^ 2 ≠ 0 := by
-    rw [← hgcd_c]
-    intro hg
-    have h0 := ((gcd_eq_zero_iff _ _).mp hg).1
-    rw [← hpc_succ] at h0
-    exact fib_succ_ne_zero (p ^ c - 1) h0
-  have hdvd : Gk ∣ Gc := by
-    apply dvd_of_squarefree_of_root_imp hGk_sq
-    intro a ha
-    let f : ZMod 2 →+* AlgebraicClosure (ZMod 2) :=
-      ZMod.castHom (dvd_refl 2) (AlgebraicClosure (ZMod 2))
-    have ha_sq : eval₂ f a (Gk ^ 2) = 0 := by
-      rw [pow_two, eval₂_mul, ha, zero_mul]
-    have ha_fib_k : eval₂ f a (fib (p ^ k)) = 0 := by
-      have hd : Gk ^ 2 ∣ fib (p ^ k) :=
-        hgcd_k ▸ gcd_dvd_left (fib (p ^ k)) ((fib (p ^ k)).comp (X + 1))
-      obtain ⟨q, hq⟩ := hd
-      rw [hq, eval₂_mul, ha_sq, zero_mul]
-    have ha_shift_k : eval₂ f (a + 1) (fib (p ^ k)) = 0 := by
-      have hd : Gk ^ 2 ∣ (fib (p ^ k)).comp (X + 1) :=
-        hgcd_k ▸ gcd_dvd_right (fib (p ^ k)) ((fib (p ^ k)).comp (X + 1))
-      obtain ⟨q, hq⟩ := hd
-      have hcomp : eval₂ f a ((fib (p ^ k)).comp (X + 1)) = 0 := by
-        rw [hq, eval₂_mul, ha_sq, zero_mul]
-      simpa [eval₂_comp] using hcomp
-    obtain ⟨ha_fib_c, ha_shift_c⟩ :=
-      common_root_fib_prime_pow_imp_plateau hp hodd a ha_fib_k ha_shift_k
-    have hshift_eval : eval₂ f a ((fib (p ^ c)).comp (X + 1)) = 0 := by
-      simpa [eval₂_comp] using ha_shift_c
-    have ha_Gc_sq : eval₂ f a (Gc ^ 2) = 0 := by
-      rw [← hgcd_c]
-      exact eval₂_gcd_eq_zero f a ha_fib_c hshift_eval
-    rw [pow_two, eval₂_mul] at ha_Gc_sq
-    exact (mul_eq_zero.mp ha_Gc_sq).elim id id
-  unfold gcdDegree
-  rw [hpk_succ, hpc_succ, hgcd_k, hgcd_c]
-  exact Polynomial.natDegree_le_of_dvd (pow_dvd_pow_of_dvd hdvd 2) hGc0
+      gcdDegree (p ^ c - 1) (p ^ c - 1) :=
+  gcdDegree_eq_of_dvd_of_common_root_imp (Odd.pow hodd) (Odd.pow hodd)
+    (pow_dvd_pow p hk) (common_root_fib_prime_pow_imp_plateau hp hodd)
 
 /-- Theorem 4.12 (`primePowerStabilization`) of `finite_fields.tex`:
 for an odd prime `p` and `c = v_p(2^(ord_p(2)) - 1)`,
@@ -499,30 +510,12 @@ theorem nullitySquare_prime_pow_eq_of_not_wieferich {p k : ℕ}
       show ¬(3 ∣ 1) by decide, ite_false] at hrec_k hrec_1
     simpa using hrec_k.trans hrec_1.symm
   · have hodd : Odd p := hp.odd_of_ne_two hp2
-    let h := orderOf (2 : ZMod p)
-    have hh_pos : 0 < h := by
-      have : NeZero p := ⟨hp.ne_zero⟩
-      have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hodd
-      exact ((ZMod.isUnit_iff_coprime 2 p).mpr hcop).isOfFinOrder.orderOf_pos
-    have hdiv : p ∣ 2 ^ h - 1 :=
-      (zmod_two_pow_eq_one_iff' p h).mp (pow_orderOf_eq_one _)
-    have hne : 2 ^ h - 1 ≠ 0 := by
-      have : 1 < 2 ^ h := Nat.one_lt_pow hh_pos.ne' (by decide)
-      omega
-    have hnotSq : ¬p ^ 2 ∣ 2 ^ h - 1 :=
-      fun hsq => hnot ((isWieferichPrime_iff_orderOf hp hodd).mpr hsq)
-    have hc1 : padicValNat p (2 ^ h - 1) = 1 := by
-      have hlo : 1 ≤ padicValNat p (2 ^ h - 1) :=
-        (padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mp
-          (by simpa using hdiv)
-      have hhi : padicValNat p (2 ^ h - 1) < 2 := by
-        by_contra hge
-        exact hnotSq ((padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mpr
-          (by omega))
-      omega
-    have hstab := nullitySquare_prime_pow_eq_plateau hp hodd
-      (by omega : padicValNat p (2 ^ h - 1) ≤ k)
-    dsimp only at hstab
+    have hc1 := padicValNat_two_pow_orderOf_eq_one_of_not_wieferich hp hodd hnot
+    have hstab :
+        nullitySquare (p ^ k - 1) =
+          nullitySquare
+            (p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) :=
+      nullitySquare_prime_pow_eq_plateau hp hodd (by omega)
     rw [hc1, pow_one] at hstab
     exact hstab
 
@@ -551,54 +544,21 @@ private theorem padicValNat_orderOf_eq_two_of_zmod_pow {p : ℕ}
     (hsq : (2 : ZMod (p ^ 2)) ^ (p - 1) = 1)
     (hcube : (2 : ZMod (p ^ 3)) ^ (p - 1) ≠ 1) :
     padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) = 2 := by
-  let h := orderOf (2 : ZMod p)
-  have : Fact p.Prime := ⟨hp⟩
-  have hp_not_two : p ≠ 2 := by
-    intro he
-    subst p
-    exact (Nat.not_even_iff_odd.mpr hodd) ⟨1, by decide⟩
-  have ha0 : (2 : ZMod p) ≠ 0 := by
-    intro he
-    have h2 : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp he
-    exact hp_not_two ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
-  have hh : 0 < h := by
-    have : NeZero p := ⟨hp.ne_zero⟩
-    have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hodd
-    exact ((ZMod.isUnit_iff_coprime 2 p).mpr hcop).isOfFinOrder.orderOf_pos
-  have hdiv : p ∣ 2 ^ h - 1 :=
-    (zmod_two_pow_eq_one_iff' p h).mp (pow_orderOf_eq_one _)
-  obtain ⟨k, hk_eq⟩ := ZMod.orderOf_dvd_card_sub_one ha0
-  have hpk : h * k = p - 1 := hk_eq.symm
   have hpgt : 1 < p := hp.one_lt
-  have hp1 : 0 < p - 1 := by omega
-  have hkpos : 0 < k := by
-    by_contra hknot
-    have hkzero : k = 0 := by omega
-    rw [hkzero, mul_zero] at hpk
-    omega
-  have hplt : k < p := by
-    have hkdiv : k ∣ p - 1 := ⟨h, by simpa only [mul_comm] using hpk.symm⟩
-    have hkle : k ≤ p - 1 := Nat.le_of_dvd hp1 hkdiv
-    omega
-  have hnot : ¬p ∣ k := Nat.not_dvd_of_pos_of_lt hkpos hplt
-  have hval : padicValNat p (2 ^ (p - 1) - 1) =
-      padicValNat p (2 ^ h - 1) := by
-    rw [← hpk, padicValNat_two_pow_mul_sub_one hp hodd hh hkpos hdiv,
-      padicValNat.eq_zero_of_not_dvd hnot, add_zero]
   have hne : 2 ^ (p - 1) - 1 ≠ 0 := by
-    have hpow : 1 < 2 ^ (p - 1) := Nat.one_lt_pow (by omega) (by decide)
+    have : 1 < 2 ^ (p - 1) := Nat.one_lt_pow (by omega) (by decide)
     omega
   have hdvd2 : p ^ 2 ∣ 2 ^ (p - 1) - 1 :=
-    (zmod_two_pow_eq_one_iff' (p ^ 2) (p - 1)).mp hsq
+    (zmod_two_pow_eq_one_iff (p ^ 2) (p - 1)).mp hsq
   have hndvd3 : ¬p ^ 3 ∣ 2 ^ (p - 1) - 1 :=
-    fun hd => hcube ((zmod_two_pow_eq_one_iff' (p ^ 3) (p - 1)).mpr hd)
+    fun hd => hcube ((zmod_two_pow_eq_one_iff (p ^ 3) (p - 1)).mpr hd)
   have hge2 : 2 ≤ padicValNat p (2 ^ (p - 1) - 1) :=
     (padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mp hdvd2
   have hlt3 : padicValNat p (2 ^ (p - 1) - 1) < 3 := by
     by_contra hge3
     exact hndvd3 ((padicValNat_dvd_iff_le_of_ne_one hp.ne_one hne).mpr
       (by omega))
-  rw [← hval]
+  rw [← padicValNat_two_pow_sub_one_eq_orderOf hp hodd]
   omega
 
 /-- The stabilization exponent `c_1093 = v_1093(2^(ord_1093(2)) - 1)` is `2`. -/
@@ -858,113 +818,65 @@ theorem nullitySquare_prime_sub_one_eq_zero_of_full_signedPowerResidues
   let ρ := signedOrder 2 p hcop
   change 2 * ρ = p - 1 at h2ρ
   have hρ_odd : Odd ρ := Nat.odd_iff.mpr (by omega)
-  have ⟨r, hr⟩ := hodd
-  let Rp := fib (r + 1) + fib r
-  let Gp := gcd Rp (Rp.comp (X + 1))
-  have hfib_p : fib p = Rp ^ 2 := by
-    rw [hr]
-    exact fib_odd_square r
-  have hgcd_p : gcd (fib p) ((fib p).comp (X + 1)) = Gp ^ 2 := by
-    rw [hfib_p, pow_comp, OreGCD.gcd_sq_f2_polynomial]
-  have hGp_sq : Squarefree Gp :=
-    Squarefree.gcd_left _ (fib_odd_square_root_squarefree r)
-  have hdvd_one : Gp ∣ 1 := by
-    apply dvd_of_squarefree_of_root_imp hGp_sq
-    intro a ha
-    exfalso
-    let K := AlgebraicClosure (ZMod 2)
-    let f : ZMod 2 →+* K := ZMod.castHom (dvd_refl 2) K
-    have ha_sq : eval₂ f a (Gp ^ 2) = 0 := by
-      rw [pow_two, eval₂_mul, ha, zero_mul]
-    have ha_fib : eval₂ f a (fib p) = 0 := by
-      have hd : Gp ^ 2 ∣ fib p :=
-        hgcd_p ▸ gcd_dvd_left (fib p) ((fib p).comp (X + 1))
-      obtain ⟨q, hq⟩ := hd
-      rw [hq, eval₂_mul, ha_sq, zero_mul]
-    have ha_shift : eval₂ f (a + 1) (fib p) = 0 := by
-      have hd : Gp ^ 2 ∣ (fib p).comp (X + 1) :=
-        hgcd_p ▸ gcd_dvd_right (fib p) ((fib p).comp (X + 1))
-      obtain ⟨q, hq⟩ := hd
-      have hcomp : eval₂ f a ((fib p).comp (X + 1)) = 0 := by
-        rw [hq, eval₂_mul, ha_sq, zero_mul]
-      simpa [eval₂_comp] using hcomp
-    have hp_not_even : ¬Even p := Nat.not_even_iff_odd.mpr hodd
-    rcases (eval₂_fib_eq_zero_iff p a).mp ha_fib with ⟨_, hev⟩ |
-        ⟨ζ, hζ1, hζpow, haζ⟩
-    · exact hp_not_even hev
-    rcases (eval₂_fib_eq_zero_iff p (a + 1)).mp ha_shift with ⟨_, hev⟩ |
-        ⟨η, hη1, hηpow, haη⟩
-    · exact hp_not_even hev
-    have hζord : orderOf ζ = p := by
-      rcases hp.eq_one_or_self_of_dvd (orderOf ζ)
-          ((orderOf_dvd_iff_pow_eq_one).mpr hζpow) with h1 | hp'
-      · exact False.elim (hζ1 (orderOf_eq_one_iff.mp h1))
-      · exact hp'
-    have hηord : orderOf η = p := by
-      rcases hp.eq_one_or_self_of_dvd (orderOf η)
-          ((orderOf_dvd_iff_pow_eq_one).mpr hηpow) with h1 | hp'
-      · exact False.elim (hη1 (orderOf_eq_one_iff.mp h1))
-      · exact hp'
-    have hmoeb : (ArithmeticFunction.moebius p : ZMod 2) = 1 := by
-      rw [ArithmeticFunction.moebius_apply_prime hp]
-      decide
-    let α := ζ + ζ⁻¹
-    let β := η + η⁻¹
-    let F : IntermediateField (ZMod 2) K := (ZMod 2)⟮α⟯
-    let F' : IntermediateField (ZMod 2) K := (ZMod 2)⟮β⟯
-    let x : F := ⟨α, IntermediateField.mem_adjoin_simple_self (ZMod 2) α⟩
-    let y : F' := ⟨β, IntermediateField.mem_adjoin_simple_self (ZMod 2) β⟩
-    have htr_x : Algebra.trace (ZMod 2) F x = 1 := by
-      have hm := trace_add_inv_eq_moebius hp.one_lt hodd hζord hfull
-      simpa only [hmoeb] using hm
-    have htr_y : Algebra.trace (ZMod 2) F' y = 1 := by
-      have hm := trace_add_inv_eq_moebius hp.one_lt hodd hηord hfull
-      simpa only [hmoeb] using hm
-    have hαint : IsIntegral (ZMod 2) α :=
-      isIntegral_add_inv_of_orderOf ζ hp.pos hζord
-    have hβint : IsIntegral (ZMod 2) β :=
-      isIntegral_add_inv_of_orderOf η hp.pos hηord
-    have hdegF : Module.finrank (ZMod 2) F = ρ :=
-      finrank_adjoin_add_inv_eq_signedOrder hp.one_lt hodd hζord
-    have hdegF' : Module.finrank (ZMod 2) F' = ρ :=
-      finrank_adjoin_add_inv_eq_signedOrder hp.one_lt hodd hηord
-    have hα1_eq_β : α + 1 = β := by
-      dsimp [α, β]
-      rw [← haζ, ← haη]
-    have htr_x1_eq_y : Algebra.trace (ZMod 2) F (x + 1) =
-        Algebra.trace (ZMod 2) F' y := by
-      apply (algebraMap (ZMod 2) K).injective
-      have h1 := trace_adjoin_eq_sum_pow_in_ambient α hαint (x + 1)
-      have h2 := trace_adjoin_eq_sum_pow_in_ambient β hβint y
-      change algebraMap (ZMod 2) K (Algebra.trace (ZMod 2) F (x + 1)) =
-        ∑ k ∈ Finset.range (Module.finrank (ZMod 2) F),
-          (α + 1) ^ (Nat.card (ZMod 2) ^ k) at h1
-      change algebraMap (ZMod 2) K (Algebra.trace (ZMod 2) F' y) =
-        ∑ k ∈ Finset.range (Module.finrank (ZMod 2) F'),
-          β ^ (Nat.card (ZMod 2) ^ k) at h2
-      rw [hdegF, hα1_eq_β] at h1
-      rw [hdegF'] at h2
-      exact h1.trans h2.symm
-    have htr_one : Algebra.trace (ZMod 2) F (1 : F) = 1 := by
-      rw [trace_adjoin_one α hαint, hdegF]
-      obtain ⟨m, hm⟩ := hρ_odd
-      rw [hm]
-      push_cast
-      simp [CharTwo.two_eq_zero]
-    have hlin : Algebra.trace (ZMod 2) F (x + 1) =
-        Algebra.trace (ZMod 2) F x + Algebra.trace (ZMod 2) F 1 :=
-      map_add (Algebra.trace (ZMod 2) F) x 1
-    rw [htr_x1_eq_y, htr_y, htr_x, htr_one] at hlin
-    exact absurd hlin (by decide)
-  have hGp_one : Gp = 1 := by
-    have hu : IsUnit Gp := isUnit_iff_dvd_one.mpr hdvd_one
-    calc
-      Gp = normalize Gp := (OreGCD.normalize_f2_poly Gp).symm
-      _ = 1 := normalize_eq_one.mpr hu
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  have hp_succ : p - 1 + 1 = p := Nat.sub_add_cancel hp.pos
-  rw [hp_succ, hgcd_p, hGp_one, one_pow, natDegree_one]
+  rw [nullitySquare_eq_fibonacci_gcd_degree,
+    gcdDegree_eq_of_dvd_of_common_root_imp odd_one hodd (one_dvd p)]
+  · simp
+  intro a ha_fib ha_shift
+  exfalso
+  let K := AlgebraicClosure (ZMod 2)
+  obtain ⟨ζ, η, _, _, hζ_gt, hη_gt, hζ_dvd, hη_dvd, haζ, haη, _⟩ :=
+    exists_roots_of_common_fib_root hodd a ha_fib ha_shift
+  have hζord : orderOf ζ = p :=
+    (hp.eq_one_or_self_of_dvd _ hζ_dvd).resolve_left (by omega)
+  have hηord : orderOf η = p :=
+    (hp.eq_one_or_self_of_dvd _ hη_dvd).resolve_left (by omega)
+  have hmoeb : (ArithmeticFunction.moebius p : ZMod 2) = 1 := by
+    rw [ArithmeticFunction.moebius_apply_prime hp]
+    decide
+  let α := ζ + ζ⁻¹
+  let β := η + η⁻¹
+  let F : IntermediateField (ZMod 2) K := (ZMod 2)⟮α⟯
+  let F' : IntermediateField (ZMod 2) K := (ZMod 2)⟮β⟯
+  let x : F := ⟨α, IntermediateField.mem_adjoin_simple_self (ZMod 2) α⟩
+  let y : F' := ⟨β, IntermediateField.mem_adjoin_simple_self (ZMod 2) β⟩
+  have htr_x : Algebra.trace (ZMod 2) F x = 1 := by
+    simpa only [hmoeb] using trace_add_inv_eq_moebius hp.one_lt hodd hζord hfull
+  have htr_y : Algebra.trace (ZMod 2) F' y = 1 := by
+    simpa only [hmoeb] using trace_add_inv_eq_moebius hp.one_lt hodd hηord hfull
+  have hαint : IsIntegral (ZMod 2) α :=
+    isIntegral_add_inv_of_orderOf ζ hp.pos hζord
+  have hβint : IsIntegral (ZMod 2) β :=
+    isIntegral_add_inv_of_orderOf η hp.pos hηord
+  have hdegF : Module.finrank (ZMod 2) F = ρ :=
+    finrank_adjoin_add_inv_eq_signedOrder hp.one_lt hodd hζord
+  have hdegF' : Module.finrank (ZMod 2) F' = ρ :=
+    finrank_adjoin_add_inv_eq_signedOrder hp.one_lt hodd hηord
+  have hα1_eq_β : α + 1 = β := by dsimp [α, β]; rw [← haζ, ← haη]
+  have htr_x1_eq_y : Algebra.trace (ZMod 2) F (x + 1) =
+      Algebra.trace (ZMod 2) F' y := by
+    apply (algebraMap (ZMod 2) K).injective
+    have h1 := trace_adjoin_eq_sum_pow_in_ambient α hαint (x + 1)
+    have h2 := trace_adjoin_eq_sum_pow_in_ambient β hβint y
+    change algebraMap (ZMod 2) K (Algebra.trace (ZMod 2) F (x + 1)) =
+      ∑ k ∈ Finset.range (Module.finrank (ZMod 2) F),
+        (α + 1) ^ (Nat.card (ZMod 2) ^ k) at h1
+    change algebraMap (ZMod 2) K (Algebra.trace (ZMod 2) F' y) =
+      ∑ k ∈ Finset.range (Module.finrank (ZMod 2) F'),
+        β ^ (Nat.card (ZMod 2) ^ k) at h2
+    rw [hdegF, hα1_eq_β] at h1
+    rw [hdegF'] at h2
+    exact h1.trans h2.symm
+  have htr_one : Algebra.trace (ZMod 2) F (1 : F) = 1 := by
+    rw [trace_adjoin_one α hαint, hdegF]
+    obtain ⟨m, hm⟩ := hρ_odd
+    rw [hm]
+    push_cast
+    simp [CharTwo.two_eq_zero]
+  have hlin : Algebra.trace (ZMod 2) F (x + 1) =
+      Algebra.trace (ZMod 2) F x + Algebra.trace (ZMod 2) F 1 :=
+    map_add (Algebra.trace (ZMod 2) F) x 1
+  rw [htr_x1_eq_y, htr_y, htr_x, htr_one] at hlin
+  exact absurd hlin (by decide)
 
 /-- Theorem 4.17 (`dp-1isZero`) of `finite_fields.tex` in the equivalent
 order form: if `p ≡ 3 (mod 4)` is prime and

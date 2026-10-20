@@ -106,18 +106,12 @@ theorem signedOrder_two_prime_pow {p j : ℕ} (hp : p.Prime)
   have hρpos : 0 < ρ := (signedOrder_spec 2 (p ^ j) hcop).1
   have hρpow := (signedOrder_spec 2 (p ^ j) hcop).2
   change (2 : ZMod (p ^ j)) ^ ρ = 1 ∨ (2 : ZMod (p ^ j)) ^ ρ = -1 at hρpow
-  have hρle : ρ ≤ H :=
-    signedOrder_le_of_pow_eq_one_or_neg_one 2 (p ^ j) hcop H
-      (by
-        have : NeZero (p ^ j) := ⟨by have := pow_pos hp.pos j; omega⟩
-        have hu : IsUnit (2 : ZMod (p ^ j)) :=
-          (ZMod.isUnit_iff_coprime 2 (p ^ j)).mpr hcop
-        exact hu.isOfFinOrder.orderOf_pos)
-      (Or.inl (pow_orderOf_eq_one _))
-  have htwice : H ∣ 2 * ρ := by
-    apply (orderOf_dvd_iff_pow_eq_one).mpr
-    rw [show 2 * ρ = ρ * 2 by omega, pow_mul]
-    rcases hρpow with hpow | hpow <;> rw [hpow] <;> simp
+  have ⟨hρ_dvd_H, htwice⟩ := signedOrder_dvd_orderOf_and_dvd_two_mul 2 (p ^ j) hcop
+  have hρle : ρ ≤ H := Nat.le_of_dvd
+    (by
+      have : NeZero (p ^ j) := ⟨by have := pow_pos hp.pos j; omega⟩
+      exact ((ZMod.isUnit_iff_coprime 2 (p ^ j)).mpr hcop).isOfFinOrder.orderOf_pos)
+    hρ_dvd_H
   by_cases heven : Even H
   · obtain ⟨k, hk⟩ := even_iff_exists_two_mul.mp heven
     have hkpos : 0 < k := by

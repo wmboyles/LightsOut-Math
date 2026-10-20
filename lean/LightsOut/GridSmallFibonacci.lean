@@ -9,16 +9,9 @@ open Polynomial
 
 private theorem gcd_X_add_one_pow_X_pow (a b : ℕ) :
     gcd ((X + 1 : (ZMod 2)[X]) ^ a) (X ^ b) = 1 := by
-  have hcop : IsCoprime (X + 1 : (ZMod 2)[X]) X := by
-    refine ⟨1, 1, ?_⟩
-    simp [add_comm, add_left_comm, CharTwo.add_self_eq_zero]
-  have hu : IsUnit (gcd ((X + 1 : (ZMod 2)[X]) ^ a) (X ^ b)) :=
-    (hcop.pow_left.pow_right).isUnit_of_dvd'
-      (gcd_dvd_left _ _) (gcd_dvd_right _ _)
-  calc
-    _ = normalize (gcd ((X + 1 : (ZMod 2)[X]) ^ a) (X ^ b)) :=
-      (normalize_gcd _ _).symm
-    _ = 1 := normalize_eq_one.mpr hu
+  have hcop : IsCoprime (X + 1 : (ZMod 2)[X]) X :=
+    ⟨1, 1, by simp [add_comm, add_left_comm, CharTwo.add_self_eq_zero]⟩
+  exact OreGCD.gcd_eq_one_of_isCoprime hcop.pow
 
 /-- The third Fibonacci polynomial and its translate are coprime. -/
 theorem gcd_fib_three :
@@ -26,13 +19,7 @@ theorem gcd_fib_three :
   have hthree : fib 3 = (X + 1 : (ZMod 2)[X]) ^ 2 := by
     rw [fib_three]
     simp [add_sq, CharTwo.two_eq_zero]
-  have hcomp : (X + 1 : (ZMod 2)[X]).comp (X + 1) = X := by
-    simp only [add_comp, X_comp, one_comp]
-    have htwo : (2 : (ZMod 2)[X]) = 0 := CharTwo.two_eq_zero
-    calc
-      X + 1 + 1 = X + 2 := by ring
-      _ = X := by rw [htwo, add_zero]
-  rw [hthree, pow_comp, hcomp, gcd_X_add_one_pow_X_pow]
+  rw [hthree, pow_comp, OreGCD.comp_X_add_one_self, gcd_X_add_one_pow_X_pow]
 
 /-- The two-by-two nullity follows from the polynomial gcd formula. -/
 theorem nullitySquare_two_via_fibonacci : nullitySquare 2 = 0 := by
@@ -79,15 +66,9 @@ theorem gcd_fib_six :
       (X * (X + 1) : (ZMod 2)[X]) * (X + 1) ^ 3 := by
     rw [hsix]
     ring
-  have hcomp : (X + 1 : (ZMod 2)[X]).comp (X + 1) = X := by
-    simp only [add_comp, X_comp, one_comp]
-    have htwo : (2 : (ZMod 2)[X]) = 0 := CharTwo.two_eq_zero
-    calc
-      X + 1 + 1 = X + 2 := by ring
-      _ = X := by rw [htwo, add_zero]
   have hshift : (fib 6).comp (X + 1) =
       (X * (X + 1) : (ZMod 2)[X]) * X ^ 3 := by
-    rw [hsix, mul_comp, pow_comp, X_comp, hcomp]
+    rw [hsix, mul_comp, pow_comp, X_comp, OreGCD.comp_X_add_one_self]
     ring
   rw [hshift, hfactor, gcd_mul_left, OreGCD.normalize_f2_poly,
     gcd_X_add_one_pow_X_pow, mul_one]
@@ -127,14 +108,7 @@ theorem rankFifteenFactor_shift :
 
 theorem rankSeventeenFactor_shift :
     rankSeventeenFactor.comp (X + 1) = rankFifteenFactor := by
-  rw [← rankFifteenFactor_shift, comp_assoc]
-  have hshift : (X + 1 : (ZMod 2)[X]).comp (X + 1) = X := by
-    simp only [add_comp, X_comp, one_comp]
-    have htwo : (2 : (ZMod 2)[X]) = 0 := CharTwo.two_eq_zero
-    calc
-      X + 1 + 1 = X + 2 := by ring
-      _ = X := by rw [htwo, add_zero]
-  rw [hshift, comp_X]
+  rw [← rankFifteenFactor_shift, comp_assoc, OreGCD.comp_X_add_one_self, comp_X]
 
 /-- A square-root factorization of `f₁₅` through `f₅`. -/
 theorem fib_fifteen_factor :
@@ -172,16 +146,10 @@ theorem fib_fifteen_factor :
 /-- The fourteen-by-fourteen Fibonacci gcd is again `f₅`. -/
 theorem gcd_fib_fifteen :
     gcd (fib 15) ((fib 15).comp (X + 1)) = fib 5 := by
-  have hcomp : (X + 1 : (ZMod 2)[X]).comp (X + 1) = X := by
-    simp only [add_comp, X_comp, one_comp]
-    have htwo : (2 : (ZMod 2)[X]) = 0 := CharTwo.two_eq_zero
-    calc
-      X + 1 + 1 = X + 2 := by ring
-      _ = X := by rw [htwo, add_zero]
   have hshift :
       ((X + 1) * rankFifteenFactor : (ZMod 2)[X]).comp (X + 1) =
         X * rankSeventeenFactor := by
-    rw [mul_comp, hcomp, rankFifteenFactor_shift]
+    rw [mul_comp, OreGCD.comp_X_add_one_self, rankFifteenFactor_shift]
   have hcop : IsCoprime
       ((X + 1) * rankFifteenFactor : (ZMod 2)[X])
       (X * rankSeventeenFactor) := by
@@ -193,19 +161,10 @@ theorem gcd_fib_fifteen :
       (CharP.cast_eq_zero_iff ((ZMod 2)[X]) 2 4).mpr (by decide)
     rw [hfour, htwo]
     ring
-  have hu : IsUnit (gcd
-      (((X + 1) * rankFifteenFactor : (ZMod 2)[X]) ^ 2)
-      ((X * rankSeventeenFactor) ^ 2)) :=
-    (hcop.pow_left.pow_right).isUnit_of_dvd'
-      (gcd_dvd_left _ _) (gcd_dvd_right _ _)
   have hgcd : gcd
       (((X + 1) * rankFifteenFactor : (ZMod 2)[X]) ^ 2)
-      ((X * rankSeventeenFactor) ^ 2) = 1 := by
-    calc
-      _ = normalize (gcd
-          (((X + 1) * rankFifteenFactor : (ZMod 2)[X]) ^ 2)
-          ((X * rankSeventeenFactor) ^ 2)) := (normalize_gcd _ _).symm
-      _ = 1 := normalize_eq_one.mpr hu
+      ((X * rankSeventeenFactor) ^ 2) = 1 :=
+    OreGCD.gcd_eq_one_of_isCoprime hcop.pow
   have htranslated : (fib 15).comp (X + 1) =
       fib 5 * (X * rankSeventeenFactor) ^ 2 := by
     rw [fib_fifteen_factor, mul_comp, pow_comp, fib_five_shift, hshift]

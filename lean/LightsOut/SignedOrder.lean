@@ -39,4 +39,39 @@ theorem signedOrder_le_of_pow_eq_one_or_neg_one
   classical
   exact Nat.find_min' (exists_signed_order b n hcop) ⟨hr, hpow⟩
 
+/-- The signed order divides the ordinary multiplicative order, and in turn
+the ordinary order divides twice the signed order. -/
+theorem signedOrder_dvd_orderOf_and_dvd_two_mul
+    (b n : ℕ) (hcop : b.Coprime n) :
+    signedOrder b n hcop ∣ orderOf (b : ZMod n) ∧
+      orderOf (b : ZMod n) ∣ 2 * signedOrder b n hcop := by
+  let ρ := signedOrder b n hcop
+  let H := orderOf (b : ZMod n)
+  have hρ_pos : 0 < ρ := (signedOrder_spec b n hcop).1
+  have hρ_spec : (b : ZMod n) ^ ρ = 1 ∨ (b : ZMod n) ^ ρ = -1 :=
+    (signedOrder_spec b n hcop).2
+  constructor
+  · apply Nat.dvd_of_mod_eq_zero
+    by_contra hrem
+    have hdiv_mod : (b : ZMod n) ^ (H % ρ) *
+        ((b : ZMod n) ^ ρ) ^ (H / ρ) = 1 := by
+      rw [← pow_mul, ← pow_add, Nat.mod_add_div H ρ, pow_orderOf_eq_one]
+    have hq_sign : ((b : ZMod n) ^ ρ) ^ (H / ρ) = 1 ∨
+        ((b : ZMod n) ^ ρ) ^ (H / ρ) = -1 :=
+      hρ_spec.elim (fun h1 => Or.inl (by rw [h1, one_pow]))
+        (fun hneg1 => by rw [hneg1]; exact neg_one_pow_eq_or (ZMod n) (H / ρ))
+    have hrem_spec : (b : ZMod n) ^ (H % ρ) = 1 ∨
+        (b : ZMod n) ^ (H % ρ) = -1 := by
+      rcases hq_sign with h1 | hneg1
+      · rw [h1, mul_one] at hdiv_mod
+        exact Or.inl hdiv_mod
+      · rw [hneg1, mul_neg, mul_one, neg_eq_iff_eq_neg] at hdiv_mod
+        exact Or.inr hdiv_mod
+    exact (Nat.not_lt_of_ge (signedOrder_le_of_pow_eq_one_or_neg_one b n hcop
+      (H % ρ) (Nat.pos_of_ne_zero hrem) hrem_spec)) (Nat.mod_lt H hρ_pos)
+  · rw [orderOf_dvd_iff_pow_eq_one, mul_comm 2 ρ, pow_mul]
+    rcases hρ_spec with h1 | hneg1
+    · rw [h1, one_pow]
+    · rw [hneg1, neg_one_sq]
+
 end LightsOutNumberTheory

@@ -157,6 +157,18 @@ theorem ore_f2_polynomial (a b c d : (ZMod 2)[X]) :
   exact (ore_associated a b c d).eq_of_normalized
     (normalize_f2_poly _) (normalize_f2_poly _)
 
+/-- Coprime polynomials over `ZMod 2` have normalized `gcd` equal to `1`. -/
+theorem gcd_eq_one_of_isCoprime {P Q : (ZMod 2)[X]} (h : IsCoprime P Q) :
+    gcd P Q = 1 :=
+  (normalize_gcd P Q).symm.trans
+    (normalize_eq_one.mpr
+      (h.isUnit_of_dvd' (gcd_dvd_left P Q) (gcd_dvd_right P Q)))
+
+/-- Composing `X + 1` with itself over `ZMod 2` gives `X`. -/
+@[simp] theorem comp_X_add_one_self :
+    (X + 1 : (ZMod 2)[X]).comp (X + 1) = X := by
+  simp [add_assoc, CharTwo.add_self_eq_zero]
+
 /-- Gcd commutes with squaring over `ZMod 2[X]`, including zero polynomials.
 This follows from Ore's identity and coprimality after dividing out the gcd. -/
 theorem gcd_sq_f2_polynomial (P Q : (ZMod 2)[X]) :
@@ -164,14 +176,8 @@ theorem gcd_sq_f2_polynomial (P Q : (ZMod 2)[X]) :
   by_cases hg : gcd P Q = 0
   · obtain ⟨rfl, rfl⟩ := (gcd_eq_zero_iff P Q).mp hg
     simp
-  have hcop : IsCoprime (P / gcd P Q) (Q / gcd P Q) :=
-    isCoprime_div_gcd_div_gcd_of_gcd_ne_zero hg
-  have hu : IsUnit (gcd (P / gcd P Q) (Q / gcd P Q)) :=
-    hcop.isUnit_of_dvd' (gcd_dvd_left _ _) (gcd_dvd_right _ _)
-  have hc : gcd (P / gcd P Q) (Q / gcd P Q) = 1 := by
-    calc
-      _ = normalize (gcd (P / gcd P Q) (Q / gcd P Q)) := (normalize_gcd _ _).symm
-      _ = 1 := normalize_eq_one.mpr hu
+  have hc : gcd (P / gcd P Q) (Q / gcd P Q) = 1 :=
+    gcd_eq_one_of_isCoprime (isCoprime_div_gcd_div_gcd_of_gcd_ne_zero hg)
   rw [pow_two, pow_two, ore_f2_polynomial]
   simp [hc, gcd_comm, pow_two]
 

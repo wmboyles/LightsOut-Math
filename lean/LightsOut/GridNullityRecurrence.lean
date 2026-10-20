@@ -147,16 +147,9 @@ private theorem gcd_linear_square_quotient (P Q : (ZMod 2)[X])
       ((prime_X_sub_C t).dvd_of_dvd_pow hd))
 
 private theorem gcd_X_X_add_one :
-    gcd (X : (ZMod 2)[X]) (X + 1) = 1 := by
-  have h : gcd (X : (ZMod 2)[X]) (X + 1) ∣ 1 := by
-    have ha := gcd_dvd_left (X : (ZMod 2)[X]) (X + 1)
-    have hb := gcd_dvd_right (X : (ZMod 2)[X]) (X + 1)
-    simpa using dvd_sub hb ha
-  have hu : IsUnit (gcd (X : (ZMod 2)[X]) (X + 1)) :=
-    isUnit_iff_dvd_one.mpr h
-  calc
-    _ = normalize (gcd (X : (ZMod 2)[X]) (X + 1)) := (normalize_gcd _ _).symm
-    _ = 1 := normalize_eq_one.mpr hu
+    gcd (X : (ZMod 2)[X]) (X + 1) = 1 :=
+  OreGCD.gcd_eq_one_of_isCoprime
+    ⟨1, 1, by simp [add_comm, add_left_comm, CharTwo.add_self_eq_zero]⟩
 
 /-- Ore's formula for a pair of squared factors, using that `X` and `X + 1`
 are coprime. -/

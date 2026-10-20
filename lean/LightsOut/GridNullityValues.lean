@@ -115,14 +115,7 @@ private theorem even_natDegree_of_shift_invariant (p : (ZMod 2)[X])
 /-- Translation by one is an involution over `ZMod 2`. -/
 theorem shift_twice (p : (ZMod 2)[X]) :
     (p.comp (X + 1)).comp (X + 1) = p := by
-  rw [comp_assoc]
-  have htwo : (2 : (ZMod 2)[X]) = 0 := CharTwo.two_eq_zero
-  have hshift : (X + 1 : (ZMod 2)[X]).comp (X + 1) = X := by
-    simp only [add_comp, X_comp, one_comp]
-    calc
-      X + 1 + 1 = X + 2 := by ring
-      _ = X := by rw [htwo, add_zero]
-  rw [hshift, comp_X]
+  rw [comp_assoc, OreGCD.comp_X_add_one_self, comp_X]
 
 /-- The gcd of a polynomial and its translate is fixed by translation. -/
 theorem gcd_shift_invariant (p : (ZMod 2)[X]) :
