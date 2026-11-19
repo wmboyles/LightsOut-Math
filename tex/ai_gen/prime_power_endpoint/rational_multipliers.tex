@@ -1,0 +1,938 @@
+\documentclass[a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,fullpage,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\ord}{\operatorname{ord}}
+\title{Small rational multipliers and prime-power Lights Out}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+Let $p>5$ be prime, $f=\ord_p(2)$, and
+\[
+ H=\langle-1,2\rangle\subset(\mathbb Z/p\mathbb Z)^\times,\qquad
+ h=[(\mathbb Z/p\mathbb Z)^\times:H].
+\]
+The index $h$ measures how sparse the signed powers of two are.
+We prove that a first failure of $d(p^j-1)=d(p-1)$ at $j=2$ requires
+\[
+ \boxed{h\ge50,\qquad h\ge54\text{ if }4\nmid f.}
+\]
+This does not assume $3\in H$. The numerical thresholds use the published
+search range for base-two Wieferich primes; the inequalities behind them
+are independent of any search. At level three we get an explicit
+lower bound $h\gg p^{1/28}$ for a first failure, and exclude indices
+one and two. At arbitrary levels a necessary inequality for a point
+of order $p^j$ is $p-1\le(4h)^{2j^3+3j^2}$. The reason is local: at
+a corner of the trace curve the two coordinates have equal absolute
+valuations, and their ratio after inversion has a prescribed first
+nonconstant term. Bounded index therefore excludes a range of levels
+growing with $p$, but not every possible level.
+
+\section*{Powers of the trace curve}
+Work over $k=\overline{\F}_2$ in $T=\mathbb G_m^2$; powers and products
+of points are coordinatewise. Write $[a]P=P^a$. Put
+\[
+ L(x,y)=1+x+x^{-1}+y+y^{-1},\qquad C=\{L=0\}\subset T.
+\]
+For odd $N$, the Fibonacci-polynomial root formula counts $d(N-1)$ as
+twice the number of trace values $x+x^{-1}$ from points $(x,y)$ of $C$
+with $x,y\ne1$ in $\mu_N$. Each trace determines its coordinate up to
+inversion. Thus, for $p>5$, a jump at $j$ is equivalent to a point of
+$C$ of torus order exactly $p^j$. The prime-power stabilization theorem
+of \cite{finite} bounds the first such $j\ge2$ by $v_p(2^f-1)$.
+
+The closure $E$ of $C$ in $\mathbb P^1\times\mathbb P^1$ is a smooth
+irreducible genus-one curve, with the four corners as boundary.
+Indeed, both partial derivatives of $L$ could vanish in the torus only
+at $(1,1)\notin C$. At $(0,0)$ the tangent is $x+y=0$ in the equation
+$x+y+xy+x^2y+xy^2=0$; separate inversions give the other corners.
+Smoothness and bidegree $(2,2)$ imply irreducibility (disjoint
+components would have to be fibers of the same ruling), and adjunction
+gives the genus. Write $D$ for the sum of the four corners. Each of
+$x,y,x^{-1},y^{-1}$ has at most a simple pole at each corner.
+
+For odd $a>0$, $[a]$ maps $C$ birationally onto $[a]C$. In fact, a
+torus translation preserving $C$ must preserve $L$ up to a Laurent
+monomial unit. The exponents and the constant term force this unit to
+be $1$ and the translation to be trivial. A generic extra preimage
+under $[a]$ would give just such a translation by an element of
+$\mu_a^2$; the map is separable since $a$ is odd.
+An equation $L_a$ for $[a]C$ is given by
+\[
+ L_a(x^a,y^a)=\prod_{\xi,\eta\in\mu_a}L(\xi x,\eta y).
+\]
+The product is invariant under $\mu_a^2$, and the translates are
+distinct irreducibles, so the equation has multiplicity one. If
+$\Delta=\{(i,j):|i|+|j|\le1\}$, its Newton polygon is $a\Delta$:
+on the right the polygon is $a^2\Delta$, with all four vertex
+coefficients nonzero. In particular $[a]C$ cannot be a translate of
+$[b]C$ for distinct positive odd $a,b$. Also $[2]C=C$ as sets.
+
+\section*{An explicit second-level obstruction}
+\begin{lemma}\label{lem:four}
+Let $m,n$ be nonzero odd integers, $n>0$, $|m|\ne n$. Fix $s\ge0$
+and $e=2^s$. There are at most $80(mn)^4$ points $P\in C(k)$ with
+\[
+ P^{(ne-m)^2}=1.
+\]
+\end{lemma}
+\begin{proof}
+Consider triples $(A,B,G)\in C^3$ satisfying
+\[
+ A^{m^2}G^{n^2}=B^{2mn}.
+\]
+Their locus $S$ is a union of curves, nonconstant in each coordinate.
+Indeed it is cut out by two equations in the threefold. Fixing $A$,
+the other coordinates range over an intersection of translates of
+$[|mn|]C$ and $[n^2]C$, with finite fibers; their Newton polygons
+differ. Fixing $G$ gives the same argument with $m^2$ in place of
+$n^2$, and fixing $B$ compares $m^2$ with $n^2$. Thus none of these
+fibers contains a curve.
+
+For an irreducible component $Z$ of $S$, let $U_Z,V_Z$ be the projective
+closures in $E^2$ of the first and last pair of coordinates, respectively.
+Both projections are birational onto their images: the missing
+coordinate is recovered rationally from its $n^2$-th or $m^2$-th power
+on its generic image, by the birationality just proved.
+Let $\sigma$ be the action of $a\mapsto a^e$ on coefficients and
+geometric points. (On points it is just coordinatewise Frobenius.)
+We claim
+\begin{equation}\label{eq:distinct}
+ V_Z\ne U_{\sigma Z}.
+\end{equation}
+If they coincided, applying $\sigma$ repeatedly would give a cycle of
+components with matching pair projections, since $\sigma$ permutes the
+finite set of components. Using the birational identifications on the
+overlapping pairs in both directions produces a doubly infinite sequence
+$A_i\in C(K)$ over the \emph{single} function field $K=k(Z)$. Each
+successive triple satisfies the displayed recurrence, and $A_0$ is
+nonconstant. These identifications are over $k$; no valuation is
+presumed invariant under Frobenius.
+
+Choose a discrete valuation nonzero on a coordinate of $A_0$, and let
+$z_i$ be its value on the corresponding coordinate of $A_i$. These
+are integers, and $n^2z_{i+2}-2mnz_{i+1}+m^2z_i=0$ in $\mathbb Z$.
+Thus $z_i=(a+bi)(m/n)^i$ over $\mathbb Q$. In one of the two time
+directions this tends to zero, since $|m/n|\ne1$. An integral sequence
+of this form is identically zero, a contradiction. This proves
+\eqref{eq:distinct}.
+
+In variables $(A,B)$ on $E^2$, the two functions
+\[
+ L_{n^2}(A^{-m^2}B^{2mn}),\qquad
+ L_{m^2}(A^{2mn}B^{-n^2})
+\]
+vanish on $U_Z$ and $V_Z$, respectively, in the torus. Neither is
+identically zero, by the same fiber argument. Write $D_A,D_B$ for
+the two pullbacks of $D$. By the Newton polygons their poles are
+bounded by the respective divisors
+\[
+ m^2n^2D_A+2|m|n^3D_B,\qquad
+ 2|m|^3 nD_A+m^2n^2D_B .
+\]
+Adding these pole bounds to the two principal divisors gives effective
+divisors containing the designated curves. Their intersection number is
+$80(mn)^4$, since $D_A^2=D_B^2=0$ and $D_A D_B=16$.
+Even if the effective divisors share components, this number bounds
+the number of points lying on \emph{distinct} components, one from
+each divisor: all intersection contributions are nonnegative. For a
+self-intersection this follows by translating the curve on the abelian
+surface $E^2$ to a numerically equivalent curve distinct from it.
+
+Now $(P,P^e,P^{e^2})$ lies on some $Z$, and its Frobenius image lies
+on $\sigma Z$. Thus $(P^e,P^{e^2})\in V_Z\cap U_{\sigma Z}$, an
+intersection of distinct components by \eqref{eq:distinct}. This pair
+determines $P$, since Frobenius is bijective on $k$. The intersection
+bound proves the lemma.
+\end{proof}
+
+\begin{theorem}\label{thm:index}
+If $C$ contains a point of exact order $p^2$, then
+\[
+ p\le 1+
+ \begin{cases}
+  20 h(4h^2-1)^4,&4\nmid f,\\
+  40 h(4h^2-1)^4,&4\mid f .
+ \end{cases}
+\]
+\end{theorem}
+\begin{proof}
+Two among the $h+1$ odd integers $1,3,\ldots,2h+1$ lie in the same
+coset of $H$. None is zero modulo $p$, since $|H|>2$. Reducing their
+ratio and allowing a sign on its numerator gives odd $m,n$ as in
+Lemma~\ref{lem:four} with $n2^s\equiv m\bmod p$ for some $s$, and
+$|mn|\le(2h-1)(2h+1)$. Now $p^2\mid(n2^s-m)^2$.
+
+Coordinate inversions and interchange form a group of order eight
+acting freely on the point $P$: neither coordinate equals $1$ and
+they are neither equal nor mutual inverses. This dihedral group
+commutes with Frobenius. The Frobenius orbit of $P$ has length
+$F=\ord_{p^2}(2)$, since some coordinate has exact order $p^2$.
+The Frobenius cyclic group stabilizing the dihedral \emph{orbit}
+of $P$ inside this cyclic action of order $F$ embeds into the dihedral
+group, by freeness at $P$ and commutation. Its size therefore divides
+$\gcd(F,4)$. Consequently at least $8F/\gcd(F,4)$ points obey the
+same condition in Lemma~\ref{lem:four}. As $F/f$ is $1$ or $p$,
+\[
+ 8f/\gcd(f,4)\le 80(mn)^4 .
+\]
+Finally $p-1=hf$ if $f$ is even and $p-1=2hf$ if $f$ is odd.
+\end{proof}
+
+A prime giving a first failure at $j=2$ is Wieferich. Both known
+Wieferich primes are already settled, and any other one exceeds
+$2^{64}$ by the search in \cite{caldwell}. Since
+$1+40\cdot49(4\cdot49^2-1)^4<2^{64}$ and
+$1+20\cdot53(4\cdot53^2-1)^4<2^{64}$, Theorem~\ref{thm:index}
+gives the stated thresholds. In particular every prime of depth two
+and index at most $49$ satisfies the original identity at \emph{all}
+levels, by prime-power stabilization.
+
+\begin{corollary}[The signed fifth power]
+Suppose $5\in H$, and write $c=v_p(2^{p-1}-1)$ and
+$b_5=v_p(5^{p-1}-1)$. Then
+\[
+ d(p^k-1)=d(p-1)=0\qquad\text{if }\min(k,c)\le2b_5.
+\]
+\end{corollary}
+\begin{proof}
+Choose $s$ and $m=\pm5$ with $e=2^s\equiv m\bmod p$. At level $p$,
+a point $P=(u,v)\in C$ would have $P^5\in C$ by Frobenius and
+inversion. Put $a=u+u^{-1}$ and $D_5(a)=u^5+u^{-5}=a^5+a^3+a$.
+Then $D_5(a)+D_5(a+1)=a^4+a^2+1$ would equal one, so $a=0$ or $1$.
+Either case requires a coordinate of order three.
+
+Truncate $k$ at $c$ as before. Since $p\nmid p-1$ and $p\nmid m$,
+$(e^{p-1}-m^{p-1})/(e-m)$ is a unit modulo $p$. Thus
+$p^{\min(c,b_5)}\mid e-m$. A higher-order point at any of the stated
+levels would satisfy Lemma~\ref{lem:four} with $n=1$. The orbit argument
+in Theorem~\ref{thm:index} works unchanged for order $p^i$: the
+Frobenius orbit length is $f$ times a power of $p$.
+Thus $f\le6250\gcd(f,4)$. We can assume $3\nmid f$
+and $f\not\equiv4\bmod8$ by the cubic and two-factor exclusions in
+\cite{endpoint}.
+
+In these $6250$ possible degrees $f\le25000$, set
+$A_f=\Phi_f(2)$ and $G_f=\gcd(A_f,25^f-1)$. The largest $G_f$ is
+$16\,922\,095\,313$ (at $f=18776$), and \emph{no} prime factor of any
+$G_f$ divides the corresponding $A_f$ twice. This contradicts
+$p\mid G_f$ (signed fifth power) and $p^2\mid A_f$ (Wieferich and
+exact order $f$). To reproduce the finite check, run the following
+Python from \path|code\ai_prototypes|; the imported helper is trial
+division, and the inputs to it are all odd.
+\begin{verbatim}
+from math import gcd
+from signed_cube_certificate import odd_prime_divisors
+B = 25000
+A = [(1 << n) - 1 for n in range(B+1)]
+degrees, largest = 0, (0, 0)
+for f in range(1, B+1):
+    a = A[f]
+    for k in range(2*f, B+1, f):
+        A[k] //= a
+    if f % 3 == 0 or f % 8 == 4 or f > 6250*gcd(f, 4):
+        continue
+    g = gcd(a, pow(25, f, a)-1)
+    assert all(a % (p*p) != 0 for p in odd_prime_divisors(g))
+    degrees += 1
+    largest = max(largest, (g, f))
+assert (degrees, largest) == (6250, (16922095313, 18776))
+\end{verbatim}
+\end{proof}
+
+\section*{An effective bound at arbitrary levels}
+Put $L_r=2r^2+r-1$ for $r\ge1$. The following uses only a
+\emph{finite} sequence of points; the entries need not be Frobenius
+conjugates. For $G(T)=\sum_{t=0}^r c_tT^t\in\mathbb Z[T]$ write
+$S_G=\sum_t|c_t|$.
+
+\begin{lemma}\label{lem:corner-window}
+Suppose $c_0,c_r$ are odd and all roots of $G$ are positive real
+numbers different from one. There are at most $(4S_G)^{L_r}$ windows
+$(A_0,\ldots,A_{L_r-1})$ in $C(k)^{L_r}$ satisfying
+\[
+                \prod_{t=0}^r A_{i+t}^{c_t}=1
+                \qquad(0\le i<L_r-r).
+\]
+The same holds if $G(-T)$ satisfies the root hypothesis.
+\end{lemma}
+\begin{proof}
+In the last case replace $A_i$ by $A_i^{(-1)^i}$, using simultaneous
+inversion on $C$. Assume henceforth that the roots are positive.
+Suppose the locus of windows has a positive-dimensional component
+and work at its generic point. Write $A_i=(x_i,y_i)$. Some $x_i$
+is nonconstant, since $y_i$ is algebraic over $k(x_i)$. On a normal
+projective model of the function field choose a divisorial valuation
+$v$ nonzero on this $x_i$. Put $z_i=v(x_i)$ and $t_i=v(y_i)$.
+The curve equation forces $|z_i|=|t_i|$: otherwise precisely one
+of $1,x_i,x_i^{-1},y_i,y_i^{-1}$ has least valuation.
+
+Both valuation sequences satisfy the ordinary linear recurrence $G$.
+They extend from the window to real functions $Z(t),Y(t)$, each
+a sum of terms $\alpha^t P_\alpha(t)$ over the distinct roots
+$\alpha$, with $\deg P_\alpha$ strictly less than the multiplicity
+of $\alpha$. This is the general solution of the recurrence because
+its two end coefficients are nonzero. Any nonzero function in this
+$r$-dimensional real space has at most $r-1$ distinct real zeros.
+Indeed, divide by one of the exponentials and differentiate. This
+lowers the corresponding polynomial degree by one and leaves the other
+degree bounds unchanged. Induction and Rolle's theorem prove the
+assertion, also when the derivative vanishes identically.
+At each index one of $Z-Y$ and $Z+Y$ vanishes. Since $L_r>2(r-1)$,
+one of them vanishes identically. Thus a \emph{single} choice
+$w_i=x_i/y_i$ or $w_i=x_i y_i$ has $v(w_i)=0$ throughout the window.
+
+The local equation at the corners gives more: whenever $z_i\ne0$,
+\[
+                         v(w_i-1)=|z_i|.
+\]
+To see this, invert each coordinate as necessary to get $X,Y$ of
+positive equal valuation $|z_i|$. The actual five-term equation gives
+$(X+Y)(1+XY)=XY$, so $v(X/Y-1)=|z_i|$. Here $X/Y=w_i$ or
+$w_i^{-1}$, and inversion does not change $v(w_i-1)$.
+
+The function $Z$ is nonzero and nonconstant, since its space of
+exponentials does not contain a nonzero constant ($G(1)\ne0$).
+Its derivative is another nonzero member of the same space. The
+zeros of $Z$ and of its derivative therefore give at most $2r-2$
+exceptional real numbers. On each of the at most $2r-1$ complementary
+intervals $|Z|$ is positive and strictly monotone. Some interval
+contains $r+1$ consecutive window indices: otherwise the intervals
+and exceptional numbers account for at most $r(2r-1)+2r-2<L_r$
+indices. On this block the $w_i$ all reduce to one and the values
+$v(w_i-1)$ are strictly monotone. Their minimum occurs at a single
+end of the block. The exponent at that end in the recurrence is odd.
+For a principal unit, an odd power preserves $v(w-1)$ and any other
+integer power can only increase it (with $v(0)=+\infty$).
+Hence the term of least positive order cannot cancel in
+$\prod_{t=0}^r w_{i+t}^{c_t}-1$. This contradicts the recurrence.
+
+The locus is therefore zero-dimensional or empty. Embed each torus
+factor in affine four-space using the coordinates and their inverses.
+Then $C^{L_r}$ has degree at most $4^{L_r}$ (two quadrics and a linear
+equation per factor). Each scalar recurrence equation has degree at
+most $S_G$ in this embedding. Successively take $L_r$ generic linear
+combinations of the equations: each can cut every remaining
+positive-dimensional component properly since their common zero set
+is finite. Affine B\'ezout bounds the number of points by $(4S_G)^{L_r}$.
+\end{proof}
+
+In particular, for any fixed $e=2^s$, there are at most this many
+$P\in C(k)$ with $P^{G(e)}=1$: the window $A_i=P^{e^i}$ satisfies
+the equations and its first entry recovers $P$. The number of
+Frobenius conjugates of such a $P$ is subject to the same bound.
+
+\begin{corollary}\label{thm:finite}
+If $C$ contains a point of exact order $p^j$, $p>5$, then
+\begin{equation}\label{eq:all-level}
+              p-1\ \le\ 2h\,[4(4h)^j]^{2j^2+j-1}
+                    \ \le\ (4h)^{2j^3+3j^2}.
+\end{equation}
+Thus there are effectively only finitely many possible
+counterexample primes of bounded index and bounded first failing level.
+The full Lights Out identity holds with zero nullity if
+$p-1>(4h)^{2c^3+3c^2}$, where $c=v_p(2^{p-1}-1)$.
+\end{corollary}
+\begin{proof}
+As in Theorem~\ref{thm:index}, two distinct odd integers among
+$1,3,\ldots,2h+1$ provide $n2^s\equiv m\bmod p$ with
+$|m|\ne n$ and $|m|+n\le4h$. For $G=(nT-m)^j$ we have
+$p^j\mid G(2^s)$, $S_G=(n+|m|)^j$, and the only root has absolute
+value different from one. Lemma~\ref{lem:corner-window} therefore
+counts every Frobenius conjugate of the point. Their number is
+$\ord_{p^j}(2)\ge f$, and
+$p-1\le2hf$. The second inequality follows from
+$1+(j+1)(2j^2+j-1)=2j^3+3j^2$. The numerical condition at $c$
+thus excludes all point orders $p^j$ for $1\le j\le c$; use
+stabilization above $c$.
+\end{proof}
+
+For example, at bounded index a first failure requires
+$j\gg(\log p)^{1/3}$. Even when $h\le(\log p)^A$ for a fixed $A>0$,
+it requires $j\gg_A(\log p/\log\log p)^{1/3}$. These are increasing
+ranges, not upper bounds on the Wieferich depth.
+
+There are also restrictions not phrased in terms of index. For example,
+suppose $x=2^s\bmod p$ satisfies $x^2-x-1=0$. Then $x^2$ satisfies
+$T^2-3T+1=0\bmod p$, whose two real roots are positive and distinct
+from one. Take $e=2^{2s}$ and $G=(T^2-3T+1)^j$. A point of order
+$p^j$ would be counted by Lemma~\ref{lem:corner-window} with $r=2j$
+and $S_G=5^j$, giving $f\le(4\cdot5^j)^{8j^2+2j-1}$.
+At any fixed level this leaves only finitely many primes, irrespective
+of $h$, since $p\mid 2^f-1$. Neither
+$3\in H$ nor $5\in H$ is needed: for instance the prime $372451$ has
+$f=4966$, $h=75$, $3,5\notin H$ and $2^{648}=249890\bmod p$
+satisfies the quadratic. It is not Wieferich and is not a counterexample.
+The two positive quadratic roots lie on opposite sides of one, so
+one-sided decay of \emph{every} valuation sequence would not justify
+this example.
+
+\section*{An explicit third-level bound}
+Define $K_3(M,n)=124928(Mn)^{12}+540672\,n(Mn)^{13}$.
+
+\begin{lemma}\label{lem:third}
+Let $M>n$ be coprime positive odd integers and let $m=\pm M$.
+For each $e=2^s$, $s\ge0$, there are at most $K_3(M,n)$ points
+$P\in C(k)$ of order dividing $|ne-m|^3$.
+\end{lemma}
+\begin{proof}
+Write $\sigma$ for the action of $e$-power Frobenius on points and
+coefficients. The windows of four consecutive iterates of $P$ belong
+to the locus $S\subset C^4$ defined by expanding $(ne-m)^3$:
+\[
+       G^{n^3}=A^{m^3}B^{-3m^2n}F^{3mn^2},
+       \qquad (A,B,F,G)\in C^4 .
+\]
+There is no nonconstant bi-infinite sequence of such windows over any
+single finitely generated function field over $k$. Indeed, an integer
+valuation sequence for either coordinate has the form $(m/n)^i q(i)$,
+$\deg q\le2$. It tends to zero as $i\to-\infty$, hence is identically
+zero. A nonconstant coordinate has a valuation on which its value is
+nonzero, as in Lemma~\ref{lem:corner-window}.
+
+\emph{First cut.} For each component $Z$ of $S$, write $U_Z,V_Z$ for
+the closures in $E^3$ of its first and last triples. Both projections
+are finite in the torus (the missing point has prescribed power) and
+birational onto their images: the odd-power map on $C$ is birational
+onto its image and a constant missing point belongs to $k$. The images
+lie respectively in the zero divisors of
+\[
+ L_{n^3}(A^{m^3}B^{-3m^2n}F^{3mn^2}),\qquad
+ L_{M^3}(A^{3m^2n}B^{-3mn^2}F^{n^3}),
+\]
+in generic triple variables $(A,B,F)$. Neither function is identically
+zero: varying just $F$ would identify translates of odd-power images
+of $C$ of different degrees ($3Mn^2$ versus $n^3$, or $n^3$ versus
+$M^3$), impossible by their Newton polygons. As $S$ is cut out by two
+equations in a fourfold, every component is a surface.
+
+We have $V_Z\ne U_{\sigma Z}$. Equality would give matching
+projections all around the finite $\sigma$-orbit of $Z$. Their
+birational identifications would realize the generic windows as a
+nonconstant bi-infinite sequence in the single field $k(Z)$, already
+excluded. Let $\mathcal B$ be the set of irreducible curves in these
+proper intersections $V_Z\cap U_{\sigma Z}$ that meet the torus.
+Every triple $(P,\sigma P,\sigma^2P)$ under consideration belongs to
+a curve in $\mathcal B$: apply the argument to the window starting
+one step earlier, using the bijectivity of Frobenius.
+
+For each $\Gamma\in\mathcal B$ denote by $a_\Gamma,b_\Gamma,c_\Gamma$
+the degrees on its normalization of the three coordinate maps to $E$
+(zero for a constant). Their respective sums satisfy
+\begin{equation}\label{eq:third-degrees}
+ a\le192 M^5n^7,\qquad b\le160M^6n^6,\qquad c'\le192M^7n^5 .
+\end{equation}
+Indeed, in units of the three pullbacks of the corner divisor $D$ of
+degree four, the two functions have pole bounds
+\[
+ (M^3n^3,\,3M^2n^4,\,3Mn^5),\qquad
+ (3M^5n,\,3M^4n^2,\,M^3n^3).
+\]
+Add these bounds to the principal divisors. Intersecting the resulting
+two effective divisors with each coordinate fiber bounds the sum of
+degrees of all the indicated curves. Even if the divisors have common
+components, every effective divisor on an abelian variety is nef (one
+can translate it off any given curve), and hence its self-intersection
+with a nef fiber has nonnegative degree. The intersections of
+\emph{distinct} components already contain every curve counted here.
+For the first fiber the resulting bound is $16(3+9)M^5n^7$; for the
+others it is $16(1+9)M^6n^6$ and $16(3+9)M^7n^5$.
+
+\emph{Second cut.} Use coordinates $(A,B,F)$ and $(A',B',F')$ on the
+normalizations of $\Gamma$ and $\sigma\Gamma$. Count pairs satisfying
+\[
+ B=A',\qquad F=B',\qquad
+ (F')^{n^3}=A^{m^3}B^{-3m^2n}F^{3mn^2}.
+\]
+Each $P$ supplies such a pair and different $P$ give different first
+triples. At least one of $A,B$ is nonconstant: otherwise varying $F$
+in the forward equation again identifies translates of $[3Mn^2]C$ and
+$[n^3]C$. Thus $B=A'$ does not hold identically on the product surface.
+On the components of this equality let $u,v$ be the degrees of the
+projections to the two factors. Counting on the generic fibers gives
+$\sum u\le a_\Gamma$, $\sum v\le b_\Gamma$, including vertical and
+horizontal components.
+
+The other two equalities cannot both hold identically on such a
+component. If they did, both projections would dominate: fixing
+either triple determines at most finitely many choices for the
+other. Both would again be birational, recovering the missing $A$
+or $F'$ from its prescribed odd power. Iterating this correspondence
+around its finite orbit under $\sigma$ would give a nonconstant
+bi-infinite sequence over the field of a curve.
+
+If $F=B'$ is not identically true, the number of its solutions on
+the component is at most $2(c_\Gamma u+b_\Gamma v)$. To see this,
+compose both maps with the $x$-map of degree two on $E$ after a common
+generic elliptic translation. The compositions are distinct: the
+deck involution for $x$ fixes points ($y=1$), so is an elliptic
+reflection $z\mapsto T-z$; translating varies $T$ by twice the
+translation point. Now pull back the diagonal of $\mathbb P^1\times
+\mathbb P^1$. If instead the power equality is not identically true,
+some torus coordinate of the ratio of its sides is not identically
+one. Since $x,y$ both have degree two on $E$, its poles bound the
+number of solutions in the torus by
+\[
+ 2\big[(M^3a_\Gamma+3M^2n b_\Gamma+3Mn^2 c_\Gamma)u+
+        n^3c_\Gamma v\big].
+\]
+Adding the two bounds is valid regardless of which equation cuts.
+Summing over components and curves bounds the total by
+\[
+ 2\big[(c'+M^3a+3M^2n b+3Mn^2c')a+(b+n^3c')b\big].
+\]
+Substituting \eqref{eq:third-degrees} gives $K_3(M,n)$.
+\end{proof}
+
+\begin{corollary}\label{cor:third}
+A first failure at $j=3$ requires
+\[
+ p-1\le \frac h2\big[124928(4h^2-1)^{12}
+             +540672(2h-1)(4h^2-1)^{13}\big].
+\]
+In particular $h\gg p^{1/28}$ at such a failure. For all primes
+of signed index $h\le2$ the conjecture holds through $k=3$, and
+holds for all $k$ if $c\le3$. More generally, if $h\le2$ it holds
+whenever $\min(k,c)\le3v_p(3^{p-1}-1)$, for $p>5$.
+\end{corollary}
+\begin{proof}
+As in Theorem~\ref{thm:index}, choose two odd integers in the same
+coset among $1,3,\ldots,2h+1$. Reducing their ratio with the larger
+integer on top gives $n2^s\equiv m\bmod p$, $|m|=M>n$,
+$Mn\le4h^2-1$, $n\le2h-1$. Any exact order-$p^3$ point satisfies
+Lemma~\ref{lem:third}. The dihedral and Frobenius orbit bound in
+Theorem~\ref{thm:index} is at least $2(p-1)/h$ also at order $p^3$,
+since $\ord_{p^3}(2)/f$ is a power of the odd prime $p$. This proves
+the displayed inequality.
+
+When $h\le2$, take $n=1$ and $m=\pm9$, since $9\in H$ even when
+$3\notin H$. Put $b_3=v_p(3^{p-1}-1)=v_p(9^{p-1}-1)$. For the
+chosen $2^s\equiv m\bmod p$, we have
+$p^{\min(b_3,c)}\mid2^s-m$ by the same unit-quotient argument as
+for the signed fifth power. At every level $i\le\min(3b_3,c)$,
+a point of order $p^i$ would satisfy the cubic recurrence. Its
+orbit would have at least $2(p-1)/h\ge p-1$ elements, whereas
+$K_3(9,1)=1409599038267795456<2^{64}-1$. There are therefore no
+such points at a new Wieferich prime, since it exceeds $2^{64}$
+by \cite{caldwell}. The known primes and non-Wieferich primes are
+already settled. Use stabilization to truncate $k$ at $c$.
+\end{proof}
+
+The same proof with any positive odd $M>1$ in $H$ and $n=1$ gives
+an explicit table. In each row, for $p>5$ with $p\nmid M$, the stated
+index bound suffices for stabilization through
+$\min(k,c)\le3v_p(M^{p-1}-1)$:
+\[
+\begin{array}{c|r|r}
+ M & K_3(M,1)&\lfloor2(2^{64}-1)/K_3(M,1)\rfloor\\ \hline
+ 3&928397666304&39738885\\
+ 5&690500000000000&53430\\
+ 7&54114339362220032&681\\
+ 9&1409599038267795456&26
+\end{array}
+\]
+The membership $M\in H$ is required in every row. As a check that
+the cubic window equation is genuinely different from its quadratic
+predecessor, let $z$ be the residue of $Z$ modulo
+$Z^{18}+Z^5+Z^2+Z+1$ over $\F_2$, and $t=z^{511}$.
+Then $t$ has order $513$ and $(t^7,t^{223})\in C$. For $e=64$,
+$m=7$ one has $513\mid(e-m)^3$ but $513\nmid(e-m)^2$.
+The example has composite prime support and is not a counterexample.
+
+\section*{A stronger obstruction when one coordinate has order $p$}
+Write $\lambda(x)=x+x^{-1}$. There are two ways to obtain a mixed pair:
+one of $u,v$ has order $p$ on $C$, or one of $uv,u/v$ has order $p$.
+The latter pair satisfies $\lambda(uv)\lambda(u/v)=1$, since the
+product is $(\lambda(u)+\lambda(v))^2$. The following height argument,
+in the spirit of Voloch's use of Frobenius specializations
+\cite{voloch}, works for both equations. It does not require the other
+coordinate to be a Frobenius conjugate of the first.
+
+\begin{theorem}\label{thm:mixedheight}
+Let $x$ have order $p>5$ in $k^\times$. Suppose $y\in k^\times$ satisfies
+either $\lambda(y)=1+\lambda(x)$ or $\lambda(y)=1/\lambda(x)$.
+Choose distinct positive odd integers $n_1,\ldots,n_r$ prime to $p$
+whose classes lie in a single coset of $H$ modulo $p$. Then
+\[
+ \ord(y)\ \ge\
+ \left\lceil\frac{|H|}{2^r\sum_{i=1}^r n_i}\right\rceil^{r}.
+\]
+\end{theorem}
+\begin{proof}
+Put $S_n(t)=t^n+t^{-n}$. Over $k(t)$ form the compositum $K$ of the
+quadratics $Y_n+Y_n^{-1}=A_n(t)$ for the chosen $n$, where
+$A_n=1+S_n$ throughout in the additive case and $A_n=1/S_n$
+throughout in the reciprocal case. Setting $Z_n=(Y_n+1)/A_n$ gives
+$Z_n^2+Z_n=1/A_n$.
+
+The Artin--Schreier classes of the $1/A_n$ are independent.
+In the additive case $1/A_n=t^n/(t^{2n}+t^n+1)$ has simple poles,
+and in any nonempty sum the largest index $n$ gives an uncancelled
+simple pole at a primitive $3n$th root: for $m<n$, the polynomial
+$t^{3m}-1$ cannot vanish there. In the reciprocal case the largest
+index produces an uncancelled pole of odd order $n$ at infinity.
+A function $z^2+z$ cannot have a pole of odd order. Thus $D=[K:k(t)]=2^r$,
+and the Galois group can invert any chosen $Y_n$ while fixing all the
+others. In particular no nontrivial monomial in the $Y_n$ is constant:
+applying a single inversion would force a nonzero power of a
+nonconstant $Y_n$ to equal one.
+
+Let height on a function field over $k$ mean the degree of the pole
+divisor. On $K$, $A_n(t)$ has height $2nD$ since it has degree $2n$
+on the rational line. Composition with $Y\mapsto Y+Y^{-1}$ doubles
+height, so $Y_n$ has height $nD$. For any nontrivial monomial
+$R=\prod_n Y_n^{b_n}$, the nonzero rational function
+$M(t)=\operatorname{N}_{K/k(t)}(R-1)$ consequently has height
+at most $D\sum_n n|b_n|$ on the rational line. Indeed, on $K$ each
+of the $D$ factors in its norm has height at most $D\sum_n n|b_n|$;
+descending the norm to $k(t)$ divides its height by $D$.
+The norm is the product over all independent choices of the quadratic
+roots. It belongs to $\F_2(t)$ and is invariant under $t\mapsto1/t$:
+these two symmetries follow from the coefficients $A_n(t)$.
+
+Write the shared coset as $\gamma H$ and choose a primitive $p$th root
+$t_0$ with $t_0^\gamma=x$. For each $n$ write
+$n\equiv\pm\gamma 2^{s_n}\bmod p$; one root of the specialized quadratic
+at $t_0$ is $y^{2^{s_n}}$. All $A_n(t_0)$ are finite and nonzero,
+since $t_0^n$ has order $p$, not $1$ or $3$. Thus all choices of
+quadratic roots can be used in the specialized norm product without
+poles. If $\prod_n (y^{2^{s_n}})^{b_n}=1$, then $M(t_0)=0$.
+Its Frobenius and inversion symmetries then force at least $|H|$
+distinct zeros, namely $t_0^a$ for $a\in H$.
+
+Put $B=\lceil |H|/(D\sum_n n)\rceil$. Products of the $y^{2^{s_n}}$
+with each exponent between $0$ and $B-1$ must all be distinct:
+otherwise their difference of exponent vectors would give a nonzero
+$M$ of height at most $(B-1)D\sum_n n<|H|$ with at least $|H|$ zeros.
+These $B^r$ products all lie in $\langle y\rangle$.
+\end{proof}
+
+\begin{corollary}\label{cor:fourdirs}
+For any $r\ge1$ with $2rh-1<p$, a pair as in
+Theorem~\ref{thm:mixedheight} satisfies
+\[
+ \ord(y)>\left(\frac{p-1}{2^{r+1}r^2h^2}\right)^r .
+\]
+In particular, for fixed $j\ge2$ and $\epsilon>0$, any such pair with
+$\ord(y)\le p^j$ requires $h\gg_{j,\epsilon}p^{1/2-\epsilon}$.
+For a first failure at $j=2$ with $h\le112383$, \emph{all four}
+elements $u,v,uv,u/v$ of a witnessing point must have order $p^2$.
+\end{corollary}
+\begin{proof}
+Among $1,3,\ldots,2rh-1$, some coset contains at least $r$ entries,
+of sum less than $2hr^2$. Apply the theorem with $|H|=(p-1)/h$.
+Rearrange and take $r>j/(2\epsilon)$ for the asymptotic assertion;
+if $2rh-1\ge p$ the asserted lower bound on $h$ already holds.
+For the explicit case take $r=10$. With $U=2^{64}$,
+\[
+ (U-1)^{10} > U^2(204800\cdot112383^2)^{10}.
+\]
+The ratio $(p-1)^{10}/p^2$ increases with $p>1$. Every candidate for a
+first failure has $p>U$ by \cite{caldwell} and the two settled cases.
+Thus, if any coordinate in either pair had order $p$, its partner
+would have order greater than $p^2$. None can have order one: on $C$
+it would force order three in the other coordinate, and in the product
+equation it would make the left side zero.
+\end{proof}
+
+With $u$ primitive of order $p^2$ and $v=u^s$, the four-order condition
+is exactly $s\not\equiv0,1,-1\bmod p$. The next argument treats other
+slopes as well.
+
+\section*{A short-relation bound for arbitrary slopes}
+\begin{theorem}\label{thm:slope}
+Suppose $P=(u,u^s)\in C$ with $u$ of order $p^j$, $j\ge2$, $p>2^{64}$.
+For \emph{every} coprime integer pair $(a,b)$ with
+$a+bs\equiv0\bmod p^{j-1}$, write $M=\max(|a|,|b|)$.
+At $j=2$ one has
+\[
+ \boxed{512\,h^2 M^3 > (p-1)/\sqrt p.}
+\]
+At every level, if $X=u^a v^b$ has order $p$ and $2rh-1<p$, then
+\begin{equation}\label{eq:slope-height}
+ p^j>\left(\frac{p-1}{4r^2 h^2(2M)^{r-1}}\right)^r .
+\end{equation}
+If $X=1$, then $2Mh\ge p-1$.
+\end{theorem}
+\begin{proof}
+If $X=1$, primitivity of $(a,b)$ gives $u=w^b,\ v=w^{-a}$ where $w$
+has order $p^j$. The nonzero reciprocal Laurent polynomial
+$1+w^a+w^{-a}+w^b+w^{-b}$ has exponent span at most $2M$.
+The Frobenius and inverse conjugates of $w$ give at least $|H|$ roots
+(reduce the signed powers of two modulo $p$). Thus $2M\ge |H|$.
+If $M=1$ and $X$ has order $p$, use the additive or reciprocal
+coordinates of Corollary~\ref{cor:fourdirs}: its bound is precisely
+\eqref{eq:slope-height} for $M=1$.
+
+Otherwise $ab\ne0$ and $|a|\ne|b|$. Regard $X=u^a v^b$ as a
+function on $E$ and take $Y=u$. We may interchange the coordinates
+and coefficients so that $b$ is odd; either choice of $Y(P)$ has
+order at most $p^j$. The four corner valuations of $X$ are
+$\pm a\pm b$, all nonzero. Its degree is
+$d=|a+b|+|a-b|=2M$. Its map to the line is separable: if $a$ is even,
+$dX/X=dv/v\ne0$; if $a$ is odd, differentiating
+$\lambda(u)+\lambda(v)=1$ gives $dX/X=(du/u)/\lambda(v)\ne0$.
+For each positive odd $n$ let $K_n=k(E)(t:X=t^n)$ over $k(t)$.
+The Kummer extension over $k(E)$ has degree $n$, since
+$\gcd(a+b,a-b)$ divides $2$ and no odd prime divisor of $n$ can
+divide all the corner valuations. Thus $[K_n:k(t)]=d$.
+
+For any integer $l\ne0$ the two functions $X,Y^l$ generate $k(E)$.
+Indeed, two generic points agreeing on them differ by a torus
+translation from a finite set: the ratio of their $u$ coordinates
+has $l$th power one, and the $b$th power of the ratio of their $v$
+coordinates is then fixed. No nonidentity such translation preserves
+$C$. This proves generic injectivity; separability follows from that
+of $X$. After base change, $Y_n^l$ therefore generates $K_n/k(t)$,
+where $Y_n$ is the copy of $Y$.
+
+We need the following independence: in \emph{any} compositum of
+chosen copies of distinct $K_n$ in a separable closure of $k(t)$, a
+product $\prod Y_n^{l_n}$ with some $l_n\ne0$ is nonconstant.
+Otherwise the field for the largest $n$ with $l_n\ne0$ would be
+contained in the compositum of the smaller fields with $l_i\ne0$;
+the same would hold of their Galois closures. We rule this out by
+ramification, in two cases.
+\begin{itemize}
+\item If $a$ is even, the branch points of $X$ away from zero and
+infinity are the values $\omega^{\pm b}$, where $\omega$ has order
+three. In fact $dX/X=dv/v$, and on the affine curve the projection
+to $v$ ramifies exactly when $u=1$, hence $v=\omega^{\pm1}$.
+Let $m_0=\ord(\omega^b)$, either $1$ or $3$. A primitive
+$m_0n$th root of $t$ is then a branch point for $K_n$ and for none
+of the smaller indices: raising it to a smaller index $i$ cannot
+give an $m_0$th root. Pullback by $t\mapsto t^n$ is unramified
+away from zero and infinity.
+\item If $a$ is odd, every corner above $X=0$ has even ramification
+index, so the Galois closure of $k(E)/k(X)$ has a positive largest
+upper ramification break $B_0$ at zero. The corresponding break
+for the Galois closure after $X=t^n$ is $n B_0$. To see this,
+locally compose the splitting field with the totally tamely
+ramified extension of degree $n$. Over the old base its largest
+positive upper break is unchanged (upper numbering is compatible
+with quotients and the added factor is tame). Passing to the new
+base leaves all positive lower ramification groups unchanged and
+divides the inertia-group size by $n$; Herbrand's integral thus
+multiplies their upper indices by $n$. The splitting field over the
+new base is exactly the base-changed splitting field. Since the
+largest upper break of a compositum is the maximum of the breaks
+of its Galois factors, the $n$th field cannot be contained in the
+compositum of the smaller ones.
+\end{itemize}
+These arguments only assert multiplicative independence; they do not
+assume that all the covers are linearly disjoint.
+
+For $r$ distinct chosen indices, take the product of the norms of
+$\prod_iY_{n_i}^{l_i}-1$ over the field components of
+$\bigotimes_i K_{n_i}$ over $k(t)$. For a nonzero vector $(l_i)$ it
+is a nonzero rational function by independence. In a component of
+degree $D'$ over $k(t)$ the height of $Y_{n_i}$ is $2n_iD'/d$:
+its height is $2$ on $E$, and both field extension degrees are known.
+The component degrees sum to $d^r$ by separability. Consequently the
+product of norms on the line has height at most
+$2d^{r-1}\sum_i n_i|l_i|$. It is over $\F_2$ because the full product,
+not any one geometric component, is used.
+
+Apply the specialization argument from Theorem~\ref{thm:mixedheight}
+with $t_0^\gamma=X(P)$, where $\gamma H$ contains the selected indices.
+For $n_i\equiv\pm\gamma 2^{s_i}$, the copy of $E$ above $t_0$ can
+use $P^{\pm2^{s_i}}$. All coordinates in all fibers above $t_0$ are
+finite and nonzero: the only boundary values of $X$ are zero and
+infinity. The product of norms specializes to the product over all
+choices of these points, with multiplicities. If two products of
+the chosen $Y(P)^{\pm2^{s_i}}$ coincide, their exponent difference
+therefore gives a zero at $t_0$. Simultaneous inversion gives a
+zero at $t_0^{-1}$ as well, so Frobenius gives at least $|H|$ zeros.
+The same box-counting argument gives
+\[
+ \ord(Y(P))\ \ge\
+ \left\lceil\frac{|H|}{2d^{r-1}\sum_i n_i}\right\rceil^r.
+\]
+Choose $r$ indices in one coset among $1,3,\ldots,2rh-1$, of sum
+less than $2hr^2$. This gives \eqref{eq:slope-height}. At $j=2$ take
+$r=4$, valid since $\ord_p(2)\ge\log_2(p+1)>64$. Rearrangement gives
+the boxed inequality; the bound for $X=1$ also implies it.
+\end{proof}
+
+For example, at a first failure with $h\le8479$, the slope $s$ cannot
+be $\pm2$ or $\pm 2^{-1}$ even \emph{modulo $p$}, not just modulo
+$p^2$. For these slopes use $M=2$, $r=7$, and
+$(2^{64}-1)^7>(2^{64})^2(4\cdot7^2\cdot4^6\cdot8479^2)^7$;
+the ratio $(p-1)^7/p^2$ increases. In the case $X=1$ the degree
+test above (or the fifth-root identity) excludes the point.
+
+For fixed $h,M$ and $p\to\infty$ the argument does not merely force
+$j$ to be unbounded. The alternative $X=1$ becomes impossible.
+Putting $d=2M$ and $r=\lfloor\log p/(2\log d)\rfloor$ in
+\eqref{eq:slope-height} gives
+\[
+ j\ge \frac{\log p}{4\log(2M)}-O_{h,M}(\log\log p).
+\]
+Thus any infinite family of failures with bounded signed index and a
+bounded-height projection of order $p$ would require Wieferich depths
+growing at least logarithmically in the prime.
+
+\begin{lemma}[The slope inequalities are jointly compatible]
+For every prime $p>2^{64}$, the slope $s=p+\lfloor\sqrt p\rfloor$
+passes \emph{all} the necessary inequalities of Theorem~\ref{thm:slope}
+at $j=2$, for every permitted $r$ and every coprime relation $(a,b)$.
+\end{lemma}
+\begin{proof}
+Put $t=\lfloor\sqrt p\rfloor$ and take $s\equiv t\bmod p$. Every
+nonzero relation $a+tb\equiv0\bmod p$ has $M\ge t$. Indeed,
+if $M<t$ then $|a+tb|\le(t-1)(t+1)<p$, forcing $a=-tb$, impossible
+for $0<M<t$. In particular $2M\ge\sqrt p$. For $r=1,2$ the right
+side of \eqref{eq:slope-height} is therefore at most $p$, and for
+$r\ge3$ it is less than one. Thus every relation for which $X$ has
+order $p$ passes the tests.
+
+For the specified lift $s=p+t$, any exact relation
+$a+sb\equiv0\bmod p^2$ must have $M>(p-1)/2$. Otherwise
+$|a+sb|\le(1+s)M<p^2$, hence $a=-sb$, which is impossible
+since $s>M$. Thus the $X=1$ test passes even when $h=1$.
+\end{proof}
+
+This construction concerns exponents, not points on $C$: it supplies
+no identity $\lambda(u)+\lambda(u^s)=1$. It shows precisely why even
+imposing the new slope bounds simultaneously cannot settle the target.
+
+\begin{corollary}[Short projections for almost all primes, unconditionally]
+Let $J(p)\ge2$, $B(p)\ge1$ satisfy $J(p)\log(2B(p))=o(\log p)$.
+Outside a set of primes of relative natural density zero, a point
+$(u,v)\in C$ of order $p^j$, $2\le j\le J(p)$, cannot have
+$(u^a v^b)^p=1$ for any coprime $a,b$ with $\max(|a|,|b|)\le B(p)$.
+In particular this excludes either kind of order-$p$ mixed collision
+from Corollary~\ref{cor:fourdirs} at every fixed level for almost all
+primes. No hypothesis on the density of Wieferich primes is made.
+\end{corollary}
+\begin{proof}
+Put $L=\log p$, $D=\log(2B(p))$, $w=\sqrt{J(p)LD}$ and
+$r=\lceil\sqrt{J(p)L/D}\rceil$. Then $w=o(L)$,
+$w\gg\sqrt L$, and $r=O(L)$. The unconditional order theorem of
+Erd\H{o}s--Murty, in the form recalled in \cite[Introduction,
+equation (1)]{agrawal}, gives $f>\exp(L/2+2w)$ for almost all primes
+(take $\epsilon(p)=2w/L\to0$). Work on this set and interchange
+coordinates if necessary so that $u$ is primitive. We have
+$2rh-1<p$ for large $p$ since $h\le(p-1)/f$. If $u^av^b=1$,
+Theorem~\ref{thm:slope} gives $f\le2B(p)$, impossible since $D=o(L)$.
+Otherwise $u^av^b$ has order $p$ and \eqref{eq:slope-height} implies
+\[
+ 2\log f \le L+\log(4r^2)+(r-1)D+J(p)L/r
+           \le L+\log(4r^2)+2w .
+\]
+This contradicts the choice of primes, since $\log(4r^2)=o(w)$.
+The conclusion concerns projections of small height; it does not
+eliminate a point for which all such projections have larger order.
+\end{proof}
+
+\section*{Connections with open problems: implications, not equivalences}
+There is an exact restatement in the partnership graph of
+\cite{zaidenberg}. Its edge $[a,b]$ means that a point on $C$ has
+coordinates of exact orders $a,b$. For $p>5$ the full conjecture at
+$p$ is equivalent to saying that the subgraph induced by
+$p,p^2,p^3,\ldots$ has no edge other than a possible loop at $p$.
+Indeed any other edge gives a new trace at the larger exponent, and any
+new trace gives such an edge. Knowing that the connected components are
+finite does not exclude any particular edge within a component.
+
+\begin{corollary}[Conditional density]\label{cor:density}
+Under the generalized Riemann hypothesis used in Hooley's work on
+Artin's conjecture, for every prescribed $1\le J(p)=o((\log p)^{1/3})$
+there is a set of primes of relative natural density one on which
+$d(p^j-1)=0$ for every $1\le j\le J(p)$.
+If in addition Poonen's order conjecture holds for $C$, there is
+a \emph{single} set of primes of relative natural density one on
+which $d(p^k-1)=0$ for every $k\ge1$.
+\end{corollary}
+\begin{proof}
+The near-primitive-root consequence of GRH in \cite[Introduction]{agrawal}
+says that for any function $\psi(p)\to\infty$ we have
+$f>p/\psi(p)$ outside a set of primes of relative density zero.
+For the first assertion take $\log\psi(p)=\sqrt{\log p/J(p)^3}$.
+Then $h\le\psi(p)$ on the indicated density-one set, and
+$J(p)^3\log(4\psi(p))=o(\log p)$. Inequality~\eqref{eq:all-level}
+therefore rules out every point order $p^i$, $1\le i\le J(p)$,
+for sufficiently large primes in that set.
+
+For the second assertion use $\psi(p)=\log p$. The valuation bound
+of Bilu--Gun--Hong \cite[Theorem~1.4]{bgh} with rational base $2$
+gives, for all sufficiently large $p$,
+\[
+ c=v_p(2^f-1)\ll p\exp\!\left(-0.002\frac{\log p}{\log\log p}\right)
+                    \log p .
+\]
+On the density-one set where $f>p/\log p$, this gives
+$c\log p/f=o(1)$. Any nonzero nullity for such a prime would give
+a point of exact order $p^i$, $1\le i\le c$, by stabilization.
+Its field of definition has size $2^f$ since $\ord_{p^i}(2)=f$.
+Poonen's bound would give $i\log p\ge\delta f\log 2$ for a fixed
+$\delta>0$: the genus-one curve $C$ contains no translate of a
+positive-dimensional subtorus. This contradicts the preceding
+little-oh estimate for all sufficiently large primes in the set.
+\end{proof}
+
+There is a direct conditional finiteness result with \emph{no} bound
+on $h$ or $j$. Assume the integer $abc$ conjecture and Poonen's order
+conjecture for this particular curve in the torus, as formulated in
+\cite{voloch}. Then only finitely many primes can violate the Lights
+Out identity. Indeed $C$ contains no translate of a positive-dimensional
+subtorus (its smooth projective model has genus one). Poonen's bound
+therefore supplies $\delta>0$ with
+$\ord(P)\ge|\F_2(P)|^\delta$. For a first failure of order $p^j$ we
+have $2\le j\le v_p(2^f-1)$ and $|\F_2(P)|=2^f$, so
+\[
+ j\log_2 p\ \ge\ \delta f .
+\]
+In the other direction, apply $abc$ to $(2^f-1)+1=2^f$.
+The radical of $2(2^f-1)$ is at most $2(2^f-1)/p^{j-1}$.
+For each fixed $\epsilon>0$ this gives
+\[
+ (j-1)\log_2 p\le \frac{\epsilon}{1+\epsilon} f+O_\epsilon(1).
+\]
+Since $j\le2(j-1)$, choosing $2\epsilon/(1+\epsilon)<\delta$
+bounds $f$. Only finitely many primes divide the resulting $2^f-1$.
+This does not rule out a single exceptional prime, even conditionally.
+
+There is a different one-way link when $f$ is prime: a counterexample
+with that order would give $p^2\mid2^f-1$, refuting squarefreeness
+of the prime-exponent Mersenne numbers \cite{caldwell}. Conversely,
+a repeated prime factor supplies the subgroup but not a point of $C$
+in it.
+
+For comparison, the Mersenne prime $p=2^{127}-1$ simultaneously has
+$p>2^{64}$, $f=127$, $h=(p-1)/254>54$, and $3,5\notin H$:
+the positive representatives of $H$ are $2^s$ and $p-2^s$ for
+$0\le s<127$. So these order and subgroup conditions by themselves
+are compatible. This is \emph{not} a counterexample: its depth is
+exactly one since $2^f-1=p$.
+
+Neither the Mersenne observation nor the conditional finiteness argument
+establishes an equivalence with a known conjecture. The unconditional
+obstruction leaves unbounded signed index at level two, and the known
+upper bounds on $c$ do not force the inequality in
+Corollary~\ref{thm:finite} that would settle all levels.
+
+\begin{thebibliography}{9}
+\bibitem{finite} W. Boyles, \emph{Fibonacci Polynomials \& Lights Out},
+\path|tex\finite_fields\finite_fields.tex|, prime-power stabilization theorem.
+\bibitem{endpoint} \emph{Two Trace--Norm Theorems for Prime-Power Lights Out
+Stabilization}, \path|tex\ai_gen\prime_power_endpoint\prime_power_endpoint.tex|.
+\bibitem{zaidenberg} M. Zaidenberg, \emph{Periodic binary harmonic
+functions on lattices}, section 3, \url{https://arxiv.org/abs/math-ph/0608027}.
+\bibitem{voloch} J. F. Voloch, \emph{On the order of points on curves
+over finite fields}, Integers 7 (2007), A49, section 4,
+\url{https://math.colgate.edu/~integers/h49/h49.pdf}.
+\bibitem{agrawal} K. Agrawal and P. Pollack, \emph{Finite sets
+containing near-primitive roots}, \url{https://arxiv.org/abs/2006.15200}.
+\bibitem{bgh} Y. Bilu, S. Gun and H. Hong, \emph{Uniform explicit
+Stewart's theorem on prime factors of linear recurrences},
+\url{https://arxiv.org/abs/2108.09857}.
+\bibitem{caldwell} C. Caldwell, \emph{All prime-squared Mersenne
+divisors are Wieferich}, including the comment and PrimeGrid search
+reference, \url{https://t5k.org/notes/proofs/SquareMerDiv.html}.
+\end{thebibliography}
+\end{document}

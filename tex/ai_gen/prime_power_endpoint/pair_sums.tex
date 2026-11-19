@@ -1,0 +1,409 @@
+\documentclass[a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,fullpage,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\newcommand{\Z}{\mathbb Z}
+\DeclareMathOperator{\ord}{ord}
+\title{A slope-independent obstruction for prime-power Lights Out}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+Work in the two-dimensional torus over $\overline{\F}_2$, with
+coordinatewise group law. Write
+\[
+ L(x,y)=1+x+x^{-1}+y+y^{-1},\qquad C=\{L=0\},\qquad
+ H_N=\langle-1,2\rangle\subset(\Z/N\Z)^\times
+\]
+for odd $N>1$. For a prime $p>5$, a jump in the bounded-grid nullity
+from $p^{j-1}-1$ to $p^j-1$ is equivalent to a point of exact
+torus order $p^j$ on $C$. Indeed, common Fibonacci roots are the
+values $u+u^{-1}$ for which $1+u+u^{-1}=v+v^{-1}$, with each root
+counted twice and each coordinate determined up to inversion. A
+coordinate equal to one would force the other to have order three.
+The existing stabilization theorem \cite{finite} puts the first
+possible jump in $2\le j\le c=v_p(2^{\ord_p(2)}-1)$.
+
+\section*{Two pairs per nonzero sum}
+\begin{lemma}\label{lem:product}
+Every $R\ne(1,1)$ has at most two unordered decompositions $R=PQ$
+with $P,Q\in C$, allowing $P=Q$.
+\end{lemma}
+\begin{proof}
+The smooth projective model of $C$ in $\mathbb P^1\times\mathbb P^1$
+has four boundary points, the corners. The equation at $(0,0)$ is
+$x+y+xy+x^2y+xy^2=0$, with tangent $x+y=0$. Coordinate inversions
+give the other three local descriptions. In the torus both partials
+could vanish only at $(1,1)\notin C$. The smooth $(2,2)$ divisor is
+irreducible (disjoint components would have to be fibers of one ruling).
+For $R=(A,B)$ impose the second equation
+\[
+ g=L(A/x,B/y)=1+A/x+x/A+B/y+y/B=0.
+\]
+On $C$ this function has poles bounded by the sum of the four corners.
+For it to vanish identically, cancellation at $(0,0)$ would require
+$A=B$, and at $(0,\infty)$ would require $A=B^{-1}$. These force
+$A=B=1$. Thus there are at most four ordered decompositions when
+$R\ne(1,1)$. Swapping the two points has at most one fixed point,
+the unique coordinatewise square root of $R$, proving the claim.
+\end{proof}
+
+\begin{theorem}\label{thm:pairs}
+If $C$ contains a point of exact order $N$, every nonzero $t\bmod N$
+has at most two unordered representations as $a+b$ with $a,b\in H_N$.
+In particular, for $N=p^j$, $p>5$, the only solutions of
+$a,1-a\in H_N$ are $a=-1,2,1/2$.
+\end{theorem}
+\begin{proof}
+Let $P$ have exact order $N$. Frobenius and simultaneous inversion
+preserve $C$, so $P^a\in C$ for every $a\in H_N$. For $t\ne0$, distinct
+unordered pairs summing to $t$ give distinct decompositions of
+$R=P^t\ne(1,1)$. Apply Lemma~\ref{lem:product}. For $t=1$ the pairs
+$\{-1,2\}$ and $\{1/2,1/2\}$ already use both decompositions.
+\end{proof}
+
+This says more than the absence of three distinct exponents with
+sum zero. Even for a sum outside $H_N$, a third representation is
+impossible. In particular $3=1+2=4-1$ cannot have a third one.
+The criterion uses no discrete logarithm of $v$ to base $u$, and
+does not require the coordinate orders to be the same.
+
+For $N=p$ this also recovers the square-root bound for a mad prime:
+if $K=|H_p|$, there are $K(K+1)/2$ unordered pairs with repetitions,
+$K/2$ of sum zero, and at most $2(p-1)$ others. Thus $K/2\le\sqrt{p-1}$.
+The multiplicity test retains information lost in this counting bound.
+
+\begin{corollary}\label{cor:endpoint}
+If the pair-sum condition fails modulo $p^c$, then $d(p^k-1)=0$
+for every $k\ge1$.
+\end{corollary}
+\begin{proof}
+For $1\le i\le c$, reduction identifies $H_{p^c}$ with $H_{p^i}$:
+the order of two is unchanged, and the sign doubles this order
+precisely when it is odd. A nonzero sum $a+b$ in $H_{p^c}+H_{p^c}$
+cannot reduce to zero modulo $p$, since $b\equiv -a\bmod p$ would
+force $b=-a\bmod p^c$. Hence three representations at the endpoint
+remain three distinct representations of a nonzero sum at every
+lower level. Theorem~\ref{thm:pairs} excludes all exact orders $p^i$
+up to $p^c$; apply stabilization above $c$.
+\end{proof}
+
+The two trace--norm families in \cite{endpoint} have a common proof
+by this criterion. At $N=p^c$, write $f=\ord_N(2)=\ord_p(2)$.
+If $3\mid f$, the element $w=2^{f/3}$ has order three already
+modulo $p$, hence $1+w=-w^2\in H_N$. If $f=4r$ with $r$ odd, put
+$i=2^r$, so $i^2=-1$ modulo $N$. Now $(1+i)^2=2i=2^{r+1}$
+and $r+1$ is even. The only square roots of a unit square modulo an
+odd prime power are the two signs, hence $1+i=\pm2^{(r+1)/2}\in H_N$.
+In both cases $a=w$ or $i$ gives consecutive elements $a,a+1\in H_N$.
+For $p>5$ neither is a forced case $a\in\{1,-2,-1/2\}$: substitution
+in $a^2+a+1=0$ or $a^2+1=0$ would force $p$ to divide $2,3$ or $5$.
+Apply Corollary~\ref{cor:endpoint}. The reproof needs neither cubic
+field norms nor a factorization of $2^{2r}+1$.
+
+For both known Wieferich primes, $c=2$ (check $2^{p-1}$ modulo $p^3$).
+Here are two short certificates; in each row $a$ and $a+1$ belong to
+$H_{p^2}$ and $\{-a,1+a\}$ is a third representation of one:
+\[
+\begin{array}{c|c|c}
+ p & a\bmod p^2 & a+1\bmod p^2\\ \hline
+ 1093 & -2^{45}=185528 & -2^{136}=185529\\
+ 3511 &  2^{585}=994369 & -2^{1170}=994370
+\end{array}
+\]
+These are not new primes settled. They verify the criterion without
+constructing either a finite field or a grid.
+
+\section*{An exact finite-logarithm version at $p^2$}
+Suppose $c\ge2$ and set $H=H_p$. The multiplicative lift
+$[x]=x^p\bmod p^2$ for $x\in\F_p^\times$ is independent of the integer
+representative, and lifts $H$ isomorphically to $H_{p^2}$ because
+$2^p\equiv2\bmod p^2$. Define
+\[
+ \ell_p(X)=\sum_{i=1}^{p-1}\frac{X^i}{i}\in\F_p[X].
+\]
+Expanding binomial coefficients gives
+$[x]+[1-x]\equiv1-p\ell_p(x)\bmod p^2$ for $x\ne0,1$.
+Thus the familiar equation for consecutive $p$th powers modulo $p^2$
+\cite{bmt} occurs here, but restricted to a subgroup, and with an
+additional bound on \emph{every} value, not just value zero:
+\begin{corollary}\label{cor:log}
+The pair-sum condition modulo $p^2$ is equivalent to
+\[
+ \#\bigl\{\{x,1-x\}:x,1-x\in\Gamma,\ \ell_p(x)=b\bigr\}\le2
+\]
+for every coset $\Gamma$ of $H$ in $\F_p^\times$ and every $b\in\F_p$.
+In particular a primitive witness at $p^2$ requires
+\[
+ \{x:x,1-x\in H,\ \ell_p(x)=0\}=\{-1,2,1/2\}.
+\]
+\end{corollary}
+\begin{proof}
+Every nonzero sum is a unit, as in Corollary~\ref{cor:endpoint}.
+Write its value uniquely as $[t](1-pb)$ with $t\in\F_p^\times$.
+An unordered representation of this value is exactly
+$\{[tx],[t(1-x)]\}$ with $x,1-x\in t^{-1}H$ and $\ell_p(x)=b$,
+by multiplicativity and the binomial identity. This is a bijection.
+\end{proof}
+
+An equivalent implementation avoids computing the polynomial. Put
+$N=p^j$ on the plateau and $K=|H_N|$. Enumerate $r\in H_N$ up to
+$r\leftrightarrow r^{-1}$, omitting $-1$. The maximum representation
+count is the largest multiplicity of
+\[
+                      (1+r)^K\bmod N .
+\]
+Indeed, scaling both entries of a pair makes it $\{1,r\}$; its sum
+ranges over the coset $(1+r)H_N$ and attains each target in that
+coset once among its scaled unordered pairs. The sums are units;
+their $K$th powers distinguish cosets since the unit group is cyclic.
+For example $p=1801$, $N=p$, has $K=50$ and maximum multiplicity
+two, yet $d(1800)=0$ by the Fibonacci gcd. Thus the converse need
+not hold even for prime-order points. This example is not Wieferich.
+
+\section*{What two representations tell us: an elliptic obstruction}
+Let $E$ be the smooth closure of $C$, with origin the corner $(0,0)$.
+Keep $P^a$ for a \emph{torus} power, and use $[a]P$ for an
+\emph{elliptic} multiple. The four corners are all of $E(\F_2)$:
+the only rational torus point is $(1,1)$, which does not lie on $C$.
+This group is cyclic of order four, since an elliptic curve in
+characteristic two has at most two geometric points killed by $[2]$.
+Write $W$ for its point of order two and $\pi$ for Frobenius. Then
+\[
+        \pi^2+\pi+2=0,\qquad P^{-1}=P+W\quad(P\in C).
+\]
+The first identity is the characteristic equation of Frobenius
+with trace $2+1-4=-1$. For the second, simultaneous inversion is a
+fixed-point-free involution on $E$: it interchanges opposite corners
+and its only possible torus fixed point is $(1,1)$. Write it as a
+translation followed by an automorphism $\sigma$ fixing the origin.
+If $\sigma\ne1$, the nonzero endomorphism $1-\sigma$ is surjective,
+giving a fixed point. Thus inversion is translation by the unique $W$.
+
+\begin{theorem}\label{thm:elliptic}
+Put $\rho=\min\{r>0:2^r\equiv\pm1\bmod N\}$ and
+$\mathcal O=\Z[\pi]$. Form the ideal $J$ generated by $\pi^\rho-1$
+and the following elements. For each equality of distinct unordered
+pairs $a_1+a_2=a_3+a_4\ne0\bmod N$ in $H_N$, write
+$a_i=\pm2^{e_i}\bmod N$, $0\le e_i<\rho$, and include the generator
+\[
+                         \alpha=\sum_{i=1}^4\pi^{e_i}.
+\]
+If $C$ has a point of exact order $N>3$, the class of $\pi$ in
+$(\mathcal O/J)^\times$ must have order exactly $\rho$.
+In particular, at a prime-power plateau, a smaller order for the ideal
+formed at its endpoint excludes points at all its levels.
+\end{theorem}
+\begin{proof}
+Let $P$ have exact torus order $N$, and put $U=[2]P$. For every $i$,
+$\pi^i U=U$ if and only if $\pi^i P=P$ or $P+W=P^{-1}$, since these
+are the two points in the geometric fiber of $[2]$. Thus the Frobenius
+period of $U$ is precisely $\rho$.
+
+For a pair equality with nonzero sum $t$, use the function $g$ in
+Lemma~\ref{lem:product} at $R=P^t$. It vanishes at the four points
+$P^{a_i}$, counted with their indicated multiplicities. Indeed, the
+two distinct pairs are disjoint, and a repeated entry gives a double
+zero: at a fixed point of $X\mapsto R/X$ its differential in the
+torus is the identity in characteristic two, so $dg=dL$ vanishes
+on the tangent line of $C$. The pole bound by the four corners now
+forces the entire zero and pole divisors, with no remaining terms.
+Taking elliptic sums in this principal divisor gives
+\[
+                \sum_{i=1}^4 P^{a_i}=\sum_{B\in E(\F_2)} B=W
+                \qquad\text{(elliptic addition)}.
+\]
+Here the sum on the right is over the four points $B\in E(\F_2)$.
+Doubling removes $W$ and all the translations introduced by negative
+signs, giving $\alpha U=0$. Thus $JU=0$. The asserted order follows
+from the exact period of $U$ and $\pi^\rho-1\in J$. The same relations
+persist upon reducing through a plateau as in Corollary~\ref{cor:endpoint},
+with the same exponents $e_i$ and period $\rho$.
+\end{proof}
+
+This rules out the example $N=1801$ that passed the earlier test.
+Here $\rho=25$ and
+\[
+             -1-2^3\equiv-2^8+2^{11}\pmod{1801}.
+\]
+In $\mathcal O$, reduction by $\pi^2=-\pi-2$ gives
+$\alpha=1+\pi^3+\pi^8+\pi^{11}=-33+25\pi$ and
+$\pi^{25}-1=-4231-4049\pi$. The norms of these elements,
+using $\operatorname{Nm}(a+b\pi)=a^2-ab+2b^2$, are $3164$ and
+$33558844$, with gcd $4$. Both norms belong to $J$, so $[4]U=0$.
+But the four rational points exhaust the geometric $4$-torsion
+(doubling has at most two geometric preimages of each point).
+Consequently $U$ is rational, contradicting its period $25$.
+
+There is an exact limitation: ordinary binary carries need not give
+any new generator. For instance $1+2=4-1$ gives $2+\pi+\pi^2=0$
+already in $\mathcal O$. More generally, if every pair equality at $N$
+lifts to the full $2^\rho\pm1$, any point of that full exact order
+obeys the same elliptic constraints. Thus even testing Frobenius
+period, rather than only counting pairs, does not by itself constrain
+all the sparse signed-power subgroups.
+
+\section*{A range where the obstruction cannot prove stabilization}
+\begin{theorem}\label{thm:dense}
+Let $q=2^r$, $Q=q-1$ or $q+1$. If $p>5$, $j\ge2$, $p^j\mid Q$, and
+$m=Q/p^j\le q^{1/4}/3$, then $d(p^j-1)>d(p-1)$.
+This is a sufficient condition for a counterexample, not an assertion
+that a prime satisfying it exists.
+\end{theorem}
+\begin{proof}
+The curve $C_m:L(x^m,y^m)=0$ has smooth projective genus
+$g=2m^2-2m+1$ and $4m$ geometric boundary points. To recall the
+calculation \cite{cube}, adjoining $m$th roots of $x,y$ to the
+function field of $C$ gives a Kummer cover of degree $m^2$: at two
+corners the valuation vectors $(1,1),(1,-1)$ are independent modulo
+odd $m$. The ramification index at each of the four corners is $m$,
+and tame Riemann--Hurwitz gives $2g-2=4m(m-1)$.
+
+For $Q=q-1$ use $C_m$ over $\F_q$. For $Q=q+1$ take its quadratic
+twist by simultaneous inversion, an involution defined over $\F_q$.
+The torus points rational on the twist are exactly the pairs with
+$x^q=x^{-1},\ y^q=y^{-1}$ on $C_m$. There is no rational boundary
+point on this twist, since inversion exchanges opposite corners below
+it. In either case Hasse--Weil gives at least
+$q+1-2g\sqrt q-4m$ rational torus points. Taking $m$th powers gives
+every point of $C\cap\mu_{p^j}^2$ with fibers of size $m^2$.
+At most $2(p-1)$ points of $C$ have both coordinates in $\mu_p$.
+
+Here $g\le2m^2$, $m^2\le\sqrt q/9$, $p\le\sqrt{q+1}$ and $q\ge81$.
+Consequently $2g\sqrt q\le4q/9$,
+$2(p-1)m^2\le2(q+1)/9$, and $4m\le q/9$.
+Their sum is strictly less than $q+1$. Hence some point is new.
+\end{proof}
+
+The following elementary observation checks the limitation of the
+pair-sum approach without assuming that any new Wieferich prime exists.
+For $r\ge13$ and \emph{any} odd divisor $N$ of $2^r\pm1$ with
+$N>4q^{3/4}$, $H_N$ automatically satisfies the pair-sum condition.
+To prove this, first work modulo $Q=2^r\pm1$. In three putative
+representations of one nonzero sum there are at most six exponents
+of signed powers of two. Some circular gap between these exponents
+modulo $r$ has size at least $\lceil r/6\rceil$. Rotate the exponents
+by multiplying by a power of two, changing signs on wraparound if
+necessary. All now lie between $0$ and $r-\lceil r/6\rceil$.
+Any difference of two of the pair sums has absolute value at most
+$4\cdot2^{r-\lceil r/6\rceil}<Q$. Thus three distinct representations
+would give three of the same nonzero \emph{integer} by signed powers
+of two. But if the absolute powers in such a pair differ, the smaller
+exponent is the two-adic valuation of the sum, and its positive odd
+part is $2^d+1$ or $2^d-1$. Each sign gives at most one choice.
+For odd part one there is at most one unequal-power pair and one
+equal-power pair. This proves the assertion for $Q$.
+
+Now any coincidence between \emph{two} signed pair sums modulo $N$
+involves at most four exponents. Rotating across a gap of size at least
+$\lceil r/4\rceil$ makes their difference at most
+$4\cdot2^{r-\lceil r/4\rceil}<N$ in absolute value. It is zero over
+the integers, so the coincidence lifts modulo $Q$ as well.
+Three distinct representations of a nonzero sum modulo $N$ would
+therefore lift to three modulo $Q$, which was just excluded.
+In particular, if such an $N$ is a prime power $p^j$ with $j\ge2$,
+it passes this test but \emph{really would} violate the main conjecture
+by Theorem~\ref{thm:dense}. Neither argument establishes the existence
+or impossibility of such a prime power.
+
+\section*{An unconditional exclusion by the prime factors of the cofactor}
+Let $p>5$, $f=\ord_p(2)$, $c=v_p(2^f-1)$, and define the
+\emph{minimal torus order} and its $p$-free cofactor by
+\[
+ Q=\begin{cases}2^f-1& f\text{ odd},\\2^{f/2}+1& f\text{ even},\end{cases}
+ \qquad m=Q/p^c .
+\]
+For even $f$ all of the $p$-part lies in the displayed plus factor.
+
+\begin{theorem}
+For any fixed $B\ge3$, there are effectively only finitely many
+base-two Wieferich primes $p>5$ for which every prime divisor of $m$
+is at most $B$. For $B=1000$ there are none: for every $p>5$
+with such a cofactor, $d(p^k-1)=d(p-1)$ at all $k$.
+\end{theorem}
+\begin{proof}
+Suppose $c\ge2$. For the finiteness statement we can take $p>B$
+after finitely many base primes. Let $S$ be the odd primes up to $B$,
+and set $D=\{1,6\}\cup\{\ord_q(2):q\in S\}$.
+
+First, every odd prime divisor $\ell$ of $f$ must belong to $S$.
+Otherwise take $x=2^{f/\ell}$ if $f$ is odd and $x=-2^{f/(2\ell)}$
+if $f$ is even. The integer $Y=(x^\ell-1)/(x-1)$ divides $Q$, and
+$p\nmid x-1$ by the exact order $f$, so $p^c\mid Y$. No $q\in S$
+divides $Y$: if $x=1\bmod q$ then $Y=\ell\bmod q$, and otherwise
+such a divisor requires $\ell\mid q-1$, impossible as $\ell>B$.
+Thus $Y=p^c$. This last possibility is ruled out by the
+Nagell--Ljunggren restriction in Bennett--Levin \cite[Proposition~1]{bl}:
+apart from their four listed solutions, if
+$(x^n-1)/(x-1)=y^e$, $|x|,|y|>1$, $n>2$, $e\ge2$, the base $x$
+has a prime divisor $1\bmod e$. For a signed power of two this is
+impossible, and none of the four exceptions has such a base.
+
+For each odd $\ell\mid f$, also $f/\ell\in D$. Unless $f/\ell=1,6$,
+Bang's primitive-divisor theorem for $2^{f/\ell}-1$ provides a
+prime $q$ of order $f/\ell$ \cite{granville}. This $q$ divides $Q$:
+for $f$ even, $2^{f/(2\ell)}=-1\bmod q$ and $\ell$ is odd.
+Since $q\ne p$ by its order, it belongs to $S$. Finally, if $f$ is
+a power of two, every prime divisor of $Q$ has order $f$. Unless
+$f\in D$ this forces $Q=p^c$, which is impossible for $p>5$:
+an odd exponent $c>1$ gives an odd factor greater than one of
+$p^c-1=2^{f/2}$ by factoring out $p-1$; for even $c$ the adjacent
+even numbers $p^{c/2}\pm1$ would have to be $2$ and $4$.
+The case $f=1$ does not arise. Hence
+\[
+                  f\in D\ \cup\ \{\ell d:\ell\in S,\ d\in D\}.
+\]
+This finite list, and factoring each of its $Q$, suffice for the
+effective finiteness statement. In particular for $B\ge7$ we get the
+explicit bound $f\le B(B-1)$ without any search.
+
+There is a stronger bound at even Wieferich depth. By Granville's
+primitive \emph{odd-exponent} divisor theorem \cite[Theorem~1]{granville},
+for $f\ne1,6$ some prime $s$ of exact order $\ord_s(2)=f$ occurs in
+$2^f-1$ to an odd exponent. If $c$ is even this prime is not $p$,
+and as above it divides $Q$, hence $m$. In particular $s\ge f+1$.
+Neither exceptional $f$ can give $c\ge2$ for $p>5$.
+
+For the explicit bound, no large factorization is necessary.
+\path|code\ai_prototypes\smooth_cofactor_certificate.py| constructs the
+list, imposes the order restrictions just proved, and strips all primes
+in $S$ out of each $Q$. Direct modular powering verifies $c=1$ for
+each odd prime up to $1000$. For any remaining candidate the residual
+$V$ must be exactly $p^c$, with $p>1000$ and $c\ge2$. There are
+$1701$ tested residuals larger than $1000^2$, with largest tested
+order $241081$. If $e$ is a prime divisor of $c$, then $9e<\log_2 V$, and every prime
+$s\equiv1\bmod e$ has $V^{(s-1)/e}\bmod s$ equal to zero or one.
+For each of the $242252$ tested (residual, prime exponent) pairs,
+the program finds a prime $s$ for which this fails. This rules out
+every residual, without a prior Wieferich-prime search bound and
+without assuming that any untested cofactor is prime.
+The Lights Out consequence follows from non-Wieferich stabilization
+in \cite{finite}.
+\end{proof}
+
+The local elliptic obstruction and the cofactor exclusion have different
+limits. The former needs a useful signed-power equality; the latter
+does not, but says nothing uniform when the largest prime divisor
+of $m$ grows. Neither rules out all Wieferich endpoints.
+
+\begin{thebibliography}{9}
+\bibitem{finite} W. Boyles, \emph{Fibonacci Polynomials \& Lights Out},
+\path|tex\finite_fields\finite_fields.tex|, prime-power stabilization theorem.
+\bibitem{endpoint} \emph{Two Trace--Norm Theorems for Prime-Power Lights Out
+Stabilization}, \path|tex\ai_gen\prime_power_endpoint\prime_power_endpoint.tex|.
+\bibitem{bmt} D. W. Boyd, G. Martin, M. Thom,
+\emph{Squarefree values of trinomial discriminants},
+LMS J. Comput. Math. 18 (2015), 148--169,
+\url{https://arxiv.org/abs/1402.5148}.
+\bibitem{cube} \emph{A signed power of two and the first prime-power
+jump in Lights Out}, \path|tex\ai_gen\prime_power_endpoint\signed_cube.tex|.
+\bibitem{bl} M. A. Bennett and A. Levin, \emph{The Nagell--Ljunggren
+equation via Runge's method}, \url{https://arxiv.org/abs/1312.4037}.
+\bibitem{granville} A. Granville, \emph{Primitive prime factors in
+second order linear recurrence sequences}, Theorem~1,
+\url{https://arxiv.org/abs/1212.6306}.
+\end{thebibliography}
+\end{document}

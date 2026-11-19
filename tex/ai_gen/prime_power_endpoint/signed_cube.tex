@@ -1,0 +1,244 @@
+\documentclass[a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,fullpage,hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\F}{\mathbb F}
+\DeclareMathOperator{\ord}{ord}
+\title{A signed power of two and the first prime-power jump in Lights Out}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+
+Let $d(n)$ be the binary nullity of the bounded $n\times n$ grid.
+For a prime $p>5$, set
+\[
+ f=\ord_p(2),\qquad c=v_p(2^{p-1}-1),\qquad b=v_p(3^{p-1}-1).
+\]
+The depth $c$ also equals $v_p(2^f-1)$, since $(p-1)/f$ is prime to $p$.
+
+\begin{theorem}\label{thm:main}
+Suppose $3\equiv\pm2^s\pmod p$ for some $s\geq0$. Then
+\[
+ d(p^k-1)=d(p-1)=0
+ \qquad\text{whenever }\min(k,c)\leq 2b.
+\]
+In particular there is no jump at $k=2$. If $c\leq 2b$, the conclusion
+holds for every $k$, including for any depth-two Wieferich prime satisfying
+the signed-power hypothesis.
+\end{theorem}
+
+This is a partial result, not a proof of the all-prime conjecture.
+The signed-power hypothesis holds, for example, if
+$\langle-1,2\rangle=(\mathbb Z/p\mathbb Z)^\times$; it need not hold in
+general ($p=31$ is an example). We do not assume that $c\leq2$ for all
+Wieferich primes.
+
+\section*{Four points on one curve}
+Work over $\overline{\F}_2$. For pairs of nonzero coordinates, all
+products and powers below are coordinatewise. Write
+\[
+ h(x,y)=1+x+x^{-1}+y+y^{-1},\qquad C=\{h=0\}\subset\mathbb G_m^2,
+ \qquad C_m=\{h(x^m,y^m)=0\}.
+\]
+For odd $N$, the root description for the binary Fibonacci polynomial in
+Sutner's nullity formula says that $d(N-1)$ is twice the number of
+$\alpha=u+u^{-1}$ with $\alpha+1=v+v^{-1}$ and $u,v\in\mu_N\setminus\{1\}$.
+For $N$ a power of $p>5$, neither coordinate of a point in $C\cap\mu_N^2$
+can be $1$ (the other would have order three). In particular
+$d(N-1)=0$ if and only if this intersection is empty.
+
+The point of using the signed power $e=\pm2^s$ is that $P\in C$ implies
+$P^{e^i}\in C$ for every $i\geq0$, by Frobenius and simultaneous inversion.
+If $P$ has order $N$ in the torus and $N\mid(e-3)^2$, then modulo $N$,
+\[
+ e^2\equiv 6e-9,\qquad e^3\equiv27e-54.
+\]
+The second identity follows from $(e-3)^2(e+6)=e^3-27e+54$.
+Putting $Q=P^e$, we obtain four points
+\begin{equation}\label{eq:four}
+ P,\quad Q,\quad P^{-9}Q^6,\quad (P^{-2}Q)^{27}\quad\text{in }C.
+\end{equation}
+These are constraints on the \emph{actual} pair $(u,v)$; there is no
+assumption that its two coordinate orders or Frobenius orbits coincide.
+
+\begin{lemma}\label{lem:genus}
+For odd $m\geq1$, $C_m$ is irreducible and its smooth projective model
+has genus $2m^2-2m+1$.
+\end{lemma}
+\begin{proof}
+The closure $E$ of $C$ in $\mathbb P^1\times\mathbb P^1$ is a smooth
+curve of bidegree $(2,2)$. In the torus both partials of $h$ could
+vanish only at $(1,1)$, not on $C$. At the corner $(0,0)$, the equation
+after clearing denominators is $x+y+xy+x^2y+xy^2=0$, with tangent
+$x+y=0$. Inverting the coordinates separately gives the other three
+corners, and these are all the boundary points. A smooth divisor of
+bidegree $(2,2)$ is connected: disjoint components would all have to
+be fibers of the same ruling, by their intersection numbers. Thus $E$
+is irreducible of genus one.
+
+Adjoin $m$th roots of $x$ and $y$ to the function field of $E$. At two
+corners their valuation vectors are $(1,1)$ and $(1,-1)$, respectively.
+If $x^i y^j$ is an $m$th power, then $m$ divides both $i+j$ and $i-j$,
+hence divides $i$ and $j$. Kummer theory now gives the full degree $m^2$;
+in particular the inverse image $C_m$ is irreducible. The cover is
+unramified off the four corners. At each corner the ramification index
+is $m$: both valuations are $\pm1$, and every unit in the completed
+local ring has an $m$th root since $m$ is odd and the residue field is
+algebraically closed. Tame Riemann--Hurwitz gives
+$2g-2=4m(m-1)$.
+\end{proof}
+
+\begin{lemma}\label{lem:bound}
+There are at most $9072$ ordered pairs $(P,Q)$ satisfying \eqref{eq:four}.
+\end{lemma}
+\begin{proof}
+First impose just $h(P^{-9}Q^6)=0$ on $C\times C$. Its zero set is a
+union of curves. No fiber with $Q$ constant lies in it: otherwise,
+choosing a constant pair $A$ with $A^9=Q^6$, the map $P\mapsto AP^{-1}$
+would give a nonconstant map from $E$ to the smooth model of $C_9$.
+This contradicts Lemma~\ref{lem:genus}. The same argument for $P$
+constant uses $Q\mapsto A Q^2$ into $C_3$, with $A^3=P^{-9}$.
+Here and below the genus obstruction also applies to inseparable maps:
+over an algebraically closed field the inseparable part factors through
+a Frobenius power, which preserves genus.
+
+For each irreducible component $Z$, take its smooth projective model
+and let $d_P(Z),d_Q(Z)$ denote the degrees of the projections to $E$.
+On a generic fiber with $P$ fixed, the poles of $h(P^{-9}Q^6)$ are
+bounded by six times the sum of the four corners of $E$; with $Q$
+fixed the corresponding bound is nine times that sum. Counting zeros
+on the two generic fibers gives
+\[
+ \sum_Z d_P(Z)\leq24,\qquad \sum_Z d_Q(Z)\leq36.
+\]
+The two projections generate the function field of $Z$ since $Z$ is a
+curve in $E\times E$. The Castelnuovo--Severi inequality for these two
+maps to genus-one curves gives
+\[
+ g(Z)\leq d_P+d_Q+(d_P-1)(d_Q-1)=1+d_Pd_Q\leq865.
+\]
+
+Put $W=P^{-2}Q$. If $h(W^{27})$ vanished identically on $Z$ and $W$
+were nonconstant, $Z$ would map nonconstantly to $C_{27}$, of genus
+$1405>865$. If $W$ were constant, $Q=WP^2$ would give
+$P^{-9}Q^6=(W^2P)^3\in C$ identically. Since $P$ ranges densely in
+$C$, translation by $W^2$ would then map $C$ into $C_3$, of genus
+$13>1$. Thus the fourth condition cuts every component in finitely
+many points.
+
+On $Z$ the poles of $h(P^{-54}Q^{27})$ are bounded by $54$ times the
+pullback of the four corners under $P$ plus $27$ times the pullback
+under $Q$. Its number of zeros is therefore at most
+$4(54d_P(Z)+27d_Q(Z))$. Summing gives
+\[
+ 4(54\cdot24+27\cdot36)=9072.
+\]
+Counting on the normalizations cannot miss an affine intersection point.
+\end{proof}
+
+\section*{From a geometric bound to the prime-power statement}
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Use the prime-power stabilization theorem of \cite{finite} to replace
+$k$ by $j=\min(k,c)$. Suppose $P=(u,v)\in C\cap\mu_{p^j}^2$.
+First, $P$ cannot have order dividing $p$: then $P^3=P^e\in C$. Writing
+$a=u+u^{-1}$, the trace of the other coordinate is $a+1$. The cube
+trace is $D_3(a)=a^3+a$, so that
+\[
+ 1=D_3(a)+D_3(a+1)=a^2+a.
+\]
+Multiplication of $a^2+a+1=0$ by $u^2$ gives
+$u^4+u^3+u^2+u+1=0$. This forces order $5$, impossible for $p>5$.
+
+It remains to consider a point of order at least $p^2$, hence $c\geq2$.
+Since $e\equiv3\bmod p$, the quotient
+$(e^{p-1}-3^{p-1})/(e-3)$ reduces to $(p-1)3^{p-2}\ne0\bmod p$.
+Also $e^{p-1}\equiv1\bmod p^c$. Consequently
+\[
+ p^{\min(b,c)}\mid e-3.
+\]
+If $j\leq2b$, then $p^j\mid(e-3)^2$, and the pair $(P,P^e)$ satisfies
+\eqref{eq:four}. All its ordinary Frobenius conjugates satisfy the same
+four conditions. If $P$ has order $p^i$, their number is
+$\ord_{p^i}(2)$: fixing $P$ requires fixing a coordinate of exact
+order $p^i$, and fixing $P$ fixes $P^e$. By Lemma~\ref{lem:bound},
+\[
+ f=\ord_p(2)\leq \ord_{p^i}(2)\leq9072 .
+\]
+This bounds a \emph{degree}, not the size of the prime.
+
+Let $A_f=\Phi_f(2)$ and $G_f=\gcd(A_f,9^f-1)$. A candidate prime
+must satisfy $p^2\mid A_f$, since $p^2\mid2^f-1$ and $p$ divides
+none of $2^d-1$ for proper divisors $d$ of $f$. It also satisfies
+$p\mid G_f$, since $3\equiv\pm2^s\bmod p$ implies $3^{2f}\equiv1\bmod p$.
+The exact finite calculation is
+\[
+ \{(f,\ell):1\leq f\leq9072,\ \ell\text{ prime},\
+       \ell\mid G_f,\ \ell^2\mid A_f\}
+   =\{(364,1093),(1755,3511)\}.
+\]
+To reproduce it, start with the array $A_n=2^n-1$, in increasing order
+divide each proper multiple's entry by the current $A_n$, then take the
+gcd and trial-divide $G_n$. This implements
+$2^n-1=\prod_{d\mid n}\Phi_d(2)$; the largest gcd is
+$13\,685\,652\,197\,857$, at $n=8292$. The full certificate is
+\path|code\ai_prototypes\signed_cube_certificate.py|. There is no
+assumption on how far Wieferich primes have been searched.
+Both surviving primes have zero nullity at every level by the two-factor
+and cubic exclusions of \cite{endpoint}, respectively. This rules out
+the assumed point and proves the theorem.
+\end{proof}
+
+\begin{corollary}
+If the polynomial $H_p$ of nonidentity $p$th-root traces is irreducible
+over $\F_2$ and $p>5$, there is no reciprocal mixed collision of orders
+$p^2,p$ as in \cite{descent}.
+\end{corollary}
+\begin{proof}
+Irreducibility says that Frobenius is transitive on the inverse pairs of
+primitive $p$th roots; hence every nonzero residue modulo $p$ is a signed
+power of two. Theorem~\ref{thm:main} at $k=2$ excludes all points of $C$
+in $\mu_{p^2}^2$. A reciprocal collision
+$(x+x^{-1})(y+y^{-1})=1$ there would give just such a point $(xy,x/y)$
+by expanding the product.
+\end{proof}
+
+\section*{A sufficient condition in the other direction}
+The same genus calculation gives a rigorous test for when a large
+$p$-primary subgroup would \emph{disprove} stabilization. For instance,
+in the split torus let $q$ be a power of two, let $p>5$, let $j\geq2$
+and suppose $p^j\mid q-1$. Put $m=(q-1)/p^j$. If
+\[
+ q+1-2(2m^2-2m+1)\sqrt q-4m > 2(p-1)m^2 ,
+\]
+then $d(p^j-1)>d(p-1)$. Indeed, Hasse--Weil gives the left side as a
+lower bound for $\#C_m(\F_q)$ in the torus: at most $4m$ boundary
+points have been discarded. Taking $m$th powers maps these points
+onto $C\cap\mu_{p^j}^2$ with fibers of size $m^2$. At most $2(p-1)$
+of the image points can lie in $\mu_p^2$, since for each $u\ne1$ the
+equation for $v$ is quadratic. An extra point gives an extra common
+root, since a trace determines its coordinate up to inversion. This
+criterion does not exhibit a prime satisfying the inequality.
+
+Combining the theorem with \cite{finite,endpoint}, the first failing
+level of a hypothetical counterexample must satisfy
+\[
+ 2\le j\le c,\quad 3\nmid f,\quad v_2(f)\ne2,\qquad
+ \text{and}\qquad
+ \big(3\not\in\langle-1,2\rangle\bmod p\ \text{or}\ j>2b\big).
+\]
+Substituting $2$ for $3$ in the four-point argument does not remove this
+gap: taking coordinatewise squares is Frobenius, not an odd-degree
+Kummer cover of increasing genus.
+
+\begin{thebibliography}{9}
+\bibitem{finite} W. Boyles, \emph{Fibonacci Polynomials \& Lights Out},
+\path|tex\finite_fields\finite_fields.tex|, prime-power stabilization theorem.
+\bibitem{endpoint} \emph{Two Trace--Norm Theorems for Prime-Power Lights Out
+Stabilization}, \path|tex\ai_gen\prime_power_endpoint\prime_power_endpoint.tex|.
+\bibitem{descent} \emph{Conductor Descent for Prime-Power Lights Out},
+\path|tex\ai_gen\prime_power_endpoint\conductor_descent.tex|,
+section on the lower-algebra test for mixed collisions.
+\end{thebibliography}
+\end{document}
