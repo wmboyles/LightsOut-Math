@@ -1,3 +1,4 @@
+import LightsOut.ExternalResults.FibonacciDoubling
 import LightsOut.ExternalResults.Sutner
 
 /-! Small square-grid nullities from explicit Fibonacci-polynomial gcds. -/

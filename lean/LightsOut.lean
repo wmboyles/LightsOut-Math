@@ -1,4 +1,5 @@
-import LightsOut.Axioms
+import LightsOut.ExternalResults.LiftingTheExponent
+import LightsOut.ExternalResults.RamanujanSum
 import LightsOut.GridFive
 import LightsOut.GridClicks
 import LightsOut.GridFibonacci
@@ -14,10 +15,9 @@ import LightsOut.GridNullityValues
 import LightsOut.GridNullityTwentySix
 import LightsOut.FieldExtensionDegree
 import LightsOut.FieldTraceRoots
-import LightsOut.LiftingTheExponent
 import LightsOut.MostClicks
+import LightsOut.PrimePowerEndpoint
 import LightsOut.PrimePowerOrder
-import LightsOut.RamanujanSum
 import LightsOut.SignedOrder
 import LightsOut.SignedOrderPrimePower
 import LightsOut.PrimePowerStabilization
@@ -27,8 +27,8 @@ import LightsOut.FiniteSupportStabilization
 results, odd-grid nullity and divisibility, Ore-gcd, LTE, prime-power orders,
 signed order, field-extension degrees and traces, prime-power and
 finite-support stabilization, and MCP results.
-`LightsOut.Axioms` declares only the two external Wieferich-prime
-computational certificates.
+The known Wieferich-prime cases follow from the trace–norm exclusions in
+`LightsOut.PrimePowerEndpoint`.
 
 The section below restates the major definitions and theorems of the
 formalization in one place so their types and compilation can be inspected

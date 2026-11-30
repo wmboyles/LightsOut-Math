@@ -1,5 +1,5 @@
 import Mathlib.FieldTheory.IsAlgClosed.Basic
-import LightsOut.GridFibonacciPolynomial
+import LightsOut.ExternalResults.FibonacciLaurent
 
 /-! Roots of Fibonacci polynomials over algebraically closed fields of
 characteristic two. -/
@@ -126,6 +126,13 @@ theorem eval₂_fib_eq_zero_iff {K : Type*} [Field K] [IsAlgClosed K]
     · intro _
       simp
   · exact eval₂_fib_eq_zero_iff_pos n (Nat.pos_of_ne_zero hn) a
+
+/-- At an odd index, only the nonidentity roots of unity contribute Fibonacci roots. -/
+theorem eval₂_fib_eq_zero_iff_of_odd {K : Type*} [Field K] [IsAlgClosed K] [CharP K 2]
+    {n : ℕ} (hn : Odd n) (a : K) :
+    eval₂ (ZMod.castHom (dvd_refl 2) K) a (fib n) = 0 ↔
+      ∃ t : K, t ≠ 1 ∧ t ^ n = 1 ∧ a = t + t⁻¹ := by
+  simp [eval₂_fib_eq_zero_iff, Nat.not_even_iff_odd.mpr hn]
 
 /-- Set-valued form of the distinct-root characterization. -/
 theorem fib_root_set_eq {K : Type*} [Field K] [IsAlgClosed K]

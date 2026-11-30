@@ -1,10 +1,12 @@
+import LightsOut.ExternalResults.FibonacciDoubling
+import LightsOut.ExternalResults.FibonacciLaurent
 import LightsOut.ExternalResults.RankExistence
 import LightsOut.ExternalResults.Squarefree
 import LightsOut.ExternalResults.StrongDivisibility
 import LightsOut.ExternalResults.Sutner
 
 /-! Fibonacci-polynomial results for Lights Out grids. This module re-exports
-the four cited proofs and combines strong divisibility and Sutner's formula
+the cited Fibonacci results and combines strong divisibility and Sutner's formula
 to derive tiling bounds. -/
 
 open GridFibonacci

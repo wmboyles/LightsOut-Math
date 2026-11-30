@@ -1,12 +1,12 @@
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.Tactic.NormNum.Prime
-import LightsOut.Axioms
 import LightsOut.FieldExtensionDegree
 import LightsOut.FieldTraceRoots
 import LightsOut.GridFibonacci
 import LightsOut.GridFibonacciRoots
 import LightsOut.GridNullityRecurrence
 import LightsOut.GridSmallFibonacci
+import LightsOut.PrimePowerEndpoint
 import LightsOut.PrimePowerOrder
 import LightsOut.SignedOrderPrimePower
 
@@ -245,13 +245,8 @@ theorem exists_roots_of_common_fib_root {K : Type*} [Field K] [IsAlgClosed K]
       a = ζ + ζ⁻¹ ∧ a + 1 = η + η⁻¹ ∧
       signedOrder 2 (orderOf ζ) (Nat.coprime_two_left.mpr hM_odd) =
         signedOrder 2 (orderOf η) (Nat.coprime_two_left.mpr hL_odd) := by
-  have hN_not_even : ¬Even N := Nat.not_even_iff_odd.mpr hN
-  rcases (eval₂_fib_eq_zero_iff N a).mp ha1 with ⟨_, hev⟩ |
-      ⟨ζ, hζ1, hζpow, haζ⟩
-  · exact False.elim (hN_not_even hev)
-  rcases (eval₂_fib_eq_zero_iff N (a + 1)).mp ha2 with ⟨_, hev⟩ |
-      ⟨η, hη1, hηpow, haη⟩
-  · exact False.elim (hN_not_even hev)
+  obtain ⟨ζ, hζ1, hζpow, haζ⟩ := (eval₂_fib_eq_zero_iff_of_odd hN a).mp ha1
+  obtain ⟨η, hη1, hηpow, haη⟩ := (eval₂_fib_eq_zero_iff_of_odd hN (a + 1)).mp ha2
   have hM_dvd : orderOf ζ ∣ N := (orderOf_dvd_iff_pow_eq_one).mpr hζpow
   have hL_dvd : orderOf η ∣ N := (orderOf_dvd_iff_pow_eq_one).mpr hηpow
   have hM_pos : 0 < orderOf ζ := Nat.pos_of_dvd_of_pos hM_dvd hN.pos
@@ -521,25 +516,35 @@ theorem nullitySquare_prime_pow_eq_of_not_wieferich {p k : ℕ}
     rw [hc1, pow_one] at hstab
     exact hstab
 
-/-- `d(1093 - 1) = 0`, deduced from `d(1093² - 1) = 0` by grid tiling. -/
-theorem nullitySquare_1093_sub_one : nullitySquare (1093 - 1) = 0 := by
-  have hle := nullitySquare_mul_sub_one_ge_via_fibonacci 1093 1093
-    (by decide) (by decide)
-  rw [show 1093 * 1093 = 1093 ^ 2 by ring,
-    nullitySquare_1093_sq_sub_one] at hle
-  exact Nat.eq_zero_of_le_zero hle
-
-/-- `d(3511 - 1) = 0`, deduced from `d(3511² - 1) = 0` by grid tiling. -/
-theorem nullitySquare_3511_sub_one : nullitySquare (3511 - 1) = 0 := by
-  have hle := nullitySquare_mul_sub_one_ge_via_fibonacci 3511 3511
-    (by decide) (by decide)
-  rw [show 3511 * 3511 = 3511 ^ 2 by ring,
-    nullitySquare_3511_sq_sub_one] at hle
-  exact Nat.eq_zero_of_le_zero hle
-
 private theorem prime_1093 : Nat.Prime 1093 := by norm_num
 
 private theorem prime_3511 : Nat.Prime 3511 := by norm_num
+
+set_option exponentiation.threshold 364 in
+private theorem orderOf_two_1093 : orderOf (2 : ZMod 1093) = 364 := by
+  apply orderOf_eq_of_pow_and_pow_div_prime (by decide)
+  · exact (zmod_two_pow_eq_one_iff _ _).mpr (by decide)
+  · intro l hl hdiv
+    have hfac : l ∣ (2 * 2) * (7 * 13) := hdiv
+    have hcases : l = 2 ∨ l = 7 ∨ l = 13 := by
+      simpa only [hl.dvd_mul, Nat.prime_dvd_prime_iff_eq hl Nat.prime_two,
+        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 7),
+        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 13), or_self] using hfac
+    rcases hcases with rfl | rfl | rfl <;>
+      exact (zmod_two_pow_eq_one_iff _ _).not.mpr (by decide)
+
+set_option exponentiation.threshold 1755 in
+private theorem orderOf_two_3511 : orderOf (2 : ZMod 3511) = 1755 := by
+  apply orderOf_eq_of_pow_and_pow_div_prime (by decide)
+  · exact (zmod_two_pow_eq_one_iff _ _).mpr (by decide)
+  · intro l hl hdiv
+    have hfac : l ∣ (3 * (3 * 3)) * (5 * 13) := hdiv
+    have hcases : l = 3 ∨ l = 5 ∨ l = 13 := by
+      simpa only [hl.dvd_mul, Nat.prime_dvd_prime_iff_eq hl Nat.prime_three,
+        Nat.prime_dvd_prime_iff_eq hl Nat.prime_five,
+        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 13), or_self] using hfac
+    rcases hcases with rfl | rfl | rfl <;>
+      exact (zmod_two_pow_eq_one_iff _ _).not.mpr (by decide)
 
 private theorem padicValNat_orderOf_eq_two_of_zmod_pow {p : ℕ}
     (hp : p.Prime) (hodd : Odd p)
@@ -596,38 +601,34 @@ theorem wieferich_depth_3511 :
     decide
 
 /-- Corollary 4.14 (`pk-1Equalsp-1Wieferich`) of `finite_fields.tex` for
-`p = 1093`: for every `k ≥ 1`, `d(1093^k - 1) = 0`. -/
+`p = 1093`, by the two-factor exclusion with `ord₁₀₉₃(2) = 4 · 91`. -/
 theorem nullitySquare_1093_pow_sub_one (k : ℕ) (hk : 1 ≤ k) :
-    nullitySquare (1093 ^ k - 1) = 0 := by
-  by_cases hk1 : k = 1
-  · subst k
-    simpa using nullitySquare_1093_sub_one
-  · have hk2 : 2 ≤ k := by omega
-    have hstab :
-        nullitySquare (1093 ^ k - 1) =
-          nullitySquare
-            (1093 ^ padicValNat 1093 (2 ^ orderOf (2 : ZMod 1093) - 1) - 1) :=
-      nullitySquare_prime_pow_eq_plateau prime_1093 (by decide)
-        (by rw [wieferich_depth_1093]; exact hk2)
-    rw [wieferich_depth_1093, nullitySquare_1093_sq_sub_one] at hstab
-    exact hstab
+    nullitySquare (1093 ^ k - 1) = 0 :=
+  nullitySquare_prime_pow_eq_zero_of_orderOf_eq_four_mul (r := 91)
+    prime_1093 (by decide) (by decide) (by decide) orderOf_two_1093 hk
 
 /-- Corollary 4.14 (`pk-1Equalsp-1Wieferich`) of `finite_fields.tex` for
-`p = 3511`: for every `k ≥ 1`, `d(3511^k - 1) = 0`. -/
+`p = 3511`, by the cubic exclusion with `3 ∣ ord₃₅₁₁(2) = 1755`. -/
 theorem nullitySquare_3511_pow_sub_one (k : ℕ) (hk : 1 ≤ k) :
-    nullitySquare (3511 ^ k - 1) = 0 := by
-  by_cases hk1 : k = 1
-  · subst k
-    simpa using nullitySquare_3511_sub_one
-  · have hk2 : 2 ≤ k := by omega
-    have hstab :
-        nullitySquare (3511 ^ k - 1) =
-          nullitySquare
-            (3511 ^ padicValNat 3511 (2 ^ orderOf (2 : ZMod 3511) - 1) - 1) :=
-      nullitySquare_prime_pow_eq_plateau prime_3511 (by decide)
-        (by rw [wieferich_depth_3511]; exact hk2)
-    rw [wieferich_depth_3511, nullitySquare_3511_sq_sub_one] at hstab
-    exact hstab
+    nullitySquare (3511 ^ k - 1) = 0 :=
+  nullitySquare_prime_pow_eq_zero_of_three_dvd_orderOf prime_3511 (by decide)
+    (by rw [orderOf_two_3511]; decide) hk
+
+/-- The first positive level of the two-factor exclusion for `1093`. -/
+theorem nullitySquare_1093_sub_one : nullitySquare (1093 - 1) = 0 := by
+  simpa only [pow_one] using nullitySquare_1093_pow_sub_one 1 le_rfl
+
+/-- The first positive level of the cubic exclusion for `3511`. -/
+theorem nullitySquare_3511_sub_one : nullitySquare (3511 - 1) = 0 := by
+  simpa only [pow_one] using nullitySquare_3511_pow_sub_one 1 le_rfl
+
+/-- The zero-nullity endpoint for the Wieferich prime `1093`. -/
+theorem nullitySquare_1093_sq_sub_one : nullitySquare (1093 ^ 2 - 1) = 0 :=
+  nullitySquare_1093_pow_sub_one 2 (by decide)
+
+/-- The zero-nullity endpoint for the Wieferich prime `3511`. -/
+theorem nullitySquare_3511_sq_sub_one : nullitySquare (3511 ^ 2 - 1) = 0 :=
+  nullitySquare_3511_pow_sub_one 2 (by decide)
 
 /-- Combined form of Corollary 4.14 (`pk-1Equalsp-1Wieferich`):
 for all `k ≥ 1`, `d(1093^k - 1) = 0 ∧ d(3511^k - 1) = 0`. -/

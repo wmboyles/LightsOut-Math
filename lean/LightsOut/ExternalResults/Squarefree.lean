@@ -1,5 +1,5 @@
 import Mathlib.FieldTheory.Separable
-import LightsOut.GridFibonacciPolynomial
+import LightsOut.ExternalResults.FibonacciDoubling
 
 /-! Square-freeness from Hunziker, Machiavelo, and Park,
 "Chebyshev polynomials over finite fields and reversibility of σ-automata

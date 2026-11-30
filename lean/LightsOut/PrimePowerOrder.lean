@@ -1,4 +1,4 @@
-import LightsOut.LiftingTheExponent
+import LightsOut.ExternalResults.LiftingTheExponent
 import LightsOut.SignedOrder
 import Mathlib.FieldTheory.Finite.Basic
 
