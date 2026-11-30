@@ -1,4 +1,4 @@
-import LightsOut.GridSmallFibonacci
+import LightsOut.GridNullityExact
 
 /-! Two explicit quiet patterns on the five-by-five grid. Their span is the
 kernel by the Fibonacci-polynomial nullity formula. -/
@@ -53,10 +53,6 @@ theorem grid5_kernel_eq_range :
     simpa only [nullitySquare, nullityGrid, Module.finrank_pi,
       Fintype.card_fin] using
       GridFibonacci.nullitySquare_five_via_fibonacci.symm
-
-/-- The five-by-five nullity, now from the short Fibonacci-polynomial proof. -/
-theorem nullitySquare_five : nullitySquare 5 = 2 :=
-  GridFibonacci.nullitySquare_five_via_fibonacci
 
 /-- Every positive tiling of the five-by-five grid has nullity at least two. -/
 theorem nullitySquare_6k_sub_one_ge_two (k : ℕ) (hk : 0 < k) :

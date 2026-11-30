@@ -4,8 +4,8 @@ import LightsOut.FieldExtensionDegree
 import LightsOut.FieldTraceRoots
 import LightsOut.GridFibonacci
 import LightsOut.GridFibonacciRoots
+import LightsOut.GridNullityExact
 import LightsOut.GridNullityRecurrence
-import LightsOut.GridSmallFibonacci
 import LightsOut.PrimePowerEndpoint
 import LightsOut.PrimePowerOrder
 import LightsOut.SignedOrderPrimePower
@@ -501,9 +501,7 @@ theorem nullitySquare_prime_pow_eq_of_not_wieferich {p k : ℕ}
   · subst p
     have hrec_k := nullitySquare_two_adic 1 k odd_one
     have hrec_1 := nullitySquare_two_adic 1 1 odd_one
-    have h0 : nullitySquare 0 = 0 := by
-      rw [nullitySquare_eq_fibonacci_gcd_degree, gcdDegree_zero_left]
-    simp only [mul_one, h0, mul_zero, zero_add,
+    simp only [mul_one, Nat.sub_self, nullitySquare_zero, mul_zero, zero_add,
       show ¬(3 ∣ 1) by decide, ite_false] at hrec_k hrec_1
     simpa using hrec_k.trans hrec_1.symm
   · have hodd : Odd p := hp.odd_of_ne_two hp2
@@ -515,36 +513,6 @@ theorem nullitySquare_prime_pow_eq_of_not_wieferich {p k : ℕ}
       nullitySquare_prime_pow_eq_plateau hp hodd (by omega)
     rw [hc1, pow_one] at hstab
     exact hstab
-
-private theorem prime_1093 : Nat.Prime 1093 := by norm_num
-
-private theorem prime_3511 : Nat.Prime 3511 := by norm_num
-
-set_option exponentiation.threshold 364 in
-private theorem orderOf_two_1093 : orderOf (2 : ZMod 1093) = 364 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by decide)
-  · exact (zmod_two_pow_eq_one_iff _ _).mpr (by decide)
-  · intro l hl hdiv
-    have hfac : l ∣ (2 * 2) * (7 * 13) := hdiv
-    have hcases : l = 2 ∨ l = 7 ∨ l = 13 := by
-      simpa only [hl.dvd_mul, Nat.prime_dvd_prime_iff_eq hl Nat.prime_two,
-        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 7),
-        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 13), or_self] using hfac
-    rcases hcases with rfl | rfl | rfl <;>
-      exact (zmod_two_pow_eq_one_iff _ _).not.mpr (by decide)
-
-set_option exponentiation.threshold 1755 in
-private theorem orderOf_two_3511 : orderOf (2 : ZMod 3511) = 1755 := by
-  apply orderOf_eq_of_pow_and_pow_div_prime (by decide)
-  · exact (zmod_two_pow_eq_one_iff _ _).mpr (by decide)
-  · intro l hl hdiv
-    have hfac : l ∣ (3 * (3 * 3)) * (5 * 13) := hdiv
-    have hcases : l = 3 ∨ l = 5 ∨ l = 13 := by
-      simpa only [hl.dvd_mul, Nat.prime_dvd_prime_iff_eq hl Nat.prime_three,
-        Nat.prime_dvd_prime_iff_eq hl Nat.prime_five,
-        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 13), or_self] using hfac
-    rcases hcases with rfl | rfl | rfl <;>
-      exact (zmod_two_pow_eq_one_iff _ _).not.mpr (by decide)
 
 private theorem padicValNat_orderOf_eq_two_of_zmod_pow {p : ℕ}
     (hp : p.Prime) (hodd : Odd p)
@@ -571,7 +539,7 @@ private theorem padicValNat_orderOf_eq_two_of_zmod_pow {p : ℕ}
 /-- The stabilization exponent `c_1093 = v_1093(2^(ord_1093(2)) - 1)` is `2`. -/
 theorem wieferich_depth_1093 :
     padicValNat 1093 (2 ^ orderOf (2 : ZMod 1093) - 1) = 2 := by
-  apply padicValNat_orderOf_eq_two_of_zmod_pow prime_1093 (by decide)
+  apply padicValNat_orderOf_eq_two_of_zmod_pow (by norm_num : Nat.Prime 1093) (by decide)
   · have h1 : (2 : ZMod (1093 ^ 2)) ^ 13 = 8192 := by decide
     have h2 : (8192 : ZMod (1093 ^ 2)) ^ 7 = 823592 := by decide
     have h3 : (823592 : ZMod (1093 ^ 2)) ^ 12 = 1 := by decide
@@ -587,7 +555,7 @@ theorem wieferich_depth_1093 :
 /-- The stabilization exponent `c_3511 = v_3511(2^(ord_3511(2)) - 1)` is `2`. -/
 theorem wieferich_depth_3511 :
     padicValNat 3511 (2 ^ orderOf (2 : ZMod 3511) - 1) = 2 := by
-  apply padicValNat_orderOf_eq_two_of_zmod_pow prime_3511 (by decide)
+  apply padicValNat_orderOf_eq_two_of_zmod_pow (by norm_num : Nat.Prime 3511) (by decide)
   · have h1 : (2 : ZMod (3511 ^ 2)) ^ 13 = 8192 := by decide
     have h2 : (8192 : ZMod (3511 ^ 2)) ^ 15 = 1131557 := by decide
     have h3 : (1131557 : ZMod (3511 ^ 2)) ^ 18 = 1 := by decide
@@ -599,36 +567,6 @@ theorem wieferich_depth_3511 :
     have hexp : 3511 - 1 = 13 * 15 * 18 := by decide
     rw [hexp, pow_mul, pow_mul, h1, h2, h3]
     decide
-
-/-- Corollary 4.14 (`pk-1Equalsp-1Wieferich`) of `finite_fields.tex` for
-`p = 1093`, by the two-factor exclusion with `ord₁₀₉₃(2) = 4 · 91`. -/
-theorem nullitySquare_1093_pow_sub_one (k : ℕ) (hk : 1 ≤ k) :
-    nullitySquare (1093 ^ k - 1) = 0 :=
-  nullitySquare_prime_pow_eq_zero_of_orderOf_eq_four_mul (r := 91)
-    prime_1093 (by decide) (by decide) (by decide) orderOf_two_1093 hk
-
-/-- Corollary 4.14 (`pk-1Equalsp-1Wieferich`) of `finite_fields.tex` for
-`p = 3511`, by the cubic exclusion with `3 ∣ ord₃₅₁₁(2) = 1755`. -/
-theorem nullitySquare_3511_pow_sub_one (k : ℕ) (hk : 1 ≤ k) :
-    nullitySquare (3511 ^ k - 1) = 0 :=
-  nullitySquare_prime_pow_eq_zero_of_three_dvd_orderOf prime_3511 (by decide)
-    (by rw [orderOf_two_3511]; decide) hk
-
-/-- The first positive level of the two-factor exclusion for `1093`. -/
-theorem nullitySquare_1093_sub_one : nullitySquare (1093 - 1) = 0 := by
-  simpa only [pow_one] using nullitySquare_1093_pow_sub_one 1 le_rfl
-
-/-- The first positive level of the cubic exclusion for `3511`. -/
-theorem nullitySquare_3511_sub_one : nullitySquare (3511 - 1) = 0 := by
-  simpa only [pow_one] using nullitySquare_3511_pow_sub_one 1 le_rfl
-
-/-- The zero-nullity endpoint for the Wieferich prime `1093`. -/
-theorem nullitySquare_1093_sq_sub_one : nullitySquare (1093 ^ 2 - 1) = 0 :=
-  nullitySquare_1093_pow_sub_one 2 (by decide)
-
-/-- The zero-nullity endpoint for the Wieferich prime `3511`. -/
-theorem nullitySquare_3511_sq_sub_one : nullitySquare (3511 ^ 2 - 1) = 0 :=
-  nullitySquare_3511_pow_sub_one 2 (by decide)
 
 /-- Combined form of Corollary 4.14 (`pk-1Equalsp-1Wieferich`):
 for all `k ≥ 1`, `d(1093^k - 1) = 0 ∧ d(3511^k - 1) = 0`. -/
@@ -666,11 +604,9 @@ theorem nullitySquare_two_pow_mul_prime_pow_of_stabilization {p : ℕ}
       else 2 ^ n * nullitySquare (p - 1) := by
   have hrec := nullitySquare_two_adic (p ^ m) n (Odd.pow hodd)
   rw [hrec]
-  have h0 : nullitySquare 0 = 0 := by
-    rw [nullitySquare_eq_fibonacci_gcd_degree, gcdDegree_zero_left]
   by_cases hm : m = 0
   · subst m
-    simp [h0, show ¬(3 ∣ 1) by decide]
+    simp [nullitySquare_zero, show ¬(3 ∣ 1) by decide]
   · have hm1 : 1 ≤ m := Nat.pos_of_ne_zero hm
     rw [ite_eq_right hm, hstab m hm1]
     by_cases hp3 : p = 3

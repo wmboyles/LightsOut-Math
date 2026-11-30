@@ -1,4 +1,3 @@
-import LightsOut.ExternalResults.Sutner
 import LightsOut.GridFibonacciCertificates
 
 /-! Finite Fibonacci gcd certificates checked by packed coefficients.
@@ -70,12 +69,6 @@ theorem gcd_fib_seventeen :
   exact gcd_odd_of_bit_cert 8 5 0x13 5 0x1f 0x19 0x1d1
     hroot hproduct hgshift hashift hcop
 
-theorem nullitySquare_sixteen_via_fibonacci : nullitySquare 16 = 8 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_seventeen, natDegree_pow,
-    bitPolynomial_natDegree_eq 5 0x13 (by decide) (by decide)]
-
 /-- A checked certificate for the gcd defining the thirty-by-thirty nullity. -/
 theorem gcd_fib_thirtyOne :
     gcd (fib 31) ((fib 31).comp (X + 1)) =
@@ -103,12 +96,6 @@ theorem gcd_fib_thirtyOne :
     decide
   exact gcd_odd_of_bit_cert 15 11 0x675 6 0x25 0x37 0xd101
     hroot hproduct hgshift hashift hcop
-
-theorem nullitySquare_thirty_via_fibonacci : nullitySquare 30 = 20 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_thirtyOne, natDegree_pow,
-    bitPolynomial_natDegree_eq 11 0x675 (by decide) (by decide)]
 
 /-- A checked certificate for the gcd defining the fifty-by-fifty nullity. -/
 theorem gcd_fib_fiftyOne :
@@ -140,12 +127,6 @@ theorem gcd_fib_fiftyOne :
   exact gcd_odd_of_bit_cert 25 5 0x13 22 0x325e21 0x214d5e 0x3730073
     hroot hproduct hgshift hashift hcop
 
-theorem nullitySquare_fifty_via_fibonacci : nullitySquare 50 = 8 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_fiftyOne, natDegree_pow,
-    bitPolynomial_natDegree_eq 5 0x13 (by decide) (by decide)]
-
 /-- A checked certificate for the gcd defining the sixty-two-by-sixty-two nullity. -/
 theorem gcd_fib_sixtyThree :
     gcd (fib 63) ((fib 63).comp (X + 1)) =
@@ -176,12 +157,6 @@ theorem gcd_fib_sixtyThree :
   exact gcd_odd_of_bit_cert 31 13 0x125b 20 0xcbe87 0xad426 0xd1010001
     hroot hproduct hgshift hashift hcop
 
-theorem nullitySquare_sixtyTwo_via_fibonacci : nullitySquare 62 = 24 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_sixtyThree, natDegree_pow,
-    bitPolynomial_natDegree_eq 13 0x125b (by decide) (by decide)]
-
 /-- A checked certificate for the gcd defining the eighty-four-by-eighty-four nullity. -/
 theorem gcd_fib_eightyFive :
     gcd (fib 85) ((fib 85).comp (X + 1)) =
@@ -211,11 +186,5 @@ theorem gcd_fib_eightyFive :
     decide
   exact gcd_odd_of_bit_cert 42 7 0x79 37 0x13e419721f
     0x139c83e8fd 0x73700370737 hroot hproduct hgshift hashift hcop
-
-theorem nullitySquare_eightyFour_via_fibonacci : nullitySquare 84 = 12 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_eightyFive, natDegree_pow,
-    bitPolynomial_natDegree_eq 7 0x79 (by decide) (by decide)]
 
 end GridFibonacci

@@ -10,6 +10,7 @@ import LightsOut.GridSmallFibonacci
 import LightsOut.GridFibonacciRoots
 import LightsOut.GridFibonacciRank
 import LightsOut.GridNullityClicks
+import LightsOut.GridNullityExact
 import LightsOut.GridNullityRecurrence
 import LightsOut.GridNullityValues
 import LightsOut.GridNullityTwentySix

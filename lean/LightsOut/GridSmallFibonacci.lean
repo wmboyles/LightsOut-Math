@@ -1,7 +1,6 @@
 import LightsOut.ExternalResults.FibonacciDoubling
-import LightsOut.ExternalResults.Sutner
 
-/-! Small square-grid nullities from explicit Fibonacci-polynomial gcds. -/
+/-! Explicit gcds and factors of small Fibonacci polynomials. -/
 
 namespace GridFibonacci
 
@@ -20,12 +19,6 @@ theorem gcd_fib_three :
     rw [fib_three]
     simp [add_sq, CharTwo.two_eq_zero]
   rw [hthree, pow_comp, comp_X_add_one_self, gcd_X_add_one_pow_X_pow]
-
-/-- The two-by-two nullity follows from the polynomial gcd formula. -/
-theorem nullitySquare_two_via_fibonacci : nullitySquare 2 = 0 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_three, natDegree_one]
 
 theorem fib_five_square_root :
     fib 5 = (X ^ 2 + X + 1 : (ZMod 2)[X]) ^ 2 := by
@@ -51,7 +44,7 @@ theorem gcd_fib_five :
   rw [fib_five_shift]
   exact (gcd_eq_left_iff _ _ (normalize_f2_poly _)).mpr (dvd_refl _)
 
-/-- The six-by-six Fibonacci gcd has degree two. Its two residual
+/-- The five-by-five Fibonacci gcd has degree two. Its two residual
 factors are coprime: `(X + 1)^3` and `X^3`. -/
 theorem gcd_fib_six :
     gcd (fib 6) ((fib 6).comp (X + 1)) =
@@ -72,20 +65,6 @@ theorem gcd_fib_six :
     ring
   rw [hshift, hfactor, gcd_mul_left, normalize_f2_poly,
     gcd_X_add_one_pow_X_pow, mul_one]
-
-/-- The short five-by-five nullity calculation via Sutner's cited formula. -/
-theorem nullitySquare_five_via_fibonacci : nullitySquare 5 = 2 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_six]
-  compute_degree
-  decide
-
-theorem nullitySquare_four_via_fibonacci : nullitySquare 4 = 4 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_five]
-  exact (fib_succ_isMonicOfDegree 4).natDegree_eq
 
 /-- The quartic factors used in the finite Fibonacci and rank calculations. -/
 noncomputable def rankFifteenFactor : (ZMod 2)[X] := X ^ 4 + X ^ 3 + 1
@@ -170,11 +149,5 @@ theorem gcd_fib_fifteen :
     rw [fib_fifteen_factor, mul_comp, pow_comp, fib_five_shift, hshift]
   rw [htranslated, fib_fifteen_factor, gcd_mul_left,
     normalize_f2_poly, hgcd, mul_one]
-
-theorem nullitySquare_fourteen_via_fibonacci : nullitySquare 14 = 4 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree]
-  unfold gcdDegree
-  rw [gcd_fib_fifteen]
-  exact (fib_succ_isMonicOfDegree 4).natDegree_eq
 
 end GridFibonacci

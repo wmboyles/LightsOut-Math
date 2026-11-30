@@ -2,33 +2,11 @@ import LightsOut.ExternalResults.Squarefree
 import LightsOut.GridFibonacciRank
 import LightsOut.GridFibonacciFiniteGCD
 import LightsOut.GridFibonacciFiniteRank
-import LightsOut.GridNullityClicks
+import LightsOut.GridNullityExact
+import LightsOut.GridNullityValues
 import LightsOut.GridSmallFibonacci
 
 /-! The first even value not attained by square-grid nullity. -/
-
-theorem nullitySquare_eleven : nullitySquare 11 = 6 := by
-  simpa [nullitySquare_five] using nullitySquare_odd_recurrence 5
-
-theorem nullitySquare_twentyThree : nullitySquare 23 = 14 := by
-  simpa [GridFibonacci.nullitySquare_two_via_fibonacci] using
-    nullitySquare_two_adic 3 3 (by decide : Odd 3)
-
-theorem nullitySquare_nineteen : nullitySquare 19 = 16 := by
-  simpa [GridFibonacci.nullitySquare_four_via_fibonacci] using
-    nullitySquare_two_adic 5 2 (by decide : Odd 5)
-
-theorem nullitySquare_twentyNine : nullitySquare 29 = 10 := by
-  simpa [GridFibonacci.nullitySquare_fourteen_via_fibonacci] using
-    nullitySquare_two_adic 15 1 (by decide : Odd 15)
-
-theorem nullitySquare_fiftyNine : nullitySquare 59 = 22 := by
-  simpa [GridFibonacci.nullitySquare_fourteen_via_fibonacci] using
-    nullitySquare_two_adic 15 2 (by decide : Odd 15)
-
-theorem nullitySquare_oneHundredOne : nullitySquare 101 = 18 := by
-  simpa [GridFibonacci.nullitySquare_fifty_via_fibonacci] using
-    nullitySquare_odd_recurrence 50
 
 theorem even_nullity_below_twentySix_attained (k : ℕ)
     (hk : k < 26) (heven : Even k) :
@@ -38,7 +16,7 @@ theorem even_nullity_below_twentySix_attained (k : ℕ)
     obtain ⟨j, hj⟩ := even_iff_exists_two_mul.mp heven
     omega
   rcases hcases with h | h | h | h | h | h | h | h | h | h | h | h | h
-  · exact ⟨0, by rw [h, nullitySquare_eq_fibonacci_gcd_degree]; simp⟩
+  · exact ⟨0, h.symm ▸ nullitySquare_zero⟩
   · exact ⟨5, by rw [h]; exact nullitySquare_five⟩
   · exact ⟨4, by rw [h]; exact GridFibonacci.nullitySquare_four_via_fibonacci⟩
   · exact ⟨11, by rw [h]; exact nullitySquare_eleven⟩

@@ -1,4 +1,5 @@
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import Mathlib.Tactic.NormNum.Prime
 import LightsOut.ExternalResults.Sutner
 import LightsOut.GridFibonacciRoots
 import LightsOut.PrimePowerOrder
@@ -414,5 +415,45 @@ theorem nullitySquare_prime_pow_eq_zero_of_orderOf_eq_four_mul {p k r : ℕ}
   have h5div : 5 ∣ p ^ k := hu5 ▸ orderOf_dvd_of_pow_eq_one hup
   exact hp5 ((Nat.prime_dvd_prime_iff_eq Nat.prime_five hp).mp
     (Nat.prime_five.dvd_of_dvd_pow h5div)).symm
+
+set_option exponentiation.threshold 364 in
+private theorem orderOf_two_1093 : orderOf (2 : ZMod 1093) = 364 := by
+  apply orderOf_eq_of_pow_and_pow_div_prime (by decide)
+  · exact (zmod_two_pow_eq_one_iff _ _).mpr (by decide)
+  · intro l hl hdiv
+    have hfac : l ∣ (2 * 2) * (7 * 13) := hdiv
+    have hcases : l = 2 ∨ l = 7 ∨ l = 13 := by
+      simpa only [hl.dvd_mul, Nat.prime_dvd_prime_iff_eq hl Nat.prime_two,
+        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 7),
+        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 13), or_self] using hfac
+    rcases hcases with rfl | rfl | rfl <;>
+      exact (zmod_two_pow_eq_one_iff _ _).not.mpr (by decide)
+
+set_option exponentiation.threshold 1755 in
+private theorem orderOf_two_3511 : orderOf (2 : ZMod 3511) = 1755 := by
+  apply orderOf_eq_of_pow_and_pow_div_prime (by decide)
+  · exact (zmod_two_pow_eq_one_iff _ _).mpr (by decide)
+  · intro l hl hdiv
+    have hfac : l ∣ (3 * (3 * 3)) * (5 * 13) := hdiv
+    have hcases : l = 3 ∨ l = 5 ∨ l = 13 := by
+      simpa only [hl.dvd_mul, Nat.prime_dvd_prime_iff_eq hl Nat.prime_three,
+        Nat.prime_dvd_prime_iff_eq hl Nat.prime_five,
+        Nat.prime_dvd_prime_iff_eq hl (by decide : Nat.Prime 13), or_self] using hfac
+    rcases hcases with rfl | rfl | rfl <;>
+      exact (zmod_two_pow_eq_one_iff _ _).not.mpr (by decide)
+
+/-- Corollary 4.14 (`pk-1Equalsp-1Wieferich`) of `finite_fields.tex` for
+`p = 1093`, by the two-factor exclusion with `ord₁₀₉₃(2) = 4 · 91`. -/
+theorem nullitySquare_1093_pow_sub_one (k : ℕ) (hk : 1 ≤ k) :
+    nullitySquare (1093 ^ k - 1) = 0 :=
+  nullitySquare_prime_pow_eq_zero_of_orderOf_eq_four_mul (r := 91)
+    (by norm_num : Nat.Prime 1093) (by decide) (by decide) (by decide) orderOf_two_1093 hk
+
+/-- Corollary 4.14 (`pk-1Equalsp-1Wieferich`) of `finite_fields.tex` for
+`p = 3511`, by the cubic exclusion with `3 ∣ ord₃₅₁₁(2) = 1755`. -/
+theorem nullitySquare_3511_pow_sub_one (k : ℕ) (hk : 1 ≤ k) :
+    nullitySquare (3511 ^ k - 1) = 0 :=
+  nullitySquare_prime_pow_eq_zero_of_three_dvd_orderOf (by norm_num : Nat.Prime 3511)
+    (by decide) (by rw [orderOf_two_3511]; decide) hk
 
 end LightsOutNumberTheory
