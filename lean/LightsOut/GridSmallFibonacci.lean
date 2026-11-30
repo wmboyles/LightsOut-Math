@@ -1,4 +1,4 @@
-import LightsOut.GridFibonacci
+import LightsOut.ExternalResults.Sutner
 
 /-! Small square-grid nullities from explicit Fibonacci-polynomial gcds. -/
 

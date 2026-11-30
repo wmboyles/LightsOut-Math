@@ -1,4 +1,5 @@
-import LightsOut.GridFibonacci
+import LightsOut.ExternalResults.RankExistence
+import LightsOut.ExternalResults.StrongDivisibility
 
 /-! Rank of a nonzero polynomial in the Fibonacci-polynomial sequence. -/
 
@@ -8,7 +9,7 @@ open Polynomial
 
 /-- Every polynomial divides some Fibonacci polynomial. For the zero
 polynomial the index is zero; nonzero polynomials have a positive witness
-from `exists_pos_fib_dvd` in `LightsOut.Axioms`. -/
+from `exists_pos_fib_dvd`. -/
 theorem exists_fib_dvd (P : (ZMod 2)[X]) :
     ∃ n : ℕ, P ∣ fib n := by
   by_cases hP : P = 0
@@ -40,8 +41,7 @@ theorem rank_le_of_dvd (P : (ZMod 2)[X]) (hP : P ≠ 0)
   exact Nat.find_min' (exists_pos_fib_dvd P hP) ⟨hn, hdvd⟩
 
 /-- Lemma 3.6 of `finite_fields.tex`: a nonzero polynomial divides `fib n`
-exactly when its rank divides `n`. This also holds at `n = 0`. It uses
-the cited strong-divisibility identity `fib_gcd`. -/
+exactly when its rank divides `n`. This also holds at `n = 0`. -/
 theorem dvd_fib_iff_rank_dvd (P : (ZMod 2)[X]) (hP : P ≠ 0) (n : ℕ) :
     P ∣ fib n ↔ rank P hP ∣ n := by
   constructor

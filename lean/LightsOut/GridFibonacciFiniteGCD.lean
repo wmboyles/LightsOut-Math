@@ -1,3 +1,4 @@
+import LightsOut.ExternalResults.Sutner
 import LightsOut.GridFibonacciCertificates
 
 /-! Finite Fibonacci gcd certificates checked by packed coefficients.

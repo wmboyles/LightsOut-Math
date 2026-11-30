@@ -27,8 +27,8 @@ import LightsOut.FiniteSupportStabilization
 results, odd-grid nullity and divisibility, Ore-gcd, LTE, prime-power orders,
 signed order, field-extension degrees and traces, prime-power and
 finite-support stabilization, and MCP results.
-`LightsOut.Axioms` declares all cited external assumptions and computational
-certificates.
+`LightsOut.Axioms` declares only the two external Wieferich-prime
+computational certificates.
 
 The section below restates the major definitions and theorems of the
 formalization in one place so their types and compilation can be inspected

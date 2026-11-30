@@ -1,4 +1,4 @@
-import LightsOut.GridFibonacci
+import LightsOut.ExternalResults.Sutner
 import Mathlib.RingTheory.EuclideanDomain
 import Mathlib.Data.Nat.Factorization.Basic
 

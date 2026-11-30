@@ -12,7 +12,7 @@ noncomputable def pathAdj (N : ℕ) (x : Fin N → ZMod 2) (i : Fin N) : ZMod 2 
   exact ∑ j, if (SimpleGraph.pathGraph N).Adj i j then x j else 0
 
 /-- On a path, the adjacency sum consists of the existing predecessor and successor values. -/
-private theorem pathAdj_eq (N : ℕ) (x : Fin N → ZMod 2) (i : Fin N) :
+theorem pathAdj_eq (N : ℕ) (x : Fin N → ZMod 2) (i : Fin N) :
     pathAdj N x i =
       (if h : 0 < i.val then x ⟨i.val - 1, by omega⟩ else 0) +
       (if h : i.val + 1 < N then x ⟨i.val + 1, h⟩ else 0) := by

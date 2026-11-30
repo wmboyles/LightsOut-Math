@@ -1,3 +1,4 @@
+import LightsOut.ExternalResults.Squarefree
 import LightsOut.GridFibonacciRank
 import LightsOut.GridFibonacciFiniteGCD
 import LightsOut.GridFibonacciFiniteRank

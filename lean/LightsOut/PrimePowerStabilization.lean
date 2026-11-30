@@ -1,7 +1,9 @@
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.Tactic.NormNum.Prime
+import LightsOut.Axioms
 import LightsOut.FieldExtensionDegree
 import LightsOut.FieldTraceRoots
+import LightsOut.GridFibonacci
 import LightsOut.GridFibonacciRoots
 import LightsOut.GridNullityRecurrence
 import LightsOut.GridSmallFibonacci

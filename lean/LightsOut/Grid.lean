@@ -140,6 +140,16 @@ private lemma phi_boxProd
   simp only [gridPress]
   abel
 
+/-- A grid press adds the cell's value and the adjacency sums along its two axes. -/
+theorem gridPhi_apply (n m : ℕ) (x : Fin n × Fin m → ZMod 2) (i : Fin n) (j : Fin m) :
+    gridPhi n m x (i, j) =
+      x (i, j) + MirroredPath.pathAdj n (fun a => x (a, j)) i +
+        MirroredPath.pathAdj m (fun b => x (i, b)) j := by
+  classical
+  change (Φ ((SimpleGraph.pathGraph n).boxProd (SimpleGraph.pathGraph m)) x) (i, j) = _
+  rw [phi_boxProd]
+  rfl
+
 /-- Pull a pattern back along two optional coordinate maps, with zero at gaps. -/
 private def foldedGrid
     {V V' W W' : Type*} (r : V' → Option V) (c : W' → Option W)

@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Polynomial.OfFn
-import LightsOut.GridFibonacci
+import LightsOut.GridFibonacciPolynomial
 
 /-! Checked packed-bit coefficient certificates for finite Fibonacci polynomials. -/
 
