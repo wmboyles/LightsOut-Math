@@ -1,0 +1,1174 @@
+\documentclass[a4paper]{article}
+
+\usepackage{amsfonts, amsmath, amssymb, amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{fullpage}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\G}{\mathbb{G}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\Gal}{Gal}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\Nm}{N}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+
+\setlength{\parindent}{0em}
+\setlength{\parskip}{1em}
+
+\begin{document}
+
+\title{Conditional Finiteness, Density, and Diophantine Obstructions\\
+for Prime-Power \textit{Lights Out} Stabilization}
+\author{William Boyles}
+\date{\today}
+\maketitle
+
+\begin{abstract}
+	Let $d(n)$ be the $\F_2$-nullity of the bounded $n\times n$ \textit{Lights Out}
+	grid, and for a prime $p>5$ set $f_p=\ord_p(2)$ and
+	$c_p=v_p(2^{f_p}-1)$.  The all-level stabilization conjecture
+	$d(p^k-1)=d(p-1)$ ($k\geq1$) is equivalent to the Wieferich endpoint
+	statement over $\overline{\F}_2$: if $\theta\in\overline{\F}_2^\times$
+	has exact multiplicative order $p^{c_p}$ and
+	$1+\theta^a+\theta^{-a}+\theta^b+\theta^{-b}=0$, then
+	$p^{c_p-1}\mid a,b$.
+
+	We restate and cite the external number-theoretic and
+	arithmetic-geometric hypotheses relevant to this problem, clarifying
+	two points in the recent literature: first, Baldi's theorem on a
+	conjecture of Buium and Poonen concerns characteristic-zero Shimura
+	varieties rather than Poonen's positive-characteristic semiabelian
+	order conjecture; second, Alp\"oge's November 2026 Lean formalization
+	establishes the Generalized Riemann Hypothesis for Dirichlet
+	$L$-functions (and hence abelian Dedekind zeta functions), whereas
+	Hooley's near-primitive-root bounds require the Extended Riemann
+	Hypothesis for the non-abelian Kummer fields $\Q(\zeta_d,2^{1/d})$.
+
+	We then prove a hierarchy of conditional theorems:
+	(1)~assuming \emph{only} Poonen's order conjecture for the trace curve
+	$C$, a density-one set of primes satisfies $d(p^k-1)=d(p-1)=0$ for all
+	$1\leq k\leq\delta\sqrt{p}/\log_2 p$ via the unconditional
+	Erd\H{o}s--Murty order theorem;
+	(2)~assuming \emph{only} Kummer-field ERH, a density-one set of primes
+	satisfies stabilization up to any $J(p)=o((\log p)^{1/3})$;
+	(3)~assuming Poonen's order conjecture together with Kummer-field ERH,
+	a single density-one set of primes satisfies $d(p^k-1)=d(p-1)=0$ for
+	all $k\geq1$;
+	(4)~assuming Poonen's order conjecture together with the $abc$
+	conjecture (or a weak exponential bound on repeated prime-power
+	divisors of $2^f-1$), at most finitely many primes violate
+	stabilization, with an explicit cutoff when both inputs are effective.
+	Although $abc$ was previously used to prove that infinitely many
+	non-Wieferich primes exist, Bachmann has now proved that infinitude
+	unconditionally by a determinant method.
+	Conversely, we prove via Hasse--Weil on odd-degree Kummer covers of $C$
+	that \emph{any} unconditional proof of the endpoint conjecture over
+	$\overline{\F}_2$ must unconditionally establish the exponential
+	cofactor bound $(2^r-1)/p^{v_p(2^r-1)}>\frac13 2^{r/4}$ whenever a
+	prime-exponent Mersenne number $2^r-1$ ($r\geq13$) is divisible by a
+	prime square $p^2$, far beyond the polynomial bound
+	$m\gg r^2/(\log\log r)^2$ accessible from Ljunggren's method and
+	Dirichlet GRH.  Finally, we record the two-regime probabilistic
+	estimate explaining why heuristically zero counterexamples exist above
+	the verified bound $p<2^{64}$.
+\end{abstract}
+
+\tableofcontents
+
+\section{Setup and geometric preliminaries}\label{sec:setup}
+
+Let $F_n(x)\in\F_2[x]$ be the binary Fibonacci polynomials defined by
+\[
+	F_0(x)=0,\qquad F_1(x)=1,\qquad
+	F_n(x)=xF_{n-1}(x)+F_{n-2}(x)\quad(n\geq2).
+\]
+By Sutner's formula \cite{Sutner2000}, the $\F_2$-nullity $d(n)$ of the
+bounded $n\times n$ \textit{Lights Out} grid is
+\begin{equation}\label{eq:sutner}
+	d(n)=\deg\gcd\!\left(F_{n+1}(x),\,F_{n+1}(x+1)\right).
+\end{equation}
+For an odd integer $N>1$, every root of $F_N(x)$ in $\overline{\F}_2$ has
+multiplicity two, and the set of distinct roots is
+$\{u+u^{-1}:u\in\mu_N\setminus\{1\}\}$, where
+$\mu_N=\{z\in\overline{\F}_2^\times:z^N=1\}$ \cite{HunzikerMachiaveloPark2004,BoylesFiniteFields}.
+
+Throughout, for an odd prime $p$, we write
+\[
+	f_p=\ord_p(2),\qquad
+	\rho_2(M)=\min\{r\geq1:2^r\equiv\pm1\pmod M\},\qquad
+	c_p=v_p\!\left(2^{f_p}-1\right)=v_p\!\left(2^{p-1}-1\right),
+\]
+where the last equality holds because $(p-1)/f_p$ is prime to $p$.  Write
+also
+\[
+	H_p=\langle -1,2\rangle\subseteq(\Z/p\Z)^\times,\qquad
+	h_p=\bigl[(\Z/p\Z)^\times:H_p\bigr].
+\]
+Thus $c_p\geq2$ if and only if $p$ is a base-$2$ Wieferich prime.
+
+Define the affine trace curve inside the two-dimensional algebraic torus
+$\G_m^2$ over $\F_2$ by
+\begin{equation}\label{eq:curve}
+	C=\left\{(x,y)\in\G_m^2:\ 1+x+x^{-1}+y+y^{-1}=0\right\}.
+\end{equation}
+For $P=(u,v)\in\G_m^2(\overline{\F}_2)$, let $\ord(P)=\operatorname{lcm}(\ord(u),\ord(v))$
+denote its multiplicative order in the group $\G_m^2(\overline{\F}_2)$, and
+let $\F_2(P)=\F_2(u,v)$ denote the finite field generated by its
+coordinates.
+
+\begin{conjecture}[Wieferich endpoint conjecture {\cite{BoylesConjectures}}]
+\label{conj:endpoint}
+	Let $p>5$ be prime and let $\theta\in\overline{\F}_2^\times$ have exact
+	multiplicative order $p^{c_p}$.  If $a,b\in\Z$ satisfy
+	\begin{equation}\label{eq:five-term}
+		1+\theta^a+\theta^{-a}+\theta^b+\theta^{-b}=0,
+	\end{equation}
+	then $p^{c_p-1}$ divides both $a$ and $b$.
+\end{conjecture}
+
+\begin{remark}[Small primes and other characteristics]
+	For $p\in\{3,5\}$, one has $c_3=v_3(2^2-1)=1$ and $c_5=v_5(2^4-1)=1$,
+	so $p^{c_p-1}=1$ trivially divides all $a,b\in\Z$ (even though at $p=5$
+	primitive fifth roots in $\F_{16}^\times$ satisfy
+	$1+\theta+\theta^{-1}+\theta^2+\theta^{-2}=0$, giving $d(4)=4$).  At
+	$p=2$, $\ord_2(2)$ is undefined and $\overline{\F}_2^\times$ has no
+	elements of order $2$.  The restriction to $\overline{\F}_2$ is
+	essential: in characteristic zero, \eqref{eq:five-term} has no solutions
+	of $p$-power order for $p>5$ \cite{ConwayJones1976,LamLeung2000}, while
+	in odd prime characteristics $\ell\neq2$ the literal analogue of
+	Conjecture~\ref{conj:endpoint} is false (for instance, with $p=1093$,
+	$c_{1093}=2$, $\ell=22\cdot1093^2+1=26\,282\,279$, and
+	$\theta=2^{22}\bmod\ell$ of exact order $1093^2$ in $\F_\ell^\times$,
+	$(a,b)=(18,868\,765)$ satisfies \eqref{eq:five-term} in $\F_\ell$ with
+	$1093\nmid a,b$).
+\end{remark}
+
+We recall the equivalence between Conjecture~\ref{conj:endpoint}, torus
+orders on $C$, and bounded-grid nullities, together with the known
+unconditional exclusions.
+
+\begin{proposition}[Endpoint reduction and unconditional baseline
+{\cite{BoylesFiniteFields,BoylesPlateau,BoylesEndpoint,BoylesPairSums,BoylesRational}}]
+\label{prop:baseline}
+	Let $p>5$ be prime.
+	\begin{enumerate}[label=(\roman*)]
+		\item For every odd $N>1$ with $3\nmid N$,
+		      $d(N-1)=\frac12\abs{\{(u,v)\in C(\overline{\F}_2):u^N=v^N=1\}}$,
+		      and no point $(u,v)\in C(\overline{\F}_2)$ of $p$-power order
+		      has $u=1$ or $v=1$.
+		\item For every $k\geq c_p$, $d(p^k-1)=d(p^{c_p}-1)$, and $C$
+		      contains no point of exact order $p^j$ with $j>c_p$.
+		\item For a given $k\geq2$, $d(p^k-1)=d(p-1)$ if and only if $C$
+		      contains no point of exact order $p^j$ with
+		      $2\leq j\leq\min(k,c_p)$.  In particular,
+		      $d(p^k-1)=d(p-1)$ holds for all $k\geq1$ if and only if
+		      Conjecture~\ref{conj:endpoint} holds for $p$.
+		\item Conjecture~\ref{conj:endpoint} holds unconditionally whenever
+		      any of the following holds:
+		      \begin{enumerate}[label=(\alph*)]
+			      \item $c_p=1$ (all non-Wieferich primes);
+			      \item $3\mid f_p$ or $v_2(f_p)=2$ (giving $d(p^k-1)=0$
+			            for all $k\geq1$, including both known base-$2$
+			            Wieferich primes $1093$ and $3511$);
+			      \item $p<2^{64}$ \cite{DoraisKlyve2011,PrimeGridWieferich};
+			      \item every prime factor of $Q_p/p^{c_p}$ is at most
+			            $1000$, where $Q_p=2^{f_p}-1$ for odd $f_p$ and
+			            $Q_p=2^{f_p/2}+1$ for even $f_p$;
+			      \item $p-1>(4h_p)^{2c_p^3+3c_p^2}$, or $c_p=2$ and
+			            $h_p\leq49$, or $c_p\leq3$ and $h_p\leq2$.
+		      \end{enumerate}
+	\end{enumerate}
+\end{proposition}
+
+Two short lemmas verify the geometric and field-degree hypotheses needed to
+apply semiabelian order bounds to $C$.
+
+\begin{lemma}[Geometry and subtorus avoidance of $C$]\label{lem:subtorus}
+	Over $\overline{\F}_2$, the closure $E$ of $C$ in
+	$\mathbb{P}^1\times\mathbb{P}^1$ is a smooth, geometrically irreducible
+	projective curve of genus $1$, with $E\setminus C$ consisting of the
+	four corner points $(0,0),(0,\infty),(\infty,0),(\infty,\infty)$.
+	In particular, $C$ contains no translate of a positive-dimensional
+	algebraic subtorus of $\G_m^2$, and $(1,1)\notin C$.
+\end{lemma}
+
+\begin{proof}
+	Clearing denominators in \eqref{eq:curve} yields the bidegree-$(2,2)$
+	locus $x^2y+xy^2+xy+x+y=0$ in affine coordinates near $(0,0)$.  On
+	$\G_m^2$, both partial derivatives of $1+x+x^{-1}+y+y^{-1}$ vanish only
+	at $(1,1)$, where the expression evaluates to $1\neq0$; hence $C$ is
+	smooth and misses $(1,1)$.  At $(0,0)$ the linear term is $x+y$, so $E$
+	is smooth there; coordinate inversions give smoothness at the other
+	three corners, and setting a coordinate to $0$ or $\infty$ shows there
+	are no other boundary points.  A smooth divisor of bidegree $(2,2)$ on
+	$\mathbb{P}^1\times\mathbb{P}^1$ is connected (disjoint components would
+	have zero intersection number and thus lie in fibers of a single ruling)
+	and has arithmetic genus $(2-1)(2-1)=1$ by adjunction.
+
+	Any positive-dimensional algebraic subtorus $T\subseteq\G_m^2$ over
+	$\overline{\F}_2$ has dimension $1$ or $2$.  Since $\dim C=1$ and $C$ is
+	irreducible, a translate $gT\subseteq C$ would force $\dim T=1$ and
+	$C=gT$.  Every one-dimensional subtorus $T\cong\G_m$ has smooth
+	projective closure $\mathbb{P}^1$ of genus $0$, contradicting
+	$g(E)=1$.
+\end{proof}
+
+\begin{lemma}[Exact field of definition on the plateau]\label{lem:field-size}
+	Let $p$ be an odd prime, let $1\leq j\leq c_p$, and let
+	$P=(u,v)\in\G_m^2(\overline{\F}_2)$ have exact multiplicative order
+	$p^j$.  Then $\F_2(P)=\F_{2^{f_p}}$, and hence
+	$\abs{\F_2(P)}=2^{f_p}$.
+\end{lemma}
+
+\begin{proof}
+	Lifting the exponent gives
+	$\ord_{p^i}(2)=f_p p^{\max(0,i-c_p)}$ for all $i\geq1$, so
+	$\ord_{p^j}(2)=f_p$ because $j\leq c_p$.  Thus $p^j\mid 2^{f_p}-1$, so
+	$\mu_{p^j}\subseteq\F_{2^{f_p}}^\times$ and
+	$\F_2(P)\subseteq\F_{2^{f_p}}$.  Conversely, since $\ord(P)=p^j$ is a
+	prime power, at least one coordinate of $P$ has exact order $p^j$; the
+	degree of that coordinate over $\F_2$ is $\ord_{p^j}(2)=f_p$, forcing
+	$\F_2(P)=\F_{2^{f_p}}$.
+\end{proof}
+
+\section{External conjectures, recent theorems, and literature clarifications}
+\label{sec:hypotheses}
+
+We state precisely each unproved hypothesis used in Section~\ref{sec:theorems},
+along with the proved theorems that sharpen or contrast with them.  For a
+positive integer $n$, write $\rad(n)=\prod_{q\mid n}q$ for the product of
+distinct prime divisors of $n$.
+
+\subsection{The $abc$ conjecture and repeated prime factors of $2^f-1$}
+
+\begin{hypothesis}[Integer $abc$ conjecture {\cite{Oesterle1988,Masser1985}}]
+\label{hyp:abc}
+	For every $\varepsilon>0$, there exists a constant $\kappa_\varepsilon>0$
+	such that for all coprime positive integers $A,B,C$ satisfying $A+B=C$,
+	\[
+		C\leq \kappa_\varepsilon\,\rad(ABC)^{1+\varepsilon}.
+	\]
+\end{hypothesis}
+
+The $abc$ conjecture was previously known to imply that infinitely many
+primes are non-Wieferich to base $2$ \cite{Silverman1988}.  Bachmann has
+since proved this infinitude unconditionally, together with the
+infinitude of non-Wolstenholme primes, using a determinant method
+\cite{Bachmann2026NonWieferich}.  This does not make the $abc$ input below
+redundant: the finiteness argument needs a uniform bound on the size of
+repeated prime-power divisors of $2^f-1$, not merely infinitely many
+primes with $v_p(2^{p-1}-1)=1$.
+
+Our finiteness argument uses Hypothesis~\ref{hyp:abc} only through a much
+weaker consequence for Mersenne numbers, which we isolate separately.
+
+\begin{hypothesis}[Weak Mersenne prime-power bound with exponent $\theta>0$]
+\label{hyp:weak-mersenne}
+	There exists a constant $C_\theta>0$ such that for every integer
+	$f\geq1$ and every prime $p$ with $v_p(2^f-1)\geq2$,
+	\[
+		p^{v_p(2^f-1)}\leq C_\theta\,2^{\theta f}.
+	\]
+\end{hypothesis}
+
+\begin{lemma}[$abc$ implies the weak Mersenne bound]\label{lem:abc-to-mersenne}
+	Assume Hypothesis~\ref{hyp:abc}.  Then Hypothesis~\ref{hyp:weak-mersenne}
+	holds for every $\theta>0$; specifically, for any $\varepsilon>0$ with
+	$\frac{2\varepsilon}{1+\varepsilon}\leq\theta$, one may take
+	$C_\theta=(2^{1+\varepsilon}\kappa_\varepsilon)^{2/(1+\varepsilon)}$.
+\end{lemma}
+
+\begin{proof}
+	Let $c=v_p(2^f-1)\geq2$.  Apply Hypothesis~\ref{hyp:abc} to the coprime
+	triple $(A,B,C)=(2^f-1,1,2^f)$.  Because $p^c\mid 2^f-1$, at least
+	$c-1$ factors of $p$ drop out of the radical:
+	\[
+		\rad\!\left((2^f-1)\cdot1\cdot2^f\right)
+		=2\rad(2^f-1)
+		\leq\frac{2(2^f-1)}{p^{c-1}}
+		<\frac{2^{f+1}}{p^{c-1}}.
+	\]
+	Therefore
+	\[
+		2^f\leq\kappa_\varepsilon
+		\left(\frac{2^{f+1}}{p^{c-1}}\right)^{1+\varepsilon},
+		\qquad\text{so}\qquad
+		p^{c-1}\leq\left(2^{1+\varepsilon}\kappa_\varepsilon\right)^{1/(1+\varepsilon)}
+		2^{\frac{\varepsilon}{1+\varepsilon}f}.
+	\]
+	Since $c\geq2$, we have $c\leq2(c-1)$, hence
+	$p^c\leq(p^{c-1})^2\leq(2^{1+\varepsilon}\kappa_\varepsilon)^{2/(1+\varepsilon)}
+	2^{\frac{2\varepsilon}{1+\varepsilon}f}$.
+\end{proof}
+
+\subsection{Poonen's semiabelian order conjecture over finite fields}
+
+\begin{hypothesis}[Poonen's semiabelian order conjecture
+{\cite[Section~4]{Voloch2007}}]\label{hyp:poonen-general}
+	Let $A$ be a semiabelian variety defined over a finite field $\F_q$, let
+	$X\subseteq A$ be a closed subvariety, and let $Z\subseteq X$ be the
+	union of all translates of positive-dimensional semiabelian subvarieties
+	over $\overline{\F}_q$ contained in $X$.  Then there exists a constant
+	$\delta=\delta(A,X)>0$ such that for every point
+	$P\in(X\setminus Z)(\overline{\F}_q)$ different from the identity of
+	$A$, the order of $P$ in $A(\overline{\F}_q)$ satisfies
+	\[
+		\ord(P)\geq\abs{\F_q(P)}^\delta.
+	\]
+\end{hypothesis}
+
+By Lemma~\ref{lem:subtorus}, for $A=\G_m^2$ over $\F_2$ and $X=C$ as in
+\eqref{eq:curve}, the exceptional locus $Z$ is empty and $(1,1)\notin C$.
+Specializing Hypothesis~\ref{hyp:poonen-general} gives the exact statement
+used below.
+
+\begin{hypothesis}[Poonen's order conjecture for the trace curve $C$]
+\label{hyp:poonen-C}
+	There exists a constant $\delta>0$ such that every point
+	$P\in C(\overline{\F}_2)$ satisfies
+	\[
+		\ord(P)\geq\abs{\F_2(P)}^\delta.
+	\]
+\end{hypothesis}
+
+\begin{remark}[Unconditional status and distinction from Baldi's theorem]
+\label{rem:baldi}
+	Hypothesis~\ref{hyp:poonen-general} is a quantitative finite-field
+	analogue of the Manin--Mumford/Mordell--Lang theorem: it asserts that
+	points defined over $\F_{q^f}$ on a curve free of subtorus translates
+	cannot lie in subgroups of order smaller than $q^{\delta f}$.  Even for
+	$A=\G_m^2$ and the line $x+y=1$, Hypothesis~\ref{hyp:poonen-general} is
+	open; unconditionally, specialization methods due to Liardet and Voloch
+	\cite{Voloch2007} prove only polynomial or quasi-polynomial bounds in
+	the extension degree $f=[\F_q(P):\F_q]$ (such as $\ord(P)\gg f^2$, or
+	$\ord(y)>\exp(\delta'(\log f)^2)$ when $\ord(x)<f^{2-\varepsilon}$).
+
+	Hypothesis~\ref{hyp:poonen-general} should not be confused with a
+	separate conjecture of Buium and Poonen \cite{BuiumPoonen2009} proved by
+	Baldi \cite{Baldi2019}.  Baldi's theorem works in characteristic zero:
+	given a correspondence between a modular curve $S$ and an elliptic curve
+	$A/\Q$, it proves that any finite-rank subgroup $\Gamma\subset A(\overline{\Q})$
+	has finite intersection with the image of a Hecke (isogeny) orbit on
+	$S$, using equidistribution of Hecke points on Shimura varieties and
+	Serre's open image theorem.  That characteristic-zero Zilber--Pink
+	result does not apply to torsion orders in $\G_m^2(\overline{\F}_2)$.
+\end{remark}
+
+\subsection{Dirichlet GRH versus Kummer-field ERH}
+
+In analytic number theory, the abbreviation ``GRH'' is used both for
+Dirichlet $L$-functions over $\Q$ and for Dedekind zeta functions of general
+number fields (also called the Extended Riemann Hypothesis, ERH).  Because
+Dirichlet GRH has recently been formalized, keeping the two statements
+separate is essential.
+
+\begin{theorem}[Dirichlet GRH {\cite{Alpoge2026,AlpogeGuide2026}}]
+\label{thm:dirichlet-grh}
+	For the Riemann zeta function $\zeta(s)$ and for every Dirichlet
+	character $\chi\bmod N$ ($N\geq1$), every zero of $L(s,\chi)$ in the
+	critical strip $0<\operatorname{Re}(s)<1$ lies on the critical line
+	$\operatorname{Re}(s)=\frac12$.  Equivalently, by the Kronecker--Weber
+	theorem, for every \emph{abelian} number field $K/\Q$ every zero of the
+	Dedekind zeta function $\zeta_K(s)$ in $0<\operatorname{Re}(s)<1$ has
+	$\operatorname{Re}(s)=\frac12$.
+\end{theorem}
+
+Hooley's resolution of Artin's primitive-root conjecture and the
+near-primitive-root bounds for $\ord_p(2)$ require zero-free regions for a
+family of \emph{non-abelian} extensions.
+
+\begin{hypothesis}[Kummer-field ERH {\cite{Hooley1967,ErdosMurty1999}}]
+\label{hyp:kummer-erh}
+	For every squarefree integer $d\geq3$, let $K_d=\Q(\zeta_d,2^{1/d})$,
+	where $\zeta_d$ is a primitive $d$-th root of unity.  Every zero of the
+	Dedekind zeta function $\zeta_{K_d}(s)$ in $0<\operatorname{Re}(s)<1$
+	satisfies $\operatorname{Re}(s)=\frac12$.
+\end{hypothesis}
+
+\begin{lemma}[Non-abelianness of the Kummer tower]\label{lem:nonabelian}
+	For every squarefree integer $d\geq3$, the extension
+	$K_d=\Q(\zeta_d,2^{1/d})/\Q$ is Galois and non-abelian, with
+	\[
+		\Gal(K_d/\Q)\cong(\Z/d\Z)\rtimes(\Z/d\Z)^\times.
+	\]
+	In particular, $\zeta_{K_d}(s)$ is not a product of Dirichlet
+	$L$-functions over $\Q$, so Hypothesis~\ref{hyp:kummer-erh} is not a
+	formal consequence of Theorem~\ref{thm:dirichlet-grh}.
+\end{lemma}
+
+\begin{proof}
+	Write $d=2^e m$ with $e\in\{0,1\}$ and $m$ odd and squarefree.  Since
+	$d\geq3$ is squarefree, $m\geq3$, so there is an odd prime $q\mid m$.
+	The polynomial $X^q-2$ is irreducible over $\Q$ by Eisenstein's
+	criterion at $2$, and $2$ is totally ramified in $\Q(2^{1/q})$ of
+	ramification index $q\geq3$, whereas $2$ is unramified in $\Q(\zeta_m)$
+	(and has ramification index at most $1$ in $\Q(\zeta_{2m})=\Q(\zeta_m)$).
+	If $e=1$, $\Q(\sqrt2)$ has degree $2$ and ramifies at $2$, so
+	$\Q(\sqrt2)\cap\Q(\zeta_m)=\Q$ as well.  More generally, by Kummer
+	theory over $\Q(\zeta_d)$ (since $2$ has no $q$-th root in
+	$\Q(\zeta_d)$ for any odd prime $q\mid d$, nor a square root when
+	$d=2m$ because $\sqrt2\in\Q(\zeta_8)$ requires conductor divisible by
+	$8\nmid2m$), we have $[K_d:\Q(\zeta_d)]=d$.
+
+	Let $\tau\in\Gal(K_d/\Q(\zeta_d))$ send $2^{1/d}\mapsto\zeta_d 2^{1/d}$,
+	and for $u\in(\Z/d\Z)^\times$ choose $\sigma_u\in\Gal(K_d/\Q(2^{1/d}))$
+	sending $\zeta_d\mapsto\zeta_d^u$.  Then
+	$\sigma_u\tau\sigma_u^{-1}=\tau^u$.  Since $d\geq3$ is squarefree,
+	$-1\not\equiv1\pmod d$, so $\sigma_{-1}\tau\sigma_{-1}^{-1}=\tau^{-1}\neq\tau$
+	and $\Gal(K_d/\Q)$ is non-abelian.  By Artin's decomposition of
+	$\zeta_{K_d}(s)$ into irreducible representations of $\Gal(K_d/\Q)$,
+	one-dimensional characters account only for the maximal abelian
+	subextension $\Q(\zeta_d)$ (or $\Q(\zeta_d,\sqrt2)$ when $2\mid d$),
+	leaving irreducible Artin $L$-factors of degree $>1$.
+\end{proof}
+
+We also record the two unconditional analytic/transcendence theorems used in
+our proofs alongside the conditional bound under Hypothesis~\ref{hyp:kummer-erh}.
+
+\begin{theorem}[Multiplicative-order bounds {\cite[Theorems~3 and~5(3)]{ErdosMurty1999},
+\cite[Introduction]{AgrawalPollack2020}}]\label{thm:orders-2}
+	\begin{enumerate}[label=(\roman*)]
+		\item \emph{(Unconditional.)}  There exist absolute constants
+		      $\alpha>0$ and $\delta_0>0$ such that
+		      \[
+			      f_p=\ord_p(2)\geq\sqrt{p}\,\exp\!\bigl((\log p)^{\delta_0}\bigr)
+		      \]
+		      for all primes $p\leq x$ outside an exceptional set of
+		      cardinality $O\!\left(x/(\log x)^{1+\alpha}\right)$.  In
+		      particular, the set of primes satisfying $f_p>\sqrt{p}$ has
+		      natural density $1$.
+		\item \emph{(Conditional on Hypothesis~\ref{hyp:kummer-erh}.)}
+		      Assume Hypothesis~\ref{hyp:kummer-erh}.  For any function
+		      $\psi:\N\to(0,\infty)$ with $\lim_{p\to\infty}\psi(p)=\infty$,
+		      one has
+		      \[
+			      f_p>\frac{p}{\psi(p)}
+		      \]
+		      for all primes $p\leq x$ outside an exceptional set of
+		      cardinality $o(x/\log x)$ (a set of natural density $1$).
+	\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Explicit $p$-adic valuation bound
+{\cite[Theorem~1.4]{BiluGunHong2022}}]\label{thm:bgh}
+	For every prime $p\geq e^{80\,000}$ and every integer $n\geq1$,
+	\[
+		v_p(2^n-1)\leq(\log 2)\,p\,
+		\exp\!\left(-0.002\,\frac{\log p}{\log\log p}\right)\log^* n,
+	\]
+	where $\log^* n=\max(1,\log n)$.  In particular, since $f_p\leq p-1$,
+	for all $p\geq e^{80\,000}$ one has
+	\begin{equation}\label{eq:cp-bound}
+		c_p=v_p(2^{f_p}-1)\leq(\log 2)\,p\,
+		\exp\!\left(-0.002\,\frac{\log p}{\log\log p}\right)\log p.
+	\end{equation}
+\end{theorem}
+
+\subsection{Special arithmetic conjectures on Mersenne, Fermat, and Wieferich primes}
+
+\begin{hypothesis}[Squarefreeness of Mersenne and Fermat numbers
+{\cite{CaldwellSquareMer}}]\label{hyp:mersenne-fermat}
+	For every prime $r$, the Mersenne number $M_r=2^r-1$ is squarefree, and
+	for every integer $t\geq0$, the Fermat number $F_t=2^{2^t}+1$ is
+	squarefree.
+\end{hypothesis}
+
+\begin{hypothesis}[Exhaustion of surviving base-$2$ Wieferich primes]
+\label{hyp:wieferich}
+	Every base-$2$ Wieferich prime $p>2^{64}$ (if any exist) satisfies at
+	least one of the following:
+	$3\mid f_p$, $v_2(f_p)=2$, every prime divisor of $Q_p/p^{c_p}$ is at
+	most $1000$, or $p-1>(4h_p)^{2c_p^3+3c_p^2}$.
+\end{hypothesis}
+
+\section{Conditional stabilization and finiteness theorems}\label{sec:theorems}
+
+We now prove what each combination of hypotheses implies for the endpoint
+conjecture and for $d(p^k-1)$.  Here a subset $\mathcal{P}$ of the primes
+has \emph{natural density $1$} (within the primes) if
+$\lim_{x\to\infty}\abs{\mathcal{P}\cap[2,x]}/\pi(x)=1$.
+
+\subsection{Consequences of Poonen's conjecture alone}
+
+Because Erd\H{o}s and Murty's lower bound $f_p>\sqrt{p}$ in
+Theorem~\ref{thm:orders-2}(i) is unconditional, Hypothesis~\ref{hyp:poonen-C}
+alone suffices to eliminate all prime-power jumps up to exponent
+$\asymp\sqrt{p}/\log p$ on a density-one set of primes, without assuming
+either $abc$ or Kummer-field ERH.
+
+\begin{theorem}[Density-one stabilization from Poonen's conjecture alone]
+\label{thm:poonen-only}
+	Assume Hypothesis~\ref{hyp:poonen-C} with exponent $\delta>0$.  Then
+	there exists a set $\mathcal{P}_1$ of primes of natural density $1$---with
+	at most $O\!\left(x/(\log x)^{1+\alpha}\right)$ exceptional primes up to
+	$x$, where $\alpha>0$ is the constant of
+	Theorem~\ref{thm:orders-2}(i)---such that for every $p\in\mathcal{P}_1$
+	and every integer $k$ satisfying
+	\begin{equation}\label{eq:poonen-only-range}
+		1\leq k\leq\frac{\delta\sqrt{p}}{\log_2 p},
+	\end{equation}
+	one has
+	\[
+		d(p^k-1)=d(p-1)=0.
+	\]
+	In particular, for every $p\in\mathcal{P}_1$ whose Wieferich depth
+	satisfies $c_p\leq\delta\sqrt{p}/\log_2 p$,
+	Conjecture~\ref{conj:endpoint} holds and $d(p^k-1)=0$ for \emph{all}
+	$k\geq1$.
+\end{theorem}
+
+\begin{proof}
+	By Theorem~\ref{thm:orders-2}(i), the set $\mathcal{P}_0$ of primes
+	$p>5$ satisfying $f_p>\sqrt{p}$ misses at most
+	$O(x/(\log x)^{1+\alpha})$ primes up to $x$, hence has natural density
+	$1$.  Choose $p_1>5$ large enough that $\log_2 p<\delta\sqrt{p}$ for all
+	$p\geq p_1$, and set $\mathcal{P}_1=\{p\in\mathcal{P}_0:p\geq p_1\}$,
+	which still has natural density $1$ and the same exceptional-set order.
+
+	Let $p\in\mathcal{P}_1$ and let $k$ satisfy \eqref{eq:poonen-only-range}
+	(note the range is nonempty by the choice of $p_1$).  Suppose toward a
+	contradiction that $d(p^k-1)>0$.  By Proposition~\ref{prop:baseline}(i)--(ii),
+	$C(\overline{\F}_2)$ contains a point $P$ of exact multiplicative order
+	$p^j$ for some $1\leq j\leq\min(k,c_p)$.  Since $j\leq c_p$,
+	Lemma~\ref{lem:field-size} gives $\abs{\F_2(P)}=2^{f_p}$.  Applying
+	Hypothesis~\ref{hyp:poonen-C} to $P$ yields
+	\[
+		p^j=\ord(P)\geq\bigl(2^{f_p}\bigr)^\delta,
+		\qquad\text{so}\qquad
+		j\log_2 p\geq\delta f_p>\delta\sqrt{p},
+	\]
+	contradicting $j\leq k\leq\delta\sqrt{p}/\log_2 p$.  Hence
+	$d(p^k-1)=0$; since $d(p-1)\leq d(p^k-1)$, also $d(p-1)=0$.
+
+	Finally, if $c_p\leq\delta\sqrt{p}/\log_2 p$, taking $k=c_p$ gives
+	$d(p^{c_p}-1)=d(p-1)=0$, and Proposition~\ref{prop:baseline}(ii)--(iii)
+	extends this to all $k\geq1$ and gives Conjecture~\ref{conj:endpoint}.
+\end{proof}
+
+\subsection{Consequences of Kummer-field ERH, alone and with Poonen's conjecture}
+
+Without Poonen's conjecture, Hypothesis~\ref{hyp:kummer-erh} combines with
+the unconditional local-valuation bound of \cite{BoylesRational} on a
+slowly growing range of exponents; with Poonen's conjecture, it removes the
+upper restriction on $c_p$ in Theorem~\ref{thm:poonen-only}.
+
+\begin{theorem}[Growing-level density-one stabilization from Kummer-field ERH
+{\cite[Corollary~11]{BoylesRational}}]\label{thm:erh-only}
+	Assume Hypothesis~\ref{hyp:kummer-erh}.  For every function
+	$J:\N\to\N$ satisfying $1\leq J(p)=o\!\left((\log p)^{1/3}\right)$ as
+	$p\to\infty$, there exists a set $\mathcal{P}_J$ of primes of natural
+	density $1$ such that for every $p\in\mathcal{P}_J$ and every
+	$1\leq j\leq J(p)$,
+	\[
+		d(p^j-1)=d(p-1)=0.
+	\]
+\end{theorem}
+
+\begin{proof}
+	Set $\psi(p)=\exp\!\left(\sqrt{(\log p)/J(p)^3}\right)$.  Since
+	$J(p)=o((\log p)^{1/3})$, we have $\psi(p)\to\infty$ as $p\to\infty$.
+	By Theorem~\ref{thm:orders-2}(ii), under Hypothesis~\ref{hyp:kummer-erh}
+	there is a density-one set of primes on which $f_p>p/\psi(p)$.  Because
+	$\abs{H_p}\geq f_p$, we have
+	\[
+		h_p=\frac{p-1}{\abs{H_p}}<\frac{p}{f_p}<\psi(p)
+	\]
+	on this set.  Now compare $\log(p-1)$ with $\log\bigl((4h_p)^{2J(p)^3+3J(p)^2}\bigr)$:
+	\[
+		\bigl(2J(p)^3+3J(p)^2\bigr)\log(4h_p)
+		\leq 5J(p)^3\Bigl(\log 4+\sqrt{\frac{\log p}{J(p)^3}}\Bigr)
+		=5J(p)^3\log 4+5J(p)^{3/2}\sqrt{\log p}
+		=o(\log p),
+	\]
+	since $J(p)^{3/2}=\bigl(o((\log p)^{1/3})\bigr)^{3/2}=o(\sqrt{\log p})$.
+	Hence for all sufficiently large primes $p$ in this density-one set,
+	\[
+		p-1>(4h_p)^{2J(p)^3+3J(p)^2}\geq(4h_p)^{2i^3+3i^2}
+		\qquad(1\leq i\leq J(p)).
+	\]
+	By the unconditional local corner-valuation theorem of
+	\cite[Corollary~4]{BoylesRational}, a point of $C(\overline{\F}_2)$ of
+	exact order $p^i$ ($p>5$) requires $p-1\leq(4h_p)^{2i^3+3i^2}$.  Thus
+	$C(\overline{\F}_2)$ has no point of exact order $p^i$ for any
+	$1\leq i\leq\min(j,c_p)$, and Proposition~\ref{prop:baseline}(i)--(ii)
+	gives $d(p^j-1)=d(p-1)=0$ for all $1\leq j\leq J(p)$.
+\end{proof}
+
+\begin{theorem}[All-level density-one stabilization from Poonen + Kummer-field ERH
+{\cite[Corollary~11]{BoylesRational}}]\label{thm:poonen-erh}
+	Assume Hypothesis~\ref{hyp:poonen-C} and Hypothesis~\ref{hyp:kummer-erh}.
+	Then there exists a \emph{single} set $\mathcal{P}_{\mathrm{all}}$ of
+	primes of natural density $1$ such that for every
+	$p\in\mathcal{P}_{\mathrm{all}}$, Conjecture~\ref{conj:endpoint} holds
+	and
+	\[
+		d(p^k-1)=d(p-1)=0\qquad\text{for all }k\geq1.
+	\]
+\end{theorem}
+
+\begin{proof}
+	Apply Theorem~\ref{thm:orders-2}(ii) with $\psi(p)=\log p$ under
+	Hypothesis~\ref{hyp:kummer-erh} to obtain a density-one set
+	$\mathcal{P}'$ of primes $p\geq e^{80\,000}$ satisfying
+	$f_p>p/\log p$.  For every $p\in\mathcal{P}'$, Theorem~\ref{thm:bgh}
+	gives
+	\[
+		\frac{c_p\log_2 p}{f_p}
+		\leq\frac{(\log 2)\,p\exp\!\bigl(-0.002\frac{\log p}{\log\log p}\bigr)
+		          (\log p)(\log_2 p)}{p/\log p}
+		=(\log p)^3\exp\!\left(-0.002\,\frac{\log p}{\log\log p}\right)
+		\longrightarrow 0\qquad(p\to\infty),
+	\]
+	because $\frac{\log p}{\log\log p}\gg\log\log p$ dominates $3\log\log p$.
+	Let $\delta>0$ be the constant of Hypothesis~\ref{hyp:poonen-C}, and let
+	$\mathcal{P}_{\mathrm{all}}$ be the cofinite subset of
+	$p\in\mathcal{P}'$ where $c_p\log_2 p/f_p<\delta$.
+
+	If $p\in\mathcal{P}_{\mathrm{all}}$ had $d(p^k-1)>0$ for some $k\geq1$,
+	Proposition~\ref{prop:baseline}(i)--(ii) would supply a point
+	$P\in C(\overline{\F}_2)$ of exact order $p^j$ with $1\leq j\leq c_p$.
+	By Lemma~\ref{lem:field-size}, $\abs{\F_2(P)}=2^{f_p}$, so
+	Hypothesis~\ref{hyp:poonen-C} gives
+	\[
+		\delta f_p\leq j\log_2 p\leq c_p\log_2 p<\delta f_p,
+	\]
+	a contradiction.  Hence $d(p^k-1)=0$ for all $k\geq1$, and
+	Proposition~\ref{prop:baseline}(iii) yields Conjecture~\ref{conj:endpoint}.
+\end{proof}
+
+\subsection{Global finiteness from Poonen's conjecture and $abc$}
+
+\begin{theorem}[Global finiteness of counterexample primes]
+\label{thm:finiteness}
+	Assume Hypothesis~\ref{hyp:poonen-C} with exponent $\delta>0$, and
+	assume Hypothesis~\ref{hyp:weak-mersenne} for some exponent
+	$0<\theta<\delta$ (in particular, this holds under
+	Hypothesis~\ref{hyp:poonen-C} and Hypothesis~\ref{hyp:abc} by
+	Lemma~\ref{lem:abc-to-mersenne}).  Then at most finitely many primes
+	$p>5$ violate Conjecture~\ref{conj:endpoint}.  Equivalently,
+	$d(p^k-1)=d(p-1)$ holds for all $k\geq1$ for all but at most finitely
+	many primes $p$.
+\end{theorem}
+
+\begin{proof}
+	Suppose $p>5$ violates Conjecture~\ref{conj:endpoint}.  By
+	Proposition~\ref{prop:baseline}(iii)--(iv), $p$ is a base-$2$ Wieferich
+	prime ($c_p=v_p(2^{f_p}-1)\geq2$) and $C(\overline{\F}_2)$ contains a
+	point $P$ of exact multiplicative order $p^j$ for some
+	$2\leq j\leq c_p$.
+
+	By Lemma~\ref{lem:field-size}, $\abs{\F_2(P)}=2^{f_p}$, so
+	Hypothesis~\ref{hyp:poonen-C} implies
+	\begin{equation}\label{eq:squeeze-low}
+		\delta f_p\leq j\log_2 p.
+	\end{equation}
+	On the other hand, since $c_p=v_p(2^{f_p}-1)\geq2$,
+	Hypothesis~\ref{hyp:weak-mersenne} implies
+	\begin{equation}\label{eq:squeeze-high}
+		j\log_2 p\leq c_p\log_2 p\leq\theta f_p+\log_2 C_\theta.
+	\end{equation}
+	Combining \eqref{eq:squeeze-low} and \eqref{eq:squeeze-high} gives
+	\[
+		(\delta-\theta)f_p\leq\log_2 C_\theta.
+	\]
+	Since $\delta-\theta>0$, we obtain the uniform order bound
+	\begin{equation}\label{eq:f-cutoff}
+		f_p\leq F_0:=\left\lfloor\frac{\log_2 C_\theta}{\delta-\theta}\right\rfloor.
+	\end{equation}
+	Every such prime $p$ divides the finite nonzero integer
+	$\prod_{1\leq f\leq F_0}(2^f-1)$, so there are only finitely many such
+	primes.  The statement for $d(p^k-1)$ follows from
+	Proposition~\ref{prop:baseline}(iii).
+\end{proof}
+
+\begin{corollary}[Effective decidability under effective constants]
+\label{cor:effective}
+	If Hypothesis~\ref{hyp:poonen-C} holds with a known explicit constant
+	$\delta>0$ and Hypothesis~\ref{hyp:weak-mersenne} holds with known
+	explicit constants $(\theta,C_\theta)$ satisfying $\theta<\delta$ (for
+	instance from an effective form of Hypothesis~\ref{hyp:abc}), then
+	Conjecture~\ref{conj:endpoint} is decidable by a finite computation: it
+	holds for all primes $p>5$ if and only if it holds for the finitely many
+	primes $p>2^{64}$ dividing $\prod_{1\leq f\leq F_0}(2^f-1)$ with $F_0$
+	given by \eqref{eq:f-cutoff}.
+\end{corollary}
+
+\begin{proof}
+	Immediate from \eqref{eq:f-cutoff}, Proposition~\ref{prop:baseline}(iv)(c),
+	and the finite polynomial criterion
+	$\gcd(F_{p^{c_p}}(x),F_{p^{c_p}}(x+1))=\gcd(F_p(x),F_p(x+1))$.
+\end{proof}
+
+\subsection{Consequences of special Mersenne, Fermat, and Wieferich hypotheses}
+
+\begin{theorem}[Special-exponent and zero-counterexample criteria]
+\label{thm:special}
+	\begin{enumerate}[label=(\roman*)]
+		\item Assume Hypothesis~\ref{hyp:mersenne-fermat}.  Then
+		      Conjecture~\ref{conj:endpoint} (and hence
+		      $d(p^k-1)=d(p-1)$ for all $k\geq1$) holds for every prime
+		      $p>5$ such that $f_p=\ord_p(2)$ is either a prime number or a
+		      power of $2$.
+		\item Assume Hypothesis~\ref{hyp:wieferich}.  Then
+		      Conjecture~\ref{conj:endpoint} holds for \emph{every} prime
+		      $p>5$ with \emph{zero} counterexamples, and
+		      $d(p^k-1)=d(p-1)$ for all primes $p>5$ and all $k\geq1$.
+	\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+	For (i), if $f_p=r$ is prime, then $2^{f_p}-1=M_r$ is squarefree under
+	Hypothesis~\ref{hyp:mersenne-fermat}, so $c_p=v_p(M_r)=1$.  If
+	$f_p=2^{t+1}$ ($t\geq0$; $f_p=1$ is impossible for $p>2$), then
+	$2^{2^t}\equiv-1\pmod p$ because $\ord_p(2)=2^{t+1}$, so $p\mid F_t=2^{2^t}+1$
+	and $\gcd(2^{2^t}-1,F_t)=1$; hence $c_p=v_p(2^{2^{t+1}}-1)=v_p(F_t)=1$
+	under Hypothesis~\ref{hyp:mersenne-fermat}.  Apply
+	Proposition~\ref{prop:baseline}(iv)(a).
+
+	For (ii), every prime $5<p<2^{64}$ and every non-Wieferich prime $p>2^{64}$
+	is settled unconditionally by Proposition~\ref{prop:baseline}(iv)(a),(c),
+	while every base-$2$ Wieferich prime $p>2^{64}$ is settled by one of the
+	clauses of Proposition~\ref{prop:baseline}(iv)(b),(d),(e).
+\end{proof}
+
+\section{Converse Diophantine barrier and the zero-counterexample heuristic}
+\label{sec:barrier}
+
+To complement the conditional upper bounds of Section~\ref{sec:theorems}, we
+prove the converse implication: any unconditional proof of
+Conjecture~\ref{conj:endpoint} must unconditionally prove an exponential
+lower bound on the cofactor of prime powers in prime-exponent Mersenne
+numbers, and we compare that requirement with what current Diophantine
+methods (augmented by Theorem~\ref{thm:dirichlet-grh}) actually achieve.
+
+\subsection{Why any unconditional proof requires an exponential Mersenne cofactor bound}
+
+\begin{theorem}[Necessary Mersenne cofactor bound]\label{thm:barrier}
+	Suppose Conjecture~\ref{conj:endpoint} holds for all primes $p>5$.  Then
+	for every prime $r\geq13$ and every prime $p$ with
+	$c=v_p(2^r-1)\geq2$, the cofactor $m=(2^r-1)/p^c$ satisfies
+	\begin{equation}\label{eq:mersenne-cofactor-bound}
+		m>\frac13\,2^{r/4}.
+	\end{equation}
+	In particular, no prime $r\geq13$ and primes $q,p$ can satisfy
+	$2^r-1=q\,p^2$ with $q\leq\frac13 2^{r/4}$.
+\end{theorem}
+
+\begin{proof}
+	Let $r\geq13$ be prime, put $q_0=2^r$, and suppose $2^r-1=m p^c$ with
+	$p$ prime, $c\geq2$, $\gcd(m,p)=1$, and $m\leq\frac13 q_0^{1/4}$ (following
+	the Kummer-cover construction of \cite{BoylesSignedCube,BoylesPairSums}).
+	Since $r$ is prime and $p\mid 2^r-1$, we have $\ord_p(2)=r$.  By
+	Fermat's little theorem and oddness of $p$ and $r$, $2r\mid(p-1)$, so
+	$p\geq 2r+1\geq27>5$, and $c_p=v_p(2^{\ord_p(2)}-1)=v_p(2^r-1)=c\geq2$.
+
+	Consider the affine curve
+	\[
+		C_m=\left\{(x,y)\in\G_m^2:\ 1+x^m+x^{-m}+y^m+y^{-m}=0\right\}
+	\]
+	over $\F_2$, with finite morphism $\pi_m:C_m\to C$,
+	$(x,y)\mapsto(x^m,y^m)$.  Because $m\mid 2^r-1$, $m$ is odd, so the
+	Jacobian determinant of $(x,y)\mapsto(x^m,y^m)$ is $m^2x^{m-1}y^{m-1}\neq0$
+	on $\G_m^2$ in characteristic $2$; hence $\pi_m$ is finite \'etale of
+	degree $m^2$ over $C$, and $C_m$ is smooth on $\G_m^2$.
+
+	On the smooth genus-$1$ closure $E$ of $C$ (Lemma~\ref{lem:subtorus}),
+	the coordinate functions $u,v$ have divisors
+	\[
+		\operatorname{div}(u)=(0,0)+(0,\infty)-(\infty,0)-(\infty,\infty),\qquad
+		\operatorname{div}(v)=(0,0)-(0,\infty)+(\infty,0)-(\infty,\infty).
+	\]
+	In particular, $(v(u),v(v))$ equals $(1,1)$ at $(0,0)$ and $(1,-1)$ at
+	$(0,\infty)$.  If $u^i v^j=g^d$ in $\overline{\F}_2(E)^\times$ for a
+	divisor $d\mid m$, evaluating valuations at $(0,0)$ and $(0,\infty)$
+	gives $d\mid(i+j)$ and $d\mid(i-j)$; since $d$ is odd, $d\mid i$ and
+	$d\mid j$.  By Kummer theory, the smooth projective model $X_m$ of $C_m$
+	is geometrically irreducible over $\F_2$ of degree $m^2$ over $E$.  At
+	each of the four corners of $E$, the valuation pair $(\pm1,\pm1)$
+	generates a cyclic subgroup of $(\Z/m\Z)^2$ of order $m$, so $X_m\to E$
+	has $m$ boundary points above each corner, each tamely ramified of index
+	$m$.  Thus $\abs{(X_m\setminus C_m)(\overline{\F}_2)}=4m$, and the
+	Riemann--Hurwitz formula gives
+	\[
+		2g(X_m)-2=m^2(2\cdot1-2)+4m(m-1)=4m(m-1),
+		\qquad\text{so}\qquad
+		g(X_m)=2m^2-2m+1.
+	\]
+
+	Applying the Hasse--Weil bound to $X_m$ over $\F_{q_0}=\F_{2^r}$ yields
+	\[
+		\abs{C_m(\F_{q_0})}
+		\geq\abs{X_m(\F_{q_0})}-4m
+		\geq q_0+1-2(2m^2-2m+1)\sqrt{q_0}-4m.
+	\]
+	For every $(x_0,y_0)\in C_m(\F_{q_0})$, one has $x_0,y_0\in\F_{q_0}^\times$,
+	and since $\abs{\F_{q_0}^\times}=q_0-1=m p^c$, the image
+	$(x_0^m,y_0^m)$ lies in $C(\overline{\F}_2)\cap\mu_{p^c}^2$.  Each fiber
+	of $\pi_m$ has size at most $m^2$, so
+	\[
+		\abs{C(\overline{\F}_2)\cap\mu_{p^c}^2}
+		\geq\frac{q_0+1-2(2m^2-2m+1)\sqrt{q_0}-4m}{m^2}.
+	\]
+	On the other hand, for each $u\in\mu_p\setminus\{1\}$ (remembering
+	$u=1\implies\ord(v)=3$, impossible for $p>5$), the quadratic
+	$v+v^{-1}=1+u+u^{-1}$ has at most two roots $v$, so
+	$\abs{C(\overline{\F}_2)\cap\mu_p^2}\leq2(p-1)$.
+
+	Using $m\leq\frac13 q_0^{1/4}$, $g(X_m)\leq2m^2$, $p\leq\sqrt{(q_0-1)/m}<\sqrt{q_0}$
+	(since $c\geq2$), and $q_0=2^r\geq 2^{13}=8192$ (so $q_0^{3/4}>850>12$),
+	we estimate
+	\[
+		2g(X_m)\sqrt{q_0}\leq 4m^2\sqrt{q_0}\leq\frac49 q_0,\qquad
+		4m\leq\frac43 q_0^{1/4}<\frac19 q_0,\qquad
+		2(p-1)m^2<2\sqrt{q_0}\cdot\frac{\sqrt{q_0}}{9}=\frac29 q_0.
+	\]
+	Their sum is strictly less than $\frac79 q_0<q_0+1$, whence
+	$\abs{C(\overline{\F}_2)\cap\mu_{p^c}^2}>2(p-1)\geq\abs{C(\overline{\F}_2)\cap\mu_p^2}$.
+	Fixing a generator $\theta$ of $\mu_{p^c}$, any point
+	$(\theta^a,\theta^b)\in\bigl(C(\overline{\F}_2)\cap\mu_{p^c}^2\bigr)\setminus\mu_p^2$
+	satisfies \eqref{eq:five-term} while $p^{c-1}$ fails to divide at least
+	one of $a,b$, contradicting Conjecture~\ref{conj:endpoint}.
+
+	Finally, if $2^r-1=q p^2$ for primes $q,p$ with $q\leq\frac13 2^{r/4}$,
+	then either $q\neq p$ (giving $c=2,m=q$) or $q=p$ (giving $c=3,m=1$),
+	and both cases violate \eqref{eq:mersenne-cofactor-bound}.
+\end{proof}
+
+\subsection{Why known unconditional Diophantine methods stop at polynomial cofactors}
+
+Consider the simplest boundary case $2^r-1=m p^2$ ($r\geq13$ prime, $m$
+squarefree) of Theorem~\ref{thm:barrier}.  By Theorem~\ref{thm:dirichlet-grh}
+and Littlewood's class-number bound, we can sharpen the classical
+Ljunggren--Louboutin estimate slightly, while seeing transparently why it
+cannot reach $\frac13 2^{r/4}$.
+
+\begin{proposition}[Unconditional Ljunggren--Dirichlet-GRH cofactor bound]
+\label{prop:ljunggren}
+	Let $r\geq5$ be an odd integer and suppose $2^r-1=m y^2$ with $y>1$ odd
+	and $m$ squarefree.  Suppose $(r,m)\neq(6,7)$ (which is automatic when
+	$r$ is prime and $y>1$).  Then $m>7$, $m\equiv7\pmod8$, and
+	\begin{equation}\label{eq:class-div}
+		(r-2)\mid h(-m),
+	\end{equation}
+	where $h(-m)$ is the class number of $\Q(\sqrt{-m})$.  Consequently,
+	using Theorem~\ref{thm:dirichlet-grh} and Littlewood's bound
+	$L(1,\chi_{-m})\ll\log\log m$ \cite{Littlewood1928},
+	\begin{equation}\label{eq:poly-m}
+		m\gg\frac{r^2}{(\log\log r)^2}
+	\end{equation}
+	unconditionally (versus $m\gg r^2/(\log r)^2$ from elementary bounds on
+	$L(1,\chi_{-m})$ \cite{Louboutin1993}).
+\end{proposition}
+
+\begin{proof}
+	Since $r\geq5$, $2^r-1\equiv7\pmod8$ and $y^2\equiv1\pmod8$, so
+	$m\equiv7\pmod8$.  If $m=7$, then in $\mathcal{O}_{\Q(\sqrt{-7})}
+	=\Z[\alpha]$ with $\alpha=\frac{1+\sqrt{-7}}{2}$ ($\alpha+\bar\alpha=1$,
+	$\alpha\bar\alpha=2$), unique factorization of
+	$\frac{1+y\sqrt{-7}}{2}\frac{1-y\sqrt{-7}}{2}=2^{r-2}$ forces
+	$\frac{1\pm y\sqrt{-7}}{2}=\pm\alpha^{r-2}$, i.e.\
+	$\alpha^{r-2}+\bar\alpha^{r-2}=\pm1$.  In $\Z_2$, $\sqrt{-7}\equiv5\pmod{16}$
+	gives $\alpha\equiv3\pmod8$ and $\bar\alpha=2/\alpha\equiv6\pmod8$; for
+	every odd $r\geq5$, $N=r-2\geq3$ is odd, so
+	$\alpha^N+\bar\alpha^N\equiv3^N+6^N\equiv3\pmod8\not\equiv\pm1\pmod8$,
+	contradicting $y>1$.  Hence $m\geq15>7$.
+
+	In $K=\Q(\sqrt{-m})$, $2$ splits as $(2)=\mathfrak{p}_2\bar{\mathfrak{p}}_2$
+	because $-m\equiv1\pmod8$.  The algebraic integer
+	$\beta=\frac{1+y\sqrt{-m}}{2}\in\mathcal{O}_K=\Z\!\left[\frac{1+\sqrt{-m}}{2}\right]$
+	has norm $\frac{1+my^2}{4}=2^{r-2}$ and is not divisible by $2$ (since
+	$y$ is odd), so $(\beta)=\mathfrak{p}_2^{r-2}$ after choosing between
+	$\mathfrak{p}_2$ and $\bar{\mathfrak{p}}_2$.  Let
+	$d=\ord_{\operatorname{Cl}(K)}(\mathfrak{p}_2)$.  Since $\mathfrak{p}_2^{r-2}$
+	is principal, $d\mid(r-2)$ and $d\mid h(-m)$.  Put $N=(r-2)/d$ (which is
+	odd because $r$ is odd) and choose $\alpha=\frac{u+v\sqrt{-m}}{2}$ generating
+	$\mathfrak{p}_2^d$.  Because $m>3$, $\mathcal{O}_K^\times=\{\pm1\}$, so
+	$\beta=\pm\alpha^N$, i.e.\ $\alpha^N+\bar\alpha^N=\pm1$.
+
+	Since $N$ is odd, $u=\alpha+\bar\alpha$ divides $\alpha^N+\bar\alpha^N=\pm1$
+	in $\Z$, so $u=\pm1$; replacing $\alpha$ by $-\alpha$ if needed, we get
+	$\alpha+\bar\alpha=1$ and $\alpha\bar\alpha=2^d$, with $1+mv^2=2^{d+2}$.
+	Because $m\geq15$ and $v\geq1$ is odd, $2^{d+2}\geq16$, so $d\geq2$.  In
+	$\Q_2$, the roots of $T^2-T+2^d=0$ satisfy $v_2(\alpha-1)=d$ and
+	$v_2(\bar\alpha)=d$.  If $N\geq3$, then
+	$\alpha^N+\bar\alpha^N\equiv1\pmod{2^d}$ cannot equal $-1$ (since
+	$d\geq2$), while $\alpha^N+\bar\alpha^N=+1$ reads
+	$\alpha^N-1=-\bar\alpha^N$.  Because $N$ is odd and $d\geq2$, Lifting the
+	Exponent gives $v_2(\alpha^N-1)=v_2(\alpha-1)=d$, whereas
+	$v_2(-\bar\alpha^N)=Nd\geq3d>d$, a contradiction.  Thus $N=1$, proving
+	$r-2=d\mid h(-m)$.
+
+	Finally, Dirichlet's class-number formula gives
+	$h(-m)=\frac{\sqrt{m}}{\pi}L(1,\chi_{-m})$ for $m>3$, $m\equiv7\pmod8$.
+	Under Theorem~\ref{thm:dirichlet-grh}, Littlewood's bound
+	\cite{Littlewood1928} gives $L(1,\chi_{-m})\ll\log\log m$, so
+	$r-2\leq h(-m)\ll\sqrt{m}\log\log m$, which inverts to \eqref{eq:poly-m}.
+\end{proof}
+
+\begin{remark}[Why class-number divisibility cannot reach $2^{r/4}$]
+	Littlewood's companion lower bound under Theorem~\ref{thm:dirichlet-grh}
+	also gives $h(-m)\gg\sqrt{m}/\log\log m$.  Whenever $m\asymp 2^{r/5}\leq
+	\frac13 2^{r/4}$, the class number $h(-m)\asymp 2^{r/10}/r$ is already
+	exponentially larger than $r-2$, so the divisibility $(r-2)\mid h(-m)$
+	can easily be satisfied with $N=1$ (no higher power in $\mathcal{O}_K$,
+	hence no linear form in two logarithms to bound).  Bridging the gap from
+	$m\gg r^2/(\log\log r)^2$ to $m>\frac13 2^{r/4}$ is precisely the gap
+	between known Diophantine geometry and $abc$-strength bounds.
+\end{remark}
+
+\subsection{Summary table and heuristic expectation above $2^{64}$}
+
+Table~\ref{tab:summary} summarizes the proved unconditional and conditional
+statements for primes $p>5$ over $\overline{\F}_2$.
+
+\begin{table}[ht]
+	\centering
+	\begin{tabular}{p{0.42\textwidth}p{0.50\textwidth}}
+		\toprule
+		Assumptions beyond ZFC (incl.\ Dirichlet GRH \cite{Alpoge2026}) &
+		Proved consequence for $p>5$ over $\overline{\F}_2$ \\
+		\midrule
+		None (unconditional) &
+		Holds for all $c_p=1$, all $3\mid f_p$, all $v_2(f_p)=2$, all
+		$p<2^{64}$, all $1000$-smooth minimal torus cofactors, and whenever
+		$p-1>(4h_p)^{2c_p^3+3c_p^2}$ (Prop.~\ref{prop:baseline}).\\
+		\addlinespace
+		Poonen's order conjecture for $C$ (Hyp.~\ref{hyp:poonen-C}) &
+		Density-$1$ set of primes satisfies $d(p^k-1)=d(p-1)=0$ for all
+		$1\leq k\leq\delta\sqrt{p}/\log_2 p$ (Thm.~\ref{thm:poonen-only}).\\
+		\addlinespace
+		Kummer-field ERH for $\Q(\zeta_d,2^{1/d})$ (Hyp.~\ref{hyp:kummer-erh}) &
+		For any $J(p)=o((\log p)^{1/3})$, density-$1$ set of primes
+		satisfies $d(p^j-1)=d(p-1)=0$ for $1\leq j\leq J(p)$
+		(Thm.~\ref{thm:erh-only}).\\
+		\addlinespace
+		Poonen for $C$ + Kummer-field ERH
+		(Hyps.~\ref{hyp:poonen-C} \& \ref{hyp:kummer-erh}) &
+		Single density-$1$ set of primes satisfies
+		Conjecture~\ref{conj:endpoint} and $d(p^k-1)=d(p-1)=0$ for
+		\emph{all} $k\geq1$ (Thm.~\ref{thm:poonen-erh}).\\
+		\addlinespace
+		Poonen for $C$ + $abc$ (or weak Mersenne $\theta<\delta$,
+		Hyps.~\ref{hyp:poonen-C} \& \ref{hyp:weak-mersenne}) &
+		At most \emph{finitely many} counterexample primes $p$ exist
+		globally (Thm.~\ref{thm:finiteness}); explicitly decidable if
+		$(\delta,\theta,C_\theta)$ are effective (Cor.~\ref{cor:effective}).\\
+		\addlinespace
+		Squarefree $M_r$ and $F_t$ (Hyp.~\ref{hyp:mersenne-fermat}) &
+		Zero counterexamples with $f_p$ prime or a power of $2$
+		(Thm.~\ref{thm:special}(i)).\\
+		\addlinespace
+		Surviving-Wieferich exhaustion (Hyp.~\ref{hyp:wieferich}) &
+		\emph{Zero} counterexamples globally; $d(p^k-1)=d(p-1)$ for all
+		$p>5$ and all $k\geq1$ (Thm.~\ref{thm:special}(ii)).\\
+		\bottomrule
+	\end{tabular}
+	\caption{Unconditional and conditional landscape for
+	Conjecture~\ref{conj:endpoint}.}
+	\label{tab:summary}
+\end{table}
+
+\begin{remark}[Why the heuristic expected number of remaining counterexamples is zero]
+	By Proposition~\ref{prop:baseline}(iv)(c), any counterexample prime has
+	$p>2^{64}$ and $c_p\geq2$.  Setting $\rho=\rho_2(p)$, we have
+	$p^2\mid 2^\rho\pm1$, so $2^\rho+1>2^{128}$ and $\rho\geq129$.  At a
+	fixed exponent $\rho\geq129$, the trace values $u+u^{-1}$ for
+	$u\in\mu_{p^2}\setminus\{1\}$ lie in an Artin--Schreier hyperplane of
+	$\F_{2^\rho}$ of size $2^{\rho-1}$ and form Frobenius orbits of size
+	$\rho$ \cite{BoylesPlateau}, so modeling orbit collisions as independent
+	events gives a conditional collision probability of order
+	$\min(1,p^4/(\rho 2^\rho))$.  Treating $p^2\mid 2^\rho\pm1$ for primes
+	$2^{64}<p\leq 2^{\rho/2}$ with heuristic probability $1/p^2$ and
+	splitting the sum over $p$ at the dense threshold
+	$p_*=(\rho 2^\rho)^{1/4}$ gives
+	\[
+		\sum_{2^{64}<p\leq 2^{\rho/2}}
+		\frac{1}{p^2}\min\!\left(1,\frac{p^4}{\rho 2^\rho}\right)
+		\asymp\frac{1}{\rho 2^\rho}\cdot\frac{p_*^3}{\log p_*}
+		      +\frac{1}{p_*\log p_*}
+		\asymp\frac{1}{\rho^{5/4}\,2^{\rho/4}}.
+	\]
+	Summing over all $\rho\geq129$ yields a convergent geometric series of
+	order $10^{-12}\ll1$ (and under Hypothesis~\ref{hyp:abc}, the $p>p_*$
+	regime is empty for large $\rho$, making the tail smaller still).  Thus,
+	while Theorem~\ref{thm:finiteness} leaves a finite ineffective window,
+	heuristically zero counterexamples exist anywhere among the primes.
+\end{remark}
+
+\begin{thebibliography}{99}
+
+\bibitem{AgrawalPollack2020}
+K.~Agrawal and P.~Pollack,
+\emph{Finite sets containing near-primitive roots},
+Mosc.\ J.\ Comb.\ Number Theory \textbf{9} (2020), no.~4, 399--410,
+\url{https://arxiv.org/abs/2006.15200}.
+
+\bibitem{Alpoge2026}
+L.~Alp\"oge,
+\emph{Formalization of the Riemann hypothesis and the generalized Riemann
+hypothesis for Dirichlet $L$-functions in Lean~4},
+announced November 20, 2026; machine-check summary at
+\url{https://www.math.uwaterloo.ca/~mrubinst/alpoge_claude_grh/}.
+
+\bibitem{AlpogeGuide2026}
+\emph{The Riemann hypothesis for Dirichlet $L$-functions [after Levent Alp\"oge]},
+Hexagon \texttt{2611.00799v2} (November 2026),
+\url{https://hexagonmath.org/2611.00799v2}.
+
+\bibitem{Baldi2019}
+G.~Baldi,
+\emph{On a conjecture of Buium and Poonen},
+Adv.\ Math.\ \textbf{351} (2019), 675--690,
+\url{https://arxiv.org/abs/1803.04946}.
+
+\bibitem{BiluGunHong2022}
+Y.~Bilu, S.~Gun, and H.~Hong,
+\emph{Uniform explicit Stewart's theorem on prime factors of linear recurrences},
+preprint, \url{https://arxiv.org/abs/2108.09857v5}.
+
+\bibitem{Bachmann2026NonWieferich}
+H.~Bachmann,
+\emph{There are infinitely many non-Wolstenholme and non-Wieferich primes},
+preprint, November 27, 2026,
+\url{https://henrikbachmann.com/uploads/7/7/6/3/77634444/nonwolstenholmeprimes.pdf}.
+
+\bibitem{BoylesConjectures}
+W.~Boyles,
+\emph{Open Problems and Resolved Conjectures for \textit{Lights Out} Nullity},
+repository manuscript \path{tex/conjectures/conjectures.tex}.
+
+\bibitem{BoylesFiniteFields}
+W.~Boyles,
+\emph{Fibonacci Polynomials \& \textit{Lights Out}},
+repository manuscript \path{tex/finite_fields/finite_fields.tex}.
+
+\bibitem{BoylesPlateau}
+W.~Boyles,
+\emph{Reciprocal Five-Term Relations among $p^j$-th Roots of Unity in
+Characteristic Two: Reductions, Obstructions, and the Wieferich Plateau},
+repository manuscript \path{tex/ai_gen/five_term_plateau/five_term_plateau.tex}.
+
+\bibitem{BoylesEndpoint}
+\emph{Two Trace--Norm Theorems for Prime-Power \textit{Lights Out} Stabilization},
+repository manuscript \path{tex/ai_gen/prime_power_endpoint/prime_power_endpoint.tex}.
+
+\bibitem{BoylesPairSums}
+\emph{A slope-independent obstruction for prime-power \textit{Lights Out}},
+repository manuscript \path{tex/ai_gen/prime_power_endpoint/pair_sums.tex}.
+
+\bibitem{BoylesRational}
+\emph{Small rational multipliers and prime-power \textit{Lights Out}},
+repository manuscript \path{tex/ai_gen/prime_power_endpoint/rational_multipliers.tex}.
+
+\bibitem{BoylesSignedCube}
+\emph{A signed power of two and the first prime-power jump in \textit{Lights Out}},
+repository manuscript \path{tex/ai_gen/prime_power_endpoint/signed_cube.tex}.
+
+\bibitem{BuiumPoonen2009}
+A.~Buium and B.~Poonen,
+\emph{Independence of points on elliptic curves arising from special points
+on modular and Shimura curves. I: Global results},
+Duke Math.\ J.\ \textbf{147} (2009), no.~1, 181--191.
+
+\bibitem{CaldwellSquareMer}
+C.~Caldwell,
+\emph{All prime-squared Mersenne divisors are Wieferich},
+Prime Pages note, \url{https://t5k.org/notes/proofs/SquareMerDiv.html}.
+
+\bibitem{ConwayJones1976}
+J.~H.~Conway and A.~J.~Jones,
+\emph{Trigonometric diophantine equations (On vanishing sums of roots of unity)},
+Acta Arith.\ \textbf{30} (1976), 229--240.
+
+\bibitem{DoraisKlyve2011}
+F.~G.~Dorais and D.~Klyve,
+\emph{A Wieferich prime search up to $6.7\times10^{15}$},
+J.\ Integer Seq.\ \textbf{14} (2011), Article 11.9.2.
+
+\bibitem{ErdosMurty1999}
+P.~Erd\H{o}s and M.~R.~Murty,
+\emph{On the order of $a\pmod p$},
+in \emph{Number Theory (Ottawa, ON, 1996)}, CRM Proc.\ Lecture Notes,
+vol.~19, Amer.\ Math.\ Soc., Providence, RI, 1999, pp.~87--97.
+
+\bibitem{Hooley1967}
+C.~Hooley,
+\emph{On Artin's conjecture},
+J.\ Reine Angew.\ Math.\ \textbf{225} (1967), 209--220.
+
+\bibitem{HunzikerMachiaveloPark2004}
+M.~Hunziker, A.~Machiavelo, and J.~Park,
+\emph{Chebyshev polynomials over finite fields and reversibility of
+$\sigma$-automata on square grids},
+Theoret.\ Comput.\ Sci.\ \textbf{320} (2004), 465--483.
+
+\bibitem{LamLeung2000}
+T.~Y.~Lam and K.~H.~Leung,
+\emph{On vanishing sums of roots of unity},
+J.\ Algebra \textbf{224} (2000), 91--109.
+
+\bibitem{Littlewood1928}
+J.~E.~Littlewood,
+\emph{On the class-number of the corpus $P(\sqrt{-k})$},
+Proc.\ London Math.\ Soc.\ (2) \textbf{27} (1928), 358--372.
+
+\bibitem{Louboutin1993}
+S.~Louboutin,
+\emph{$L$-functions and class numbers of imaginary quadratic fields and of
+quadratic extensions of an imaginary quadratic field},
+Math.\ Comp.\ \textbf{59} (1992), 213--230.
+
+\bibitem{Masser1985}
+D.~W.~Masser,
+\emph{Open problems},
+in \emph{Proceedings of the Symposium on Analytic Number Theory},
+Imperial College, London, 1985.
+
+\bibitem{Oesterle1988}
+J.~Oesterl\'e,
+\emph{Nouvelles approches du ``th\'eor\`eme'' de Fermat},
+S\'eminaire Bourbaki, Vol.\ 1987/88, Ast\'erisque No.\ 161--162 (1988),
+Exp.\ No.\ 694, 165--186.
+
+\bibitem{PrimeGridWieferich}
+PrimeGrid,
+\emph{Wieferich and Wall--Sun--Sun Prime Search} (search completed below $2^{64}$,
+December 2022), \url{https://www.primegrid.com/}.
+
+\bibitem{Silverman1988}
+J.~H.~Silverman,
+\emph{Wieferich's criterion and the $abc$-conjecture},
+J.\ Number Theory \textbf{30} (1988), 226--237.
+
+\bibitem{Sutner2000}
+K.~Sutner,
+\emph{$\sigma$-automata and Chebyshev-polynomials},
+Theoret.\ Comput.\ Sci.\ \textbf{230} (2000), 49--73.
+
+\bibitem{Voloch2007}
+J.~F.~Voloch,
+\emph{On the order of points on curves over finite fields},
+Integers \textbf{7} (2007), Paper A49, 4~pp.,
+\url{https://math.colgate.edu/~integers/h49/h49.pdf}.
+
+\end{thebibliography}
+
+\end{document}
