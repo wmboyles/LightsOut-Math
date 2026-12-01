@@ -17,12 +17,14 @@ import LightsOut.GridNullityTwentySix
 import LightsOut.FieldExtensionDegree
 import LightsOut.FieldTraceRoots
 import LightsOut.MostClicks
+import LightsOut.PrimeMad
 import LightsOut.PrimePowerEndpoint
 import LightsOut.PrimePowerOrder
 import LightsOut.SignedOrder
 import LightsOut.SignedOrderPrimePower
 import LightsOut.PrimePowerStabilization
 import LightsOut.FiniteSupportStabilization
+import LightsOut.WagstaffGeometry
 
 /-! Import foundational, grid, Fibonacci-polynomial root, rank, and small-gcd
 results, odd-grid nullity and divisibility, Ore-gcd, LTE, prime-power orders,

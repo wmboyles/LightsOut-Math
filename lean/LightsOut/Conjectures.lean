@@ -2,8 +2,11 @@ import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Data.Set.Finite.Basic
 import LightsOut.Grid
 import LightsOut.MostClicks
+import LightsOut.PrimeMad
+import LightsOut.WagstaffGeometry
 
-/-! The open problems in `tex/conjectures/conjectures.tex`.
+/-! The open problems in `tex/conjectures/conjectures.tex` and outstanding
+formalization steps for related results.
 
 These declarations deliberately contain `sorry`. The main `LightsOut` module
 does not import this file. -/
@@ -20,6 +23,25 @@ theorem wieferichEndpoint (p k : ℕ) (hp : p.Prime) (hp5 : 5 < p) (hk : 1 ≤ k
 
 /-! ### Prime mad numbers -/
 
+/-- Remaining formalization step for applying *Button Madness*, Theorem 3.6,
+to the Wagstaff family. The geometrically irreducible factor is already
+formalized; the remaining goal is the affine plane-curve point estimate from
+Aubry–Perret, *A Weil theorem for singular curves*, Corollary 2.5.
+
+The corresponding smooth proper Weil bound in Stacks is
+`AlgebraicGeometry.WeilBound.abs_natCard_fieldValuedPoints_sub_le`
+([Lean source](https://github.com/AxiomMath/Stacks/blob/012108f61d7f92a6ffc35ec3f263b6da5d438125/StacksFrontier/AlgebraicGeometry/Curves/WeilBound/WeilBound.lean),
+used in [Stacks Tag 03W5](https://stacks.math.columbia.edu/tag/03W5)).
+Using it here still requires accounting for singularities and points at infinity.
+
+Settling this theorem discharges the hypothesis of
+`LightsOutNumberTheory.nullitySquare_wagstaff_pos_of_affine_bound`,
+making positive nullity at side length `(2 ^ r + 1) / 3 - 1` unconditional
+for every odd `r ≥ 15`. It does not settle the infinitude of Wagstaff primes. -/
+theorem wagstaffAffinePointCountBound : LightsOutNumberTheory.WagstaffAffinePointCountBound := by
+  apply LightsOutNumberTheory.wagstaffAffinePointCountBound_of_affine_plane_estimate
+  sorry
+
 /-- Arithmetic characterization (`prob:prime-mad`): supply an explicit number-theoretic
 test for the primes with positive nullity. The specification states what the test must
 decide; a restatement of the nullity condition is not the intended answer. -/
@@ -29,7 +51,10 @@ def primeMadArithmeticCriterion :
   sorry
 
 /-- Prime infinitude (`conj:prime-mad`): infinitely many primes have positive nullity
-at side length `p - 1`. -/
+at side length `p - 1`. See
+`LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_fermat_or_mersenne` and
+`LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_fermat_mersenne_or_wagstaff`
+for conditional results. -/
 theorem infinitelyManyPrimeMadNumbers :
     {p : ℕ | p.Prime ∧ 0 < nullitySquare (p - 1)}.Infinite := by
   sorry
