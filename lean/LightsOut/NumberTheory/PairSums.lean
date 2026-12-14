@@ -246,22 +246,25 @@ private theorem zmod_pow_natCast {K : Type*} [Field K] {M : ℕ} [NeZero M] {z :
   conv_rhs => rw [← Nat.mod_add_div n M]
   rw [pow_add, pow_mul, hzM, one_pow, mul_one]
 
+/-- At most four ordered pairs of signed powers of two represent each
+nonzero residue. The sharper bound at a signed power follows by parity. -/
+def SignedPairSumBound (M : ℕ) (hodd : Odd M) : Prop :=
+  let hcop := Nat.coprime_two_left.mpr hodd
+  let H := signedPowerResidues M hcop
+  let Hval : Finset (ZMod M) := H.image Units.val
+  ∀ s : ZMod M, s ≠ 0 → (Hval.filter fun a => s - a ∈ Hval).card ≤ 4
+
 /-- Theorem 2 (`thm:pairs`) of `pair_sums.tex` in ordered residue form: if `(ζ, η)`
 lies on `1 + x + x⁻¹ + y + y⁻¹ = 0` with exact torus order `M` (`Odd M`, `1 < M`),
 then for every nonzero `s : ZMod M` there are at most `4` elements `u ∈ H_M` with
-`s - u ∈ H_M`, and at most `3` when `s ∈ H_M`. -/
+`s - u ∈ H_M`. -/
 theorem card_signedPowerResidues_add_eq_le {K : Type*} [Field K] [CharP K 2]
     {M : ℕ} (hM : 1 < M) (hodd : Odd M) {ζ η : K}
     (hζM : ζ ^ M = 1) (hηM : η ^ M = 1)
     (hexact : ∀ r : ℕ, ζ ^ r = 1 → η ^ r = 1 → M ∣ r)
-    (hrel : (ζ + ζ⁻¹) + (η + η⁻¹) = 1) :
-    let hcop := Nat.coprime_two_left.mpr hodd
-    let H := signedPowerResidues M hcop
-    let Hval : Finset (ZMod M) := H.image Units.val
-    ∀ s : ZMod M, s ≠ 0 →
-      (Hval.filter fun a => s - a ∈ Hval).card ≤ 4 ∧
-        (s ∈ Hval → (Hval.filter fun a => s - a ∈ Hval).card ≤ 3) := by
+    (hrel : (ζ + ζ⁻¹) + (η + η⁻¹) = 1) : SignedPairSumBound M hodd := by
   classical
+  unfold SignedPairSumBound
   have : NeZero M := ⟨by omega⟩
   have hζ0 : ζ ≠ 0 := by rintro rfl; simp [zero_pow (by omega : M ≠ 0)] at hζM
   have hη0 : η ≠ 0 := by rintro rfl; simp [zero_pow (by omega : M ≠ 0)] at hηM
@@ -307,18 +310,29 @@ theorem card_signedPowerResidues_add_eq_le {K : Type*} [Field K] [CharP K 2]
     intro h11
     have h0 : g s = g 0 := by simpa [g] using h11
     exact hs0 (hg_inj h0)
-  have hle4 : F.card ≤ 4 := by
-    rw [← Finset.card_image_of_injective F hg_inj]
-    refine card_traceCurve_mul_le_four (pow_ne_zero _ hζ0) (pow_ne_zero _ hη0) hgs_ne
-      (F.image g) ?_
-    intro p hp
-    obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hp
-    obtain ⟨haH, hsaH⟩ := Finset.mem_filter.mp ha
-    refine ⟨pow_ne_zero _ hζ0, pow_ne_zero _ hη0, hcurve a haH, ?_⟩
-    have hsub_curve := hcurve (s - a) hsaH
-    rw [zmod_pow_sub hζ0 hζM, zmod_pow_sub hη0 hηM] at hsub_curve
-    simpa only [g, mul_inv, inv_inv] using hsub_curve
-  refine ⟨hle4, fun hsH => ?_⟩
+  change F.card ≤ 4
+  rw [← Finset.card_image_of_injective F hg_inj]
+  refine card_traceCurve_mul_le_four (pow_ne_zero _ hζ0) (pow_ne_zero _ hη0) hgs_ne
+    (F.image g) ?_
+  intro p hp
+  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hp
+  obtain ⟨haH, hsaH⟩ := Finset.mem_filter.mp ha
+  refine ⟨pow_ne_zero _ hζ0, pow_ne_zero _ hη0, hcurve a haH, ?_⟩
+  have hsub_curve := hcurve (s - a) hsaH
+  rw [zmod_pow_sub hζ0 hζM, zmod_pow_sub hη0 hηM] at hsub_curve
+  simpa only [g, mul_inv, inv_inv] using hsub_curve
+
+/-- For a signed power `s`, the pair `(s/2, s/2)` is the unique fixed
+point of swapping the two summands, so the ordered count is odd. -/
+theorem SignedPairSumBound.card_le_three {M : ℕ} {hodd : Odd M} (h : SignedPairSumBound M hodd) :
+    let hcop := Nat.coprime_two_left.mpr hodd
+    let H := signedPowerResidues M hcop
+    let Hval := H.image Units.val
+    ∀ s : ZMod M, s ≠ 0 → s ∈ Hval → (Hval.filter fun a => s - a ∈ Hval).card ≤ 3 := by
+  have : NeZero M := ⟨hodd.pos.ne'⟩
+  intro hcop H Hval s hs0 hsH
+  let F := Hval.filter fun a => s - a ∈ Hval
+  have hle4 : F.card ≤ 4 := h s hs0
   obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hsH
   let t := ZMod.unitOfCoprime 2 hcop
   have ht_pos : 0 < orderOf t := isOfFinOrder_of_finite t |>.orderOf_pos
@@ -367,6 +381,293 @@ theorem card_signedPowerResidues_add_eq_le {K : Type*} [Field K] [CharP K 2]
   obtain ⟨k, hk⟩ := hev
   change F.card ≤ 3
   omega
+
+private theorem mem_signedPowerValues {M : ℕ} (h : Nat.Coprime 2 M) (x : ZMod M) :
+    x ∈ (signedPowerResidues M h).image Units.val ↔
+      ∃ r : ℕ, x = 2 ^ r ∨ x = -(2 ^ r) := by
+  constructor
+  · intro hx
+    obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp hx
+    obtain ⟨r, hr | hr⟩ := (mem_signedPowerResidues_iff h u).mp hu
+    · exact ⟨r, Or.inl (by simp [hr, ZMod.coe_unitOfCoprime])⟩
+    · exact ⟨r, Or.inr (by simp [hr, ZMod.coe_unitOfCoprime])⟩
+  · rintro ⟨r, rfl | rfl⟩
+    · exact Finset.mem_image.mpr ⟨_, (mem_signedPowerResidues_iff h _).mpr ⟨r, Or.inl rfl⟩,
+        by simp [ZMod.coe_unitOfCoprime]⟩
+    · exact Finset.mem_image.mpr ⟨_, (mem_signedPowerResidues_iff h _).mpr ⟨r, Or.inr rfl⟩,
+        by simp [ZMod.coe_unitOfCoprime]⟩
+
+/-- If `q = 2^r` and `(q - 1)² = 0`, then `q - 1 = q² - q = q³ - q²`.
+For `q ≠ 1`, five distinct ordered addends contradict the pair-sum bound. -/
+private theorem SignedPairSumBound.eq_one_of_sub_sq_zero {M : ℕ} {ho : Odd M}
+    (h : SignedPairSumBound M ho) (r : ℕ) (hd : ((2 : ZMod M) ^ r - 1) ^ 2 = 0) :
+    (2 : ZMod M) ^ r = 1 := by
+  let q : ZMod M := 2 ^ r
+  let c := Nat.coprime_two_left.mpr ho
+  let H := (signedPowerResidues M c).image Units.val
+  change (q - 1) ^ 2 = 0 at hd
+  change q = 1
+  by_contra hne
+  have h2 : IsUnit (2 : ZMod M) := (ZMod.isUnit_iff_coprime 2 M).mpr c
+  have ht : 2 * (q - 1) ≠ 0 := fun he =>
+    hne (sub_eq_zero.mp (h2.mul_left_cancel (he.trans (mul_zero _).symm)))
+  have hsq : q ^ 2 ≠ 1 := by intro he; apply ht; linear_combination he - hd
+  have hqq : q ≠ q ^ 2 := by intro he; apply hne; linear_combination -he - hd
+  have hfix : q * (q - 1) = q - 1 := by linear_combination hd
+  have hfix2 : q ^ 2 * (q - 1) = q - 1 := by rw [pow_two, mul_assoc, hfix, hfix]
+  have opp (x y : ZMod M) (hx : x * (q - 1) = q - 1) (hy : y * (q - 1) = q - 1) :
+      x ≠ -y := by
+    intro he
+    apply ht
+    linear_combination (q - 1) * he - hx - hy
+  let S : Finset (ZMod M) := {q, q ^ 2, -1, -q, -(q ^ 2)}
+  have hcard : S.card = 5 := by
+    have h1 := one_mul (q - 1)
+    simp [S, Finset.card_insert_of_notMem, Ne.symm hne, hsq.symm, hqq, opp q 1 hfix h1,
+      opp q q hfix hfix, opp q (q ^ 2) hfix hfix2, opp (q ^ 2) 1 hfix2 h1,
+      opp (q ^ 2) q hfix2 hfix, opp (q ^ 2) (q ^ 2) hfix2 hfix2]
+  have hpow (i : ℕ) : q ^ i ∈ H ∧ -(q ^ i) ∈ H := by
+    rw [show q ^ i = 2 ^ (r * i) by rw [pow_mul]]
+    exact ⟨(mem_signedPowerValues c _).mpr ⟨_, Or.inl rfl⟩,
+      (mem_signedPowerValues c _).mpr ⟨_, Or.inr rfl⟩⟩
+  have hq : q ∈ H ∧ -q ∈ H := by simpa using hpow 1
+  have hm : -1 ∈ H := by simpa using (hpow 0).2
+  have hsub : S ⊆ H.filter fun x => q - 1 - x ∈ H := by
+    simp only [S, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_filter]
+    refine ⟨⟨hq.1, ?_⟩, ⟨(hpow 2).1, ?_⟩, ⟨hm, ?_⟩, ⟨hq.2, ?_⟩, (hpow 2).2, ?_⟩
+    · rwa [show q - 1 - q = -1 by ring]
+    · rw [show q - 1 - q ^ 2 = -q by linear_combination -hd]; exact hq.2
+    · rw [sub_neg_eq_add, sub_add_cancel]; exact hq.1
+    · rw [show q - 1 - -q = q ^ 2 by linear_combination -hd]; exact (hpow 2).1
+    · rw [show q - 1 - -(q ^ 2) = q ^ 3 by linear_combination -hfix2]; exact (hpow 3).1
+  have := (Finset.card_le_card hsub).trans (h _ (sub_ne_zero.mpr hne))
+  omega
+
+/-- Above the plateau, the order modulo `p^(j-1)` gives a power of two
+that is `1` modulo `p^(j-1)` but not modulo `p^j`. -/
+theorem SignedPairSumBound.le_wieferichDepth {p j : ℕ} (hp : p.Prime) (ho : Odd p)
+    (hj : 2 ≤ j) (h : SignedPairSumBound (p ^ j) (Odd.pow ho)) :
+    j ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) := by
+  let r := orderOf (2 : ZMod (p ^ (j - 1)))
+  have hdiv : p ^ (j - 1) ∣ 2 ^ r - 1 := (zmod_two_pow_eq_one_iff _ _).mp (pow_orderOf_eq_one _)
+  have hd : p ^ j ∣ (2 ^ r - 1) ^ 2 := by
+    refine Dvd.dvd.trans ?_ (pow_dvd_pow_of_dvd hdiv 2)
+    rw [← pow_mul]
+    exact pow_dvd_pow _ (by omega)
+  rw [← ZMod.natCast_eq_zero_iff, Nat.cast_pow, Nat.cast_sub Nat.one_le_two_pow] at hd
+  push_cast at hd
+  have hr : 0 < r := by
+    dsimp only [r]
+    rw [orderOf_two_mod_prime_pow hp ho (by omega)]
+    exact mul_pos (two_order_pos hp ho) (pow_pos hp.pos _)
+  have hle := Nat.le_of_dvd hr (orderOf_dvd_of_pow_eq_one (h.eq_one_of_sub_sq_zero r hd))
+  dsimp only [r] at hle
+  rw [orderOf_two_mod_prime_pow hp ho (by omega : 0 < j),
+    orderOf_two_mod_prime_pow hp ho (by omega : 0 < j - 1)] at hle
+  have := (Nat.pow_le_pow_iff_right hp.one_lt).mp
+    (Nat.le_of_mul_le_mul_left hle (two_order_pos hp ho))
+  omega
+
+/-- The three ordered representations of `2` with first addend `1, 4, -2`
+leave no room for `(-2x, 2(x+1))` unless `x` is one of the forced cases. -/
+private theorem SignedPairSumBound.not_quadratic {M : ℕ} {ho : Odd M}
+    (h : SignedPairSumBound M ho) (hM : 5 < M) (r t : ℕ)
+    (hplus : (2 : ZMod M) ^ r + 1 = 2 ^ t ∨ (2 : ZMod M) ^ r + 1 = -(2 ^ t)) :
+    let x := (2 : ZMod M) ^ r
+    x ^ 2 + x + 1 ≠ 0 ∧ x ^ 2 + 1 ≠ 0 := by
+  intro x
+  let c := Nat.coprime_two_left.mpr ho
+  let H := (signedPowerResidues M c).image Units.val
+  let F := H.filter fun a => 2 - a ∈ H
+  have hn (n : ℕ) (hn : 0 < n) (hlt : n < M) : (n : ZMod M) ≠ 0 :=
+    (ZMod.natCast_eq_zero_iff _ _).not.mpr (Nat.not_dvd_of_pos_of_lt hn hlt)
+  have htwo : (2 : ZMod M) ≠ 0 := by exact_mod_cast hn 2 (by decide) (by omega)
+  have hthree : (3 : ZMod M) ≠ 0 := by exact_mod_cast hn 3 (by decide) (by omega)
+  have hfive : (5 : ZMod M) ≠ 0 := by exact_mod_cast hn 5 (by decide) (by omega)
+  have hsix : (6 : ZMod M) ≠ 0 := by
+    exact_mod_cast hn 6 (by decide) (by obtain ⟨k, hk⟩ := ho; omega)
+  have hpow (i : ℕ) : (2 : ZMod M) ^ i ∈ H ∧ -((2 : ZMod M) ^ i) ∈ H :=
+    ⟨(mem_signedPowerValues c _).mpr ⟨_, Or.inl rfl⟩,
+      (mem_signedPowerValues c _).mpr ⟨_, Or.inr rfl⟩⟩
+  have h2 : (2 : ZMod M) ∈ H ∧ (-2 : ZMod M) ∈ H := by simpa using hpow 1
+  have h1 : (1 : ZMod M) ∈ H := by simpa using (hpow 0).1
+  have h4 : (4 : ZMod M) ∈ H := by rw [show (4 : ZMod M) = 2 ^ 2 by norm_num]; exact (hpow 2).1
+  have hcard : ({1, 4, -2} : Finset (ZMod M)).card = 3 := by
+    refine Finset.card_eq_three.mpr ⟨1, 4, -2, ?_, ?_, ?_, rfl⟩
+    · intro he; apply hthree; linear_combination -he
+    · intro he; apply hthree; linear_combination he
+    · intro he; apply hsix; linear_combination he
+  have hsub : ({1, 4, -2} : Finset (ZMod M)) ⊆ F := by
+    simp only [F, Finset.insert_subset_iff, Finset.singleton_subset_iff, Finset.mem_filter]
+    rw [show (2 : ZMod M) - 1 = 1 by ring, show (2 : ZMod M) - 4 = -2 by ring,
+      show (2 : ZMod M) - -2 = 4 by ring]
+    exact ⟨⟨h1, h1⟩, ⟨h4, h2.2⟩, h2.2, h4⟩
+  have hx : -(2 * x) ∈ F := by
+    refine Finset.mem_filter.mpr ⟨by rw [← pow_succ' (2 : ZMod M) r]; exact (hpow _).2, ?_⟩
+    rw [show 2 - -(2 * x) = 2 * (x + 1) by ring]
+    rcases hplus with hplus | hplus
+    · rw [hplus, ← pow_succ']; exact (hpow _).1
+    · rw [hplus, mul_neg, ← pow_succ']; exact (hpow _).2
+  rw [← Finset.eq_of_subset_of_card_le hsub ((h.card_le_three 2 htwo h2.1).trans hcard.ge),
+    Finset.mem_insert, Finset.mem_insert, Finset.mem_singleton] at hx
+  have hu : IsUnit (2 : ZMod M) := (ZMod.isUnit_iff_coprime 2 M).mpr c
+  rcases hx with ha | ha | ha
+  · constructor
+    · intro he; apply hthree; linear_combination 4 * he + (2 * x + 1) * ha
+    · intro he; apply hfive; linear_combination 4 * he + (2 * x - 1) * ha
+  · rw [show x = -2 from hu.mul_left_cancel (by linear_combination -ha)]
+    constructor <;> intro he
+    · exact hthree (by linear_combination he)
+    · exact hfive (by linear_combination he)
+  · rw [show x = 1 from hu.mul_left_cancel (by linear_combination -ha)]
+    constructor <;> intro he
+    · exact hthree (by linear_combination he)
+    · exact htwo (by linear_combination he)
+
+/-- At a prospective first failure the pair-sum test alone implies the
+Wieferich depth constraint and both trace–norm order restrictions. -/
+theorem SignedPairSumBound.prime_power_restrictions {p j : ℕ} (hp : p.Prime) (ho : Odd p)
+    (hj : 2 ≤ j) (h : SignedPairSumBound (p ^ j) (Odd.pow ho)) :
+    5 < p ∧ j ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) ∧
+      ¬3 ∣ orderOf (2 : ZMod p) ∧ padicValNat 2 (orderOf (2 : ZMod p)) ≠ 2 := by
+  have hc := h.le_wieferichDepth hp ho hj
+  have hf := two_order_pos hp ho
+  have hp5 : 5 < p := by
+    have hsq : p ^ 2 ∣ 2 ^ orderOf (2 : ZMod p) - 1 :=
+      (padicValNat_dvd_iff_le_of_ne_one hp.ne_one
+        (Nat.sub_pos_of_lt (Nat.one_lt_pow hf.ne' (by decide))).ne').mpr (hj.trans hc)
+    have hv := ((isWieferichPrime_iff_orderOf hp ho).mpr hsq).2
+    by_contra! hle
+    have := hp.two_le
+    obtain ⟨k, hk⟩ := ho
+    rcases (show p = 3 ∨ p = 5 by omega) with rfl | rfl <;> revert hv <;> decide
+  have hN : 5 < p ^ j := hp5.trans_le (Nat.le_self_pow (by omega) p)
+  refine ⟨hp5, hc, ?_, ?_⟩
+  · intro h3
+    obtain ⟨r, hr⟩ := exists_cubic_factor_of_three_dvd_orderOf hp (by omega) h3 (by omega : 0 < j)
+    rw [← ZMod.natCast_eq_zero_iff] at hr
+    push_cast at hr
+    exact (h.not_quadratic hN r (r * 2) (Or.inr (by rw [pow_mul]; linear_combination hr))).1 hr
+  · intro h2
+    have h4 := (padicValNat_dvd_iff_le hf.ne').mpr h2.ge
+    have h8 : ¬2 ^ 3 ∣ orderOf (2 : ZMod p) :=
+      fun hd => absurd ((padicValNat_dvd_iff_le hf.ne').mp hd) (by omega)
+    norm_num at h4 h8
+    obtain ⟨r, hr⟩ := h4
+    obtain ⟨t, hq, hs⟩ := exists_two_factor_of_orderOf_eq_four_mul hp ho
+      (Nat.odd_iff.mpr (by omega)) hr (by omega : 0 < j)
+    rw [← ZMod.natCast_eq_zero_iff] at hq
+    push_cast at hq
+    refine (h.not_quadratic hN (2 * t + 1) (t + 1) ?_).2 hq
+    rcases hs with hs | hs
+    · rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (two_factor_shift_le t), sub_eq_zero] at hs
+      push_cast at hs
+      exact Or.inl hs
+    · rw [← ZMod.natCast_eq_zero_iff] at hs
+      push_cast at hs
+      exact Or.inr (eq_neg_of_add_eq_zero_left hs)
+
+/-- If the signed order is unchanged, reduction is injective on signed powers.
+In particular a nonzero sum of two of them cannot reduce to zero. -/
+private theorem SignedPairSumBound.lift {M N : ℕ} (hM : 1 < M) (hN : 1 < N)
+    (hm : Odd M) (hn : Odd N) (hd : M ∣ N)
+    (heq : signedOrder 2 M (Nat.coprime_two_left.mpr hm) =
+      signedOrder 2 N (Nat.coprime_two_left.mpr hn))
+    (h : SignedPairSumBound M hm) : SignedPairSumBound N hn := by
+  let cm := Nat.coprime_two_left.mpr hm
+  let cn := Nat.coprime_two_left.mpr hn
+  let A := (signedPowerResidues N cn).image Units.val
+  let B := (signedPowerResidues M cm).image Units.val
+  let π := ZMod.castHom hd (ZMod M)
+  have hπ : π 2 = 2 := by simpa using map_natCast π 2
+  have hmap (x : ZMod N) (hx : x ∈ A) : π x ∈ B := by
+    obtain ⟨r, rfl | rfl⟩ := (mem_signedPowerValues cn x).mp hx
+    · exact (mem_signedPowerValues cm _).mpr ⟨r, Or.inl (by simp [hπ])⟩
+    · exact (mem_signedPowerValues cm _).mpr ⟨r, Or.inr (by simp [hπ])⟩
+  have himage : A.image π = B := by
+    refine Finset.Subset.antisymm (Finset.image_subset_iff.mpr hmap) ?_
+    intro x hx
+    obtain ⟨r, rfl | rfl⟩ := (mem_signedPowerValues cm x).mp hx
+    · exact Finset.mem_image.mpr ⟨2 ^ r, (mem_signedPowerValues cn _).mpr ⟨r, Or.inl rfl⟩,
+        by simp [hπ]⟩
+    · exact Finset.mem_image.mpr ⟨-(2 ^ r), (mem_signedPowerValues cn _).mpr ⟨r, Or.inr rfl⟩,
+        by simp [hπ]⟩
+  have hinj : Set.InjOn π A := by
+    rw [← Finset.card_image_iff, himage]
+    dsimp only [A, B]
+    rw [Finset.card_image_of_injective _ Units.val_injective,
+      Finset.card_image_of_injective _ Units.val_injective,
+      card_signedPowerResidues hM hm, card_signedPowerResidues hN hn, heq]
+  unfold SignedPairSumBound
+  intro _ _ _ s hs
+  let F := A.filter fun x => s - x ∈ A
+  by_cases hF : F.Nonempty
+  · obtain ⟨x, hx⟩ := hF
+    obtain ⟨hxA, hsx⟩ := Finset.mem_filter.mp hx
+    have hneg : -x ∈ A := by
+      obtain ⟨r, rfl | rfl⟩ := (mem_signedPowerValues cn x).mp hxA
+      · exact (mem_signedPowerValues cn _).mpr ⟨r, Or.inr rfl⟩
+      · exact (mem_signedPowerValues cn _).mpr ⟨r, Or.inl (neg_neg _)⟩
+    have hs' : π s ≠ 0 := by
+      intro hzero
+      have he : s - x = -x := hinj hsx hneg (by simp [hzero])
+      exact hs (by simpa using congrArg (· + x) he)
+    have hle : F.card ≤ (B.filter fun y => π s - y ∈ B).card := by
+      refine Finset.card_le_card_of_injOn π ?_ (hinj.mono (Finset.filter_subset _ _))
+      intro y hy
+      obtain ⟨hyA, hsy⟩ := Finset.mem_filter.mp hy
+      exact Finset.mem_filter.mpr ⟨hmap y hyA, by rw [← map_sub]; exact hmap _ hsy⟩
+    exact hle.trans (h (π s) hs')
+  · have hzero := Finset.card_eq_zero.mpr (Finset.not_nonempty_iff_eq_empty.mp hF)
+    exact hzero.le.trans (Nat.zero_le _)
+
+/-- Endpoint corollary of `pair_sums.tex`: a relation anywhere on the
+plateau forces the pair-sum bound at its top, even for mixed orders. -/
+theorem signedPairSumBound_of_five_term {K : Type*} [Field K] [CharP K 2] {p k : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hk : 0 < k)
+    (hc : k ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
+    {u v : K} (hu : u ^ (p ^ k) = 1) (hv : v ^ (p ^ k) = 1)
+    (hrel : (u + u⁻¹) + 1 = v + v⁻¹) :
+    SignedPairSumBound (p ^ k) (Odd.pow hodd) := by
+  obtain ⟨j, hj, hM⟩ := (Nat.dvd_prime_pow hp).mp
+    (Nat.lcm_dvd (orderOf_dvd_of_pow_eq_one hu) (orderOf_dvd_of_pow_eq_one hv))
+  have hu' : u ^ (p ^ j) = 1 :=
+    orderOf_dvd_iff_pow_eq_one.mp (hM ▸ Nat.dvd_lcm_left _ _)
+  have hv' : v ^ (p ^ j) = 1 :=
+    orderOf_dvd_iff_pow_eq_one.mp (hM ▸ Nat.dvd_lcm_right _ _)
+  have hj0 : 0 < j := by
+    by_contra! h
+    simp only [show j = 0 by omega, pow_zero, pow_one] at hu' hv'
+    simp [hu', hv', CharTwo.add_self_eq_zero] at hrel
+  refine SignedPairSumBound.lift (Nat.one_lt_pow hj0.ne' hp.one_lt)
+    (Nat.one_lt_pow hk.ne' hp.one_lt) (Odd.pow hodd) (Odd.pow hodd) (pow_dvd_pow p hj) ?_ ?_
+  · rw [signedOrder_two_prime_pow_eq hp hodd hj0, signedOrder_two_prime_pow_eq hp hodd hk,
+      Nat.sub_eq_zero_of_le (hj.trans hc), Nat.sub_eq_zero_of_le hc]
+  · refine card_signedPowerResidues_add_eq_le (Nat.one_lt_pow hj0.ne' hp.one_lt)
+      (Odd.pow hodd) hu' hv' ?_ ?_
+    · intro r hur hvr
+      rw [← hM]
+      exact Nat.lcm_dvd (orderOf_dvd_of_pow_eq_one hur) (orderOf_dvd_of_pow_eq_one hvr)
+    · rw [← hrel, ← add_assoc, CharTwo.add_self_eq_zero, zero_add]
+
+/-- If the endpoint has too many representations of a nonzero residue,
+the nullity is zero at every level of this prime tower. -/
+theorem nullitySquare_prime_pow_eq_zero_of_pair_sum_violation {p : ℕ}
+    (hp : p.Prime) (hodd : Odd p)
+    (hfail : ¬SignedPairSumBound (p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
+      (Odd.pow hodd)) (k : ℕ) :
+    nullitySquare (p ^ k - 1) = 0 := by
+  let c := padicValNat p (2 ^ orderOf (2 : ZMod p) - 1)
+  have hc : 0 < c := one_le_padicValNat_two_pow_orderOf hp hodd
+  have hzero (j : ℕ) (hj : j ≤ c) : nullitySquare (p ^ j - 1) = 0 := by
+    apply nullitySquare_sub_one_eq_zero_of_no_five_term (Odd.pow hodd)
+    intro u v _ _ hu hv hrel
+    have lift (x : AlgebraicClosure (ZMod 2)) (hx : x ^ (p ^ j) = 1) : x ^ (p ^ c) = 1 :=
+      orderOf_dvd_iff_pow_eq_one.mp ((orderOf_dvd_of_pow_eq_one hx).trans (pow_dvd_pow p hj))
+    exact hfail (signedPairSumBound_of_five_term hp hodd hc le_rfl (lift u hu) (lift v hv) hrel)
+  rcases le_total k c with h | h
+  · exact hzero k h
+  · exact (nullitySquare_prime_pow_eq_plateau hp hodd h).trans (hzero c le_rfl)
 
 /-- Square-root signed-order bound (`pair_sums.tex`, Section 1; Blokhuis et al.
 2018): if `p > 3` is prime and `d(p - 1) > 0`, then `ρ₂(p)² < p`. -/
@@ -452,13 +753,13 @@ theorem signedOrder_sq_lt_of_nullitySquare_prime_sub_one_pos {p : ℕ}
     calc
       ∑ s ∈ Hval, (F s).card ≤ ∑ _s ∈ Hval, 3 :=
         Finset.sum_le_sum fun s hs =>
-          (hfibers s (fun h0 => h0_not_mem (h0 ▸ hs))).2 hs
+          hfibers.card_le_three s (fun h0 => h0_not_mem (h0 ▸ hs)) hs
       _ = 2 * ρ * 3 := by simp [hHval_card]
   have hsum_Rest : ∑ s ∈ Rest, (F s).card ≤ (p - 1 - 2 * ρ) * 4 := by
     calc
       ∑ s ∈ Rest, (F s).card ≤ ∑ _s ∈ Rest, 4 :=
         Finset.sum_le_sum fun s hs =>
-          (hfibers s (Finset.mem_erase.mp (Finset.mem_sdiff.mp hs).1).1).1
+          hfibers s (Finset.mem_erase.mp (Finset.mem_sdiff.mp hs).1).1
       _ = (p - 1 - 2 * ρ) * 4 := by simp [hRest_card]
   have hprod_card : (Hval ×ˢ Hval).card = 4 * ρ ^ 2 := by
     rw [Finset.card_product, hHval_card]

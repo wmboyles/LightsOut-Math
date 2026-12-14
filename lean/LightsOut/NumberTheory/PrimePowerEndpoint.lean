@@ -12,7 +12,7 @@ so the identities work in any ambient field of characteristic two. -/
 
 namespace LightsOutNumberTheory
 
-private theorem two_factor_shift_le (t : ℕ) :
+theorem two_factor_shift_le (t : ℕ) :
     (2 : ℕ) ^ (t + 1) ≤ 2 ^ (2 * t + 1) + 1 :=
   (Nat.pow_le_pow_right (by decide) (by omega : t + 1 ≤ 2 * t + 1)).trans (Nat.le_succ _)
 
@@ -35,9 +35,10 @@ section CharTwo
 
 variable {K : Type*} [Field K] [CharP K 2]
 
-private def reciprocalSum (u : K) : K := u + u⁻¹
+/-- The trace coordinate on the five-term curve. -/
+def reciprocalSum (u : K) : K := u + u⁻¹
 
-private theorem reciprocalSum_frobenius (u : K) (r : ℕ) :
+theorem reciprocalSum_frobenius (u : K) (r : ℕ) :
     reciprocalSum (u ^ (2 ^ r)) = (reciprocalSum u) ^ (2 ^ r) := by
   simp only [reciprocalSum, add_pow_char_pow, inv_pow]
 
@@ -54,7 +55,7 @@ private theorem reciprocalSum_eq_zero_iff {u : K} (hu : u ≠ 0) :
   · rintro rfl
     simp [reciprocalSum, CharTwo.add_self_eq_zero]
 
-private theorem orderOf_eq_three_of_reciprocalSum_eq_one {u : K}
+theorem orderOf_eq_three_of_reciprocalSum_eq_one {u : K}
     (h : reciprocalSum u = 1) : orderOf u = 3 := by
   have hu : u ≠ 0 := by rintro rfl; simp [reciprocalSum] at h
   have hs : u ^ 2 + 1 = u := by
@@ -294,7 +295,7 @@ end CharTwo
 
 open Polynomial GridFibonacci
 
-private theorem nullitySquare_sub_one_eq_zero_of_no_five_term {N : ℕ} (hN : Odd N)
+theorem nullitySquare_sub_one_eq_zero_of_no_five_term {N : ℕ} (hN : Odd N)
     (hexclude : ∀ u v : AlgebraicClosure (ZMod 2), u ≠ 1 → v ≠ 1 →
       u ^ N = 1 → v ^ N = 1 → (u + u⁻¹) + 1 = v + v⁻¹ → False) :
     nullitySquare (N - 1) = 0 := by
@@ -304,13 +305,10 @@ private theorem nullitySquare_sub_one_eq_zero_of_no_five_term {N : ℕ} (hN : Od
     exists_root_pair_of_gcdDegree_pos (AlgebraicClosure (ZMod 2)) hN (Nat.pos_of_ne_zero h)
   exact hexclude u v hu hv hup hvp hrel
 
-/-- If `p > 3` and the order of two modulo `p` is a multiple of three, the
-cubic exclusion rules out every relation `(u + u⁻¹) + 1 = v + v⁻¹` between
-`p^k`-th roots of unity (`k > 0`) in a field of characteristic two. -/
-theorem not_five_term_of_three_dvd_orderOf {K : Type*} [Field K] [CharP K 2] {p k : ℕ}
-    (hp : p.Prime) (hpgt : 3 < p) (hthree : 3 ∣ orderOf (2 : ZMod p)) (hk : 0 < k)
-    {u v : K} (hup : u ^ (p ^ k) = 1) (hvp : v ^ (p ^ k) = 1)
-    (hrel : (u + u⁻¹) + 1 = v + v⁻¹) : False := by
+/-- The cubic factor containing the entire prime power. -/
+theorem exists_cubic_factor_of_three_dvd_orderOf {p k : ℕ}
+    (hp : p.Prime) (hpgt : 3 < p) (hthree : 3 ∣ orderOf (2 : ZMod p)) (hk : 0 < k) :
+    ∃ r : ℕ, p ^ k ∣ (2 ^ r) ^ 2 + 2 ^ r + 1 := by
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
   obtain ⟨d, hd⟩ := hthree
   have hdpos : 0 < d := by have := two_order_pos hp hodd; omega
@@ -337,8 +335,18 @@ theorem not_five_term_of_three_dvd_orderOf {K : Type*} [Field K] [CharP K 2] {p 
     rw [Nat.sub_mul, one_mul]
     have h : q * (q ^ 2 + q + 1) + 1 = q ^ 3 + (q ^ 2 + q + 1) := by ring
     omega
-  have hdiv' : p ^ k ∣ q ^ 2 + q + 1 :=
-    ((hp.coprime_iff_not_dvd.mpr hnot).pow_left k).dvd_of_dvd_mul_left (hfactor ▸ hdiv)
+  exact ⟨r, ((hp.coprime_iff_not_dvd.mpr hnot).pow_left k).dvd_of_dvd_mul_left
+    (hfactor ▸ hdiv)⟩
+
+/-- If `p > 3` and the order of two modulo `p` is a multiple of three, the
+cubic exclusion rules out every relation `(u + u⁻¹) + 1 = v + v⁻¹` between
+`p^k`-th roots of unity (`k > 0`) in a field of characteristic two. -/
+theorem not_five_term_of_three_dvd_orderOf {K : Type*} [Field K] [CharP K 2] {p k : ℕ}
+    (hp : p.Prime) (hpgt : 3 < p) (hthree : 3 ∣ orderOf (2 : ZMod p)) (hk : 0 < k)
+    {u v : K} (hup : u ^ (p ^ k) = 1) (hvp : v ^ (p ^ k) = 1)
+    (hrel : (u + u⁻¹) + 1 = v + v⁻¹) : False := by
+  obtain ⟨r, hdiv'⟩ := exists_cubic_factor_of_three_dvd_orderOf hp hpgt hthree hk
+  let q := 2 ^ r
   have hpow {z : K} (hz : z ^ (p ^ k) = 1) : z ^ (q ^ 2 + q + 1) = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp ((orderOf_dvd_of_pow_eq_one hz).trans hdiv')
   have hnot_three {z : K} (hz : z ^ (p ^ k) = 1) (h3 : orderOf z = 3) : False := by
@@ -357,15 +365,13 @@ theorem nullitySquare_prime_pow_eq_zero_of_three_dvd_orderOf {p k : ℕ}
   nullitySquare_sub_one_eq_zero_of_no_five_term (Odd.pow (hp.odd_of_ne_two (by omega)))
     fun _ _ _ _ hup hvp hrel => not_five_term_of_three_dvd_orderOf hp hpgt hthree hk hup hvp hrel
 
-/-- If the order of two modulo an odd prime other than five is four times an
-odd number, the two-factor exclusion rules out every relation
-`(u + u⁻¹) + 1 = v + v⁻¹` between `p^k`-th roots of unity (`k > 0`) in a field
-of characteristic two. -/
-theorem not_five_term_of_orderOf_eq_four_mul {K : Type*} [Field K] [CharP K 2] {p k r : ℕ}
-    (hp : p.Prime) (hodd : Odd p) (hp5 : p ≠ 5) (hr : Odd r)
-    (horder : orderOf (2 : ZMod p) = 4 * r) (hk : 0 < k)
-    {u v : K} (hup : u ^ (p ^ k) = 1) (hvp : v ^ (p ^ k) = 1)
-    (hrel : (u + u⁻¹) + 1 = v + v⁻¹) : False := by
+/-- The prime power divides one of the two coprime factors of `q² + 1`. -/
+theorem exists_two_factor_of_orderOf_eq_four_mul {p k r : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hr : Odd r)
+    (horder : orderOf (2 : ZMod p) = 4 * r) (hk : 0 < k) :
+    ∃ t : ℕ, let q := 2 ^ (2 * t + 1)
+             let s := 2 ^ (t + 1)
+             p ^ k ∣ q ^ 2 + 1 ∧ (p ^ k ∣ q + 1 - s ∨ p ^ k ∣ q + 1 + s) := by
   let l := p ^ (k - padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
   have hl : Odd (r * l) := hr.mul (Odd.pow hodd)
   obtain ⟨t, ht⟩ := hl
@@ -386,22 +392,35 @@ theorem not_five_term_of_orderOf_eq_four_mul {K : Type*} [Field K] [CharP K 2] {
     have h := (zmod_two_pow_eq_neg_one_iff _ _).mp hpow
     rw [mul_comm 2 (2 * t + 1), pow_mul] at h
     exact h
+  refine ⟨t, hdiv, ?_⟩
   rw [← two_factor_mul t] at hdiv
   change p ^ k ∣ (q + 1 - s) * (q + 1 + s) at hdiv
-  have hchoose : p ^ k ∣ q + 1 - s ∨ p ^ k ∣ q + 1 + s := by
-    by_cases hminus : p ∣ q + 1 - s
-    · have hplus : ¬p ∣ q + 1 + s := by
-        intro h
-        have hle : s ≤ q + 1 := two_factor_shift_le t
-        have hdiff : q + 1 + s - (q + 1 - s) = 2 ^ (t + 2) := by
-          rw [pow_succ']
-          change _ = 2 * s
-          omega
-        have hp2 : p ≠ 2 := fun he => (by decide : ¬Odd 2) (he ▸ hodd)
-        exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
-          (hp.dvd_of_dvd_pow (hdiff ▸ Nat.dvd_sub h hminus)))
-      exact Or.inl (((hp.coprime_iff_not_dvd.mpr hplus).pow_left k).dvd_of_dvd_mul_right hdiv)
-    · exact Or.inr (((hp.coprime_iff_not_dvd.mpr hminus).pow_left k).dvd_of_dvd_mul_left hdiv)
+  by_cases hminus : p ∣ q + 1 - s
+  · have hplus : ¬p ∣ q + 1 + s := by
+      intro h
+      have hle : s ≤ q + 1 := two_factor_shift_le t
+      have hdiff : q + 1 + s - (q + 1 - s) = 2 ^ (t + 2) := by
+        rw [pow_succ']
+        change _ = 2 * s
+        omega
+      have hp2 : p ≠ 2 := fun he => (by decide : ¬Odd 2) (he ▸ hodd)
+      exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp
+        (hp.dvd_of_dvd_pow (hdiff ▸ Nat.dvd_sub h hminus)))
+    exact Or.inl (((hp.coprime_iff_not_dvd.mpr hplus).pow_left k).dvd_of_dvd_mul_right hdiv)
+  · exact Or.inr (((hp.coprime_iff_not_dvd.mpr hminus).pow_left k).dvd_of_dvd_mul_left hdiv)
+
+/-- If the order of two modulo an odd prime other than five is four times an
+odd number, the two-factor exclusion rules out every relation
+`(u + u⁻¹) + 1 = v + v⁻¹` between `p^k`-th roots of unity (`k > 0`) in a field
+of characteristic two. -/
+theorem not_five_term_of_orderOf_eq_four_mul {K : Type*} [Field K] [CharP K 2] {p k r : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hp5 : p ≠ 5) (hr : Odd r)
+    (horder : orderOf (2 : ZMod p) = 4 * r) (hk : 0 < k)
+    {u v : K} (hup : u ^ (p ^ k) = 1) (hvp : v ^ (p ^ k) = 1)
+    (hrel : (u + u⁻¹) + 1 = v + v⁻¹) : False := by
+  obtain ⟨t, _, hchoose⟩ := exists_two_factor_of_orderOf_eq_four_mul hp hodd hr horder hk
+  let q := 2 ^ (2 * t + 1)
+  let s := 2 ^ (t + 1)
   have hpow' {z : K} (hz : z ^ (p ^ k) = 1) :
       z ^ (q + 1 - s) = 1 ∨ z ^ (q + 1 + s) = 1 := by
     simpa only [← orderOf_dvd_iff_pow_eq_one] using

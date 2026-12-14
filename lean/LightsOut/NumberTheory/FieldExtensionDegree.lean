@@ -9,7 +9,7 @@ namespace LightsOutNumberTheory
 
 open IntermediateField
 
-private theorem add_inv_eq_add_inv_iff {K : Type*} [Field K]
+theorem add_inv_eq_add_inv_iff {K : Type*} [Field K]
     (a b : K) (ha : a ≠ 0) (hb : b ≠ 0) :
     a + a⁻¹ = b + b⁻¹ ↔ a = b ∨ a = b⁻¹ := by
   rw [← sub_eq_zero, ← mul_right_inj' (mul_ne_zero ha hb), mul_zero,

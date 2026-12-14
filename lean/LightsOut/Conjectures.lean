@@ -4,9 +4,11 @@ import LightsOut.ExternalResults.PlaneCurvePointAvoiding
 import LightsOut.Board.Grid
 import LightsOut.Nullity.FourFifths
 import LightsOut.Clicks.Basic
+import LightsOut.NumberTheory.FiveTermSlopes
 import LightsOut.NumberTheory.PairSums
 import LightsOut.NumberTheory.PrimeMad
 import LightsOut.NumberTheory.PrimePowerStabilization
+import LightsOut.NumberTheory.SignedCube
 import LightsOut.NumberTheory.WagstaffGeometry
 
 /-! Open problems from `tex/conjectures/conjectures.tex`, and the minimal
@@ -14,7 +16,8 @@ statements they reduce to.
 
 **Conjectures about `d(n)` and `MCP(n)`**, in the second section below:
 * `wieferichEndpoint`: `d(p^k - 1) = d(p - 1)` for every prime `p > 5` and
-  `k ≥ 1`; proved from `fiveTermEndpointLemma`.
+  `k ≥ 1`; reduced by `fiveTermEndpointLemma` to a first failure, which
+  the pair-sum bound forces onto the Wieferich plateau.
 * `primeMadArithmeticCriterion` and `infinitelyManyPrimeMadNumbers`: the primes
   `p` with `d(p - 1) > 0`; `infinitelyManyPrimeMadNumbers` is proved from
   `infinitelyManyFermatMersenneOrWagstaffPrimes` (and the drop-in `Stacks`
@@ -28,8 +31,8 @@ statements they reduce to.
 
 **Minimal statements**, in the first section below because Lean requires them
 to be declared before the results proved from them:
-* `fiveTermEndpointResidualCase`, the only open case of `fiveTermEndpointLemma`:
-  five-term relations among roots of unity in characteristic two.
+* `fiveTermEndpointResidualCase`: exclude a normalized five-term relation
+  surviving the pair-sum, signed-cube and slope tests.
 * `nullityFourFifthsOddPart`: the `4/5` bound for odd `n + 1`, equivalently a
   point count on an elliptic curve over `𝔽̄₂`.
 * `infinitelyManyFermatMersenneOrWagstaffPrimes`: infinitude of primes in the
@@ -45,31 +48,98 @@ namespace LightsOut.Conjectures
 
 /-! ### Five-term relations at the Wieferich endpoint -/
 
-/-- Residual case of `fiveTermEndpointLemma`: a base-`2` Wieferich prime `p > 5`
-with `3 ∤ ord_p(2)` and `v_2(ord_p(2)) ≠ 2`. The trace–norm exclusions
-`LightsOutNumberTheory.not_five_term_of_three_dvd_orderOf` and
-`LightsOutNumberTheory.not_five_term_of_orderOf_eq_four_mul` settle every other
-Wieferich case. No prime below `2^64` satisfies these hypotheses, since `1093`
-and `3511` are the only base-`2` Wieferich primes there. -/
+/-- Every solution at level `j` already has both coordinates in `μ_p`. -/
+def FiveTermDescentAt (K : Type*) [Field K] (p j : ℕ) : Prop :=
+  ∀ u v : K, u ^ (p ^ j) = 1 → v ^ (p ^ j) = 1 →
+    (u + u⁻¹) + 1 = v + v⁻¹ → u ^ p = 1 ∧ v ^ p = 1
+
+open LightsOutNumberTheory in
+open scoped Classical in
+/-- Exclude a first failure at `N = p^j`, normalized to `(θ, θ^s)`.
+For `f = ord_p(2)`, `SignedPairSumBound.prime_power_restrictions` recovers
+`p > 5`, `j ≤ v_p(2^f - 1)`, `3 ∤ f` and `v₂(f) ≠ 2`. Together with `hcube`,
+`two_depth_le_three_depth_of_signed_cube_of_small_order` gives `f > 18144`
+when `3` is a signed power of two modulo `p`.
+
+If `s² = -1`, the fraction bound holds automatically. Otherwise `s` must
+be outside the signed powers and pass the fraction test. The bound implies
+`ρ₂(p) ≤ s` by taking `s/1`. A signed slope forces `8 ∣ f` by
+`eight_dvd_orderOf_of_signed_sq_eq_neg_one`. Mixed orders are allowed. -/
 theorem fiveTermEndpointResidualCase {K : Type*} [Field K] [CharP K 2]
-    {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
-    (hc : 2 ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
-    (hthree : ¬3 ∣ orderOf (2 : ZMod p))
-    (htwo : padicValNat 2 (orderOf (2 : ZMod p)) ≠ 2)
-    {θ : K}
-    (hθ : orderOf θ = p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
-    (a b : ℤ)
-    (hrel : (1 : K) + θ ^ a + θ ^ (-a) + θ ^ b + θ ^ (-b) = 0) :
-    ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ a ∧
-      ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ b := by
+    {p j : ℕ} (hp : p.Prime) (hodd : Odd p) (hj : 2 ≤ j)
+    (hpairs : SignedPairSumBound (p ^ j) (Odd.pow hodd))
+    (hcube : IsSignedPowerOfTwo (3 : ZMod p) → 2 * padicValNat p (3 ^ (p - 1) - 1) < j)
+    (hprev : FiveTermDescentAt K p (j - 1))
+    {θ : K} (hθ : orderOf θ = p ^ j) (s : ℕ) (hhalf : 2 * s < p ^ j)
+    (hslope : (s : ZMod (p ^ j)) ^ 2 ≠ -1 →
+      ¬IsSignedPowerOfTwo (s : ZMod (p ^ j)) ∧
+        SlopeHeightBound (p ^ j) s (signedOrder 2 p (Nat.coprime_two_left.mpr hodd)))
+    (hmult : ∀ m : ℕ, 1 < m → Odd m → IsSignedPowerOfTwo (m : ZMod (p ^ j)) →
+      let ρ := signedOrder 2 p (Nat.coprime_two_left.mpr hodd)
+      (if IsSignedPowerOfTwo (s : ZMod (p ^ j)) then ρ else 2 * ρ) < m)
+    (hrel : (1 : K) + θ + θ⁻¹ + θ ^ s + (θ ^ s)⁻¹ = 0) : False := by
   sorry
+
+open LightsOutNumberTheory in
+private theorem fiveTermDescentOfResidualCase (K : Type*) [Field K] [CharP K 2]
+    {p : ℕ} (hp : p.Prime) (hodd : Odd p) (j : ℕ) : FiveTermDescentAt K p j := by
+  induction j with
+  | zero =>
+    intro u v hu hv _
+    simp only [pow_zero, pow_one] at hu hv
+    simp [hu, hv]
+  | succ j ih =>
+    intro u v hu hv h
+    by_cases hj : j = 0
+    · simpa only [hj, zero_add, pow_one] using And.intro hu hv
+    -- If either coordinate is new, use it as the primitive generator.
+    have descend (x y : K) (hx : x ^ (p ^ (j + 1)) = 1) (hy : y ^ (p ^ (j + 1)) = 1)
+        (hxy : (x + x⁻¹) + 1 = y + y⁻¹) : x ^ (p ^ j) = 1 := by
+      by_contra hnew
+      have : Fact p.Prime := ⟨hp⟩
+      have hxord : orderOf x = p ^ (j + 1) := orderOf_eq_prime_pow hnew hx
+      have hj2 : 2 ≤ j + 1 := by omega
+      have hpairs := card_signedPowerResidues_add_eq_le
+        (Nat.one_lt_pow (Nat.succ_ne_zero j) hp.one_lt) (Odd.pow hodd) hx hy
+        (fun _ hx' _ => hxord ▸ orderOf_dvd_of_pow_eq_one hx')
+        (by rw [← hxy, ← add_assoc, CharTwo.add_self_eq_zero, zero_add])
+      obtain ⟨hp5, hc, _, _⟩ := hpairs.prime_power_restrictions hp hodd hj2
+      have hcube : IsSignedPowerOfTwo (3 : ZMod p) →
+          2 * padicValNat p (3 ^ (p - 1) - 1) < j + 1 := by
+        rintro ⟨r, hr⟩
+        exact lt_of_not_ge fun hkb => not_five_term_of_signed_cube hp hp5 (Nat.succ_pos j)
+          hc hkb hr hx hy hxy
+      have hN : 3 < p ^ (j + 1) := lt_of_lt_of_le (by omega : 3 < p)
+        (Nat.le_self_pow (Nat.succ_ne_zero j) p)
+      obtain ⟨s, _, hhalf, hrel⟩ :=
+        exists_normalized_five_term_slope hN (Odd.pow hodd) hxord hy hxy
+      have htrace : reciprocalSum x + 1 = reciprocalSum (x ^ s) := by
+        apply CharTwo.add_eq_zero.mp
+        unfold reciprocalSum
+        linear_combination hrel
+      have hρ := signedOrder_two_prime_pow_eq hp hodd (Nat.succ_pos j)
+      rw [Nat.sub_eq_zero_of_le hc, pow_zero, mul_one] at hρ
+      refine fiveTermEndpointResidualCase hp hodd hj2 hpairs hcube ih hxord s hhalf ?_ ?_ hrel
+      · intro hne
+        refine ⟨fun hs => hne (sq_eq_neg_one_of_five_term_signed_slope hp hodd
+          (Nat.succ_pos j) hxord htrace hs), ?_⟩
+        rw [← hρ]
+        exact signedOrder_le_max_of_five_term_slope (by omega) (Odd.pow hodd) hxord htrace
+      · intro m hm hmo hmul ρ
+        have hbound := signedOrder_lt_odd_multiplier_of_five_term (Odd.pow hodd) hxord htrace
+          m hm hmo hmul
+        rw [hρ] at hbound
+        split
+        · exact hbound.1
+        · exact hbound.2 ‹_›
+    exact ih u v (descend u v hu hv h)
+      (descend v u hv hu (CharTwo.add_eq_iff_eq_add.mp h).symm) h
 
 /-- The five-term endpoint lemma (`thm:endpoint-equivalence` of
 `five_term_plateau.tex`): at the Wieferich depth `c = v_p(2^(ord_p(2)) - 1)`,
 a reciprocal five-term relation among `p^c`-th roots of unity can only involve
-exponents divisible by `p^(c - 1)`. The cases `3 ∣ ord_p(2)` and
-`v_2(ord_p(2)) = 2` admit no relation at all; the remaining case is
-`fiveTermEndpointResidualCase`. -/
+exponents divisible by `p^(c - 1)`. Induction reduces this to
+`fiveTermEndpointResidualCase` at the first failing level. -/
 theorem fiveTermEndpointLemma {K : Type*} [Field K] [CharP K 2]
     {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
     (hc : 2 ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
@@ -86,20 +156,10 @@ theorem fiveTermEndpointLemma {K : Type*} [Field K] [CharP K 2]
   have hrel' : (θ ^ a + (θ ^ a)⁻¹) + 1 = θ ^ b + (θ ^ b)⁻¹ := by
     rw [← zpow_neg, ← zpow_neg]
     exact CharTwo.add_eq_zero.mp (by linear_combination hrel)
-  have hodd : Odd p := hp.odd_of_ne_two (by omega)
-  by_cases hthree : 3 ∣ orderOf (2 : ZMod p)
-  · exact (LightsOutNumberTheory.not_five_term_of_three_dvd_orderOf hp (by omega) hthree
-      (by omega) (hroot a) (hroot b) hrel').elim
-  by_cases htwo : padicValNat 2 (orderOf (2 : ZMod p)) = 2
-  · have hne : orderOf (2 : ZMod p) ≠ 0 := (LightsOutNumberTheory.two_order_pos hp hodd).ne'
-    have h4 : 2 ^ 2 ∣ orderOf (2 : ZMod p) := (padicValNat_dvd_iff_le hne).mpr htwo.ge
-    have h8 : ¬2 ^ 3 ∣ orderOf (2 : ZMod p) := fun h =>
-      absurd ((padicValNat_dvd_iff_le hne).mp h) (by omega)
-    norm_num at h4 h8
-    obtain ⟨r, hr⟩ := h4
-    exact (LightsOutNumberTheory.not_five_term_of_orderOf_eq_four_mul hp hodd (by omega)
-      (Nat.odd_iff.mpr (by omega)) hr (by omega) (hroot a) (hroot b) hrel').elim
-  exact fiveTermEndpointResidualCase hp hp5 hc hthree htwo hθ a b hrel
+  obtain ⟨ha, hb⟩ := fiveTermDescentOfResidualCase K hp (hp.odd_of_ne_two (by omega)) _
+    (θ ^ a) (θ ^ b) (hroot a) (hroot b) hrel'
+  exact ⟨(LightsOutNumberTheory.zpow_pow_prime_eq_one_iff hp (by omega) hθ a).mp ha,
+    (LightsOutNumberTheory.zpow_pow_prime_eq_one_iff hp (by omega) hθ b).mp hb⟩
 
 /-! ### The odd-part `4/5` bound -/
 
@@ -137,9 +197,7 @@ theorem infinitelyManyFermatMersenneOrWagstaffPrimes :
 /-! ### Prime-power stabilization -/
 
 /-- Wieferich endpoint conjecture (`conj:prime-power`): prime-power stabilization
-for every prime greater than five. It follows from `fiveTermEndpointLemma` by the
-endpoint equivalence
-`LightsOutNumberTheory.nullitySquare_prime_pow_eq_of_five_term_endpoint`. -/
+for every prime greater than five, reduced to `fiveTermEndpointLemma`. -/
 theorem wieferichEndpoint (p k : ℕ) (hp : p.Prime) (hp5 : 5 < p) (hk : 1 ≤ k) :
     nullitySquare (p ^ k - 1) = nullitySquare (p - 1) := by
   refine LightsOutNumberTheory.nullitySquare_prime_pow_eq_of_five_term_endpoint hp

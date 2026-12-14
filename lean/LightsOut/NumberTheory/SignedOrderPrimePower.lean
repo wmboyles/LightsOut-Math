@@ -12,7 +12,7 @@ theorem two_coprime_odd_pow {p : ℕ} (hodd : Odd p) (j : ℕ) :
     simpa only [← even_iff_two_dvd] using
       (Nat.not_even_iff_odd.mpr hodd))).pow_right j
 
-private theorem sq_eq_one_mod_odd_prime_pow {p j : ℕ} (hp : p.Prime)
+theorem sq_eq_one_mod_odd_prime_pow {p j : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hj : 0 < j) (x : ZMod (p ^ j)) (hx : x ^ 2 = 1) :
     x = 1 ∨ x = -1 := by
   have hgt : 2 < p := by

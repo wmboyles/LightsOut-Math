@@ -17,11 +17,13 @@ import LightsOut.Fibonacci.SmallValues
 import LightsOut.NumberTheory.FieldExtensionDegree
 import LightsOut.NumberTheory.FieldTraceRoots
 import LightsOut.NumberTheory.FiniteSupportStabilization
+import LightsOut.NumberTheory.FiveTermSlopes
 import LightsOut.NumberTheory.PairSums
 import LightsOut.NumberTheory.PrimeMad
 import LightsOut.NumberTheory.PrimePowerEndpoint
 import LightsOut.NumberTheory.PrimePowerOrder
 import LightsOut.NumberTheory.PrimePowerStabilization
+import LightsOut.NumberTheory.SignedCube
 import LightsOut.NumberTheory.SignedOrder
 import LightsOut.NumberTheory.SignedOrderPrimePower
 import LightsOut.NumberTheory.WagstaffGeometry
@@ -212,6 +214,27 @@ theorem prime_power_eq_of_not_wieferich_or_known {p k : ℕ}
     nullitySquare (p ^ k - 1) = nullitySquare (p - 1) :=
   nullitySquare_prime_pow_eq_of_not_wieferich_or_known hp hcase hk
 #print axioms prime_power_eq_of_not_wieferich_or_known
+
+/-- Signed-cube case of the Wieferich endpoint: when `3 ≡ ±2^r (mod p)`,
+the equality holds up to twice the base-three depth, and at every level
+if the base-two plateau ends by then. -/
+theorem prime_power_eq_of_signed_cube {p k r : ℕ}
+    (hp : p.Prime) (hp5 : 5 < p) (hk : 1 ≤ k)
+    (hkb : min k (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1)) ≤
+      2 * padicValNat p (3 ^ (p - 1) - 1))
+    (hs : (2 : ZMod p) ^ r = 3 ∨ (2 : ZMod p) ^ r = -3) :
+    nullitySquare (p ^ k - 1) = nullitySquare (p - 1) :=
+  nullitySquare_prime_pow_eq_of_signed_cube hp hp5 hk hkb hs
+#print axioms prime_power_eq_of_signed_cube
+
+/-- Three distinct unordered representations of a nonzero residue by pairs
+of signed powers of two at the endpoint force zero nullity at all levels. -/
+theorem prime_power_zero_of_pair_sum_violation {p : ℕ} (hp : p.Prime) (hodd : Odd p)
+    (hfail : ¬SignedPairSumBound (p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
+      (Odd.pow hodd)) (k : ℕ) :
+    nullitySquare (p ^ k - 1) = 0 :=
+  nullitySquare_prime_pow_eq_zero_of_pair_sum_violation hp hodd hfail k
+#print axioms prime_power_zero_of_pair_sum_violation
 
 /-- Endpoint equivalence (`thm:endpoint-equivalence` of `five_term_plateau.tex`):
 for an odd prime `p` and `c = v_p(2^(ord_p(2)) - 1)`, if every relation

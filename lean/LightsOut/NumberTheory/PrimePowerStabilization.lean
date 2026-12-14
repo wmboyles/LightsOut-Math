@@ -522,6 +522,77 @@ theorem exists_orderOf_eq_prime_pow_add {K : Type*} [Field K] [IsAlgClosed K]
       omega
     · rw [pow_succ', pow_mul, hy, ← hw, pow_orderOf_eq_one]
 
+/-- The trace of a primitive generator is a root of
+`X * fib a + 1 + X * fib b`. Its degree gives a lower bound on the larger
+exponent in *any* choice of generator. -/
+theorem signedOrder_le_max_of_five_term_powers {K : Type*} [Field K] [CharP K 2]
+    {N : ℕ} (hN : 1 < N) (ho : Odd N) {u : K} (hu : orderOf u = N) (a b : ℕ)
+    (h : reciprocalSum (u ^ a) + 1 = reciprocalSum (u ^ b)) :
+    signedOrder 2 N (Nat.coprime_two_left.mpr ho) ≤ max a b := by
+  let := ZMod.algebra K 2
+  have hu0 := (IsPrimitiveRoot.iff_orderOf.mpr hu).ne_zero (by omega)
+  let P := X * fib a + 1 + X * fib b
+  have hP : P ≠ 0 := by
+    intro hz
+    have := congrArg (eval (0 : ZMod 2)) hz
+    simp [P] at this
+  have hb (n : ℕ) : (X * fib n).natDegree ≤ n := by
+    cases n with
+    | zero => simp
+    | succ n =>
+      rw [natDegree_X_mul (fib_succ_ne_zero n), (fib_succ_isMonicOfDegree n).natDegree_eq]
+  have hd : P.natDegree ≤ max a b :=
+    (natDegree_add_le _ _).trans (max_le_max (by simpa using hb a) (hb b))
+  have hroot : aeval (u + u⁻¹) P = 0 := by
+    change eval₂ (ZMod.castHom (dvd_refl 2) K) (u + u⁻¹) (X * fib a + 1 + X * fib b) = 0
+    rw [eval₂_add, eval₂_add, eval₂_one, eval₂_mul, eval₂_mul, eval₂_X,
+      mul_eval₂_fib_eq_pow_add_inv_pow u hu0, mul_eval₂_fib_eq_pow_add_inv_pow u hu0,
+      CharTwo.add_eq_zero, inv_pow, inv_pow]
+    exact h
+  have hdeg := natDegree_le_of_dvd (minpoly.dvd (ZMod 2) _ hroot) hP
+  rw [← IntermediateField.adjoin.finrank (isIntegral_add_inv_of_orderOf u (by omega) hu),
+    finrank_adjoin_add_inv_eq_signedOrder hN ho hu] at hdeg
+  exact hdeg.trans hd
+
+/-- With the first coordinate primitive, inversion of the second lets us take
+its exponent in the lower half of the residue interval. -/
+theorem exists_normalized_five_term_slope {K : Type*} [Field K] [CharP K 2]
+    {N : ℕ} (hN : 3 < N) (ho : Odd N) {u v : K} (hu : orderOf u = N) (hv : v ^ N = 1)
+    (hrel : (u + u⁻¹) + 1 = v + v⁻¹) :
+    ∃ s : ℕ, signedOrder 2 N (Nat.coprime_two_left.mpr ho) ≤ s ∧ 2 * s < N ∧
+      (1 : K) + u + u⁻¹ + u ^ s + (u ^ s)⁻¹ = 0 := by
+  have : NeZero N := ⟨by omega⟩
+  have hprim : IsPrimitiveRoot u N := IsPrimitiveRoot.iff_orderOf.mpr hu
+  obtain ⟨t, ht, rfl⟩ := hprim.eq_pow_of_pow_eq_one hv
+  obtain ⟨s, hs, he⟩ : ∃ s : ℕ, 2 * s < N ∧ (u + u⁻¹) + 1 = u ^ s + (u ^ s)⁻¹ := by
+    by_cases h : 2 * t < N
+    · exact ⟨t, h, hrel⟩
+    have hsub : u ^ (N - t) = (u ^ t)⁻¹ :=
+      eq_inv_of_mul_eq_one_left ((pow_sub_mul_pow u ht.le).trans hprim.pow_eq_one)
+    exact ⟨N - t, by obtain ⟨m, hm⟩ := ho; omega, by rw [hsub, inv_inv, add_comm _ (u ^ t), hrel]⟩
+  refine ⟨s, ?_, hs, by linear_combination CharTwo.add_eq_zero.mpr he⟩
+  have hs0 : s ≠ 0 := by
+    rintro rfl
+    rw [pow_zero, inv_one, CharTwo.add_self_eq_zero] at he
+    have h3 := orderOf_eq_three_of_reciprocalSum_eq_one (u := u) (CharTwo.add_eq_zero.mp he)
+    omega
+  simpa only [max_eq_right (by omega : 1 ≤ s)] using
+    signedOrder_le_max_of_five_term_powers (by omega : 1 < N) ho hu 1 s (by rw [pow_one]; exact he)
+
+/-- Descending a `p^c`-th root to a `p`-th root is exactly the divisibility
+condition on its exponent, including negative exponents. -/
+theorem zpow_pow_prime_eq_one_iff {K : Type*} [Field K] {p c : ℕ}
+    (hp : p.Prime) (hc : 1 ≤ c) {θ : K} (hθ : orderOf θ = p ^ c) (n : ℤ) :
+    (θ ^ n) ^ p = 1 ↔ ((p ^ (c - 1) : ℕ) : ℤ) ∣ n := by
+  let u := Units.mk0 θ ((IsPrimitiveRoot.iff_orderOf.mpr hθ).ne_zero (pow_ne_zero _ hp.ne_zero))
+  have hu : orderOf u = p ^ c := by rw [← orderOf_units]; exact hθ
+  have hpow : (θ ^ n) ^ p = 1 ↔ u ^ (n * p) = 1 := by
+    rw [← Units.val_inj, Units.val_zpow_eq_zpow_val, zpow_mul, zpow_natCast]
+    rfl
+  rw [hpow, ← orderOf_dvd_iff_zpow_eq_one, hu,
+    show p ^ c = p ^ (c - 1) * p by rw [← pow_succ, Nat.sub_add_cancel hc], Nat.cast_mul,
+    mul_dvd_mul_iff_right (by exact_mod_cast hp.ne_zero : (p : ℤ) ≠ 0)]
+
 /-- Endpoint equivalence, (2) ⇒ (1), of `five_term_plateau.tex`
 (`thm:endpoint-equivalence`): let `p` be an odd prime and
 `c = v_p(2^(ord_p(2)) - 1)`. If every relation
@@ -562,9 +633,7 @@ theorem nullitySquare_prime_pow_eq_of_five_term_endpoint {p k : ℕ}
   rw [Nat.add_sub_of_le he] at hΘord
   have hΘ : IsPrimitiveRoot Θ (p ^ c) := IsPrimitiveRoot.iff_orderOf.mpr hΘord
   have hdescend {i : ℕ} (hi : ((p ^ (c - 1) : ℕ) : ℤ) ∣ (i : ℤ)) : (Θ ^ i) ^ p = 1 := by
-    rw [← pow_mul, ← orderOf_dvd_iff_pow_eq_one, hΘord]
-    have h := mul_dvd_mul_right (Int.natCast_dvd_natCast.mp hi) p
-    rwa [← pow_succ, Nat.sub_add_cancel hc] at h
+    simpa only [zpow_natCast] using (zpow_pow_prime_eq_one_iff hp hc hΘord i).mpr hi
   obtain ⟨i, -, rfl⟩ := hΘ.eq_pow_of_pow_eq_one hu
   obtain ⟨j, -, rfl⟩ := hΘ.eq_pow_of_pow_eq_one hv
   have hrel : (1 : AlgebraicClosure (ZMod 2)) + Θ ^ (i : ℤ) + Θ ^ (-(i : ℤ)) +

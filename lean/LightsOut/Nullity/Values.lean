@@ -102,7 +102,7 @@ theorem exists_comp_quadratic_of_shift_invariant (p : (ZMod 2)[X])
       _ = (X * H + C (eval 0 p)).comp quadratic := hcomp.symm
     rfl
 
-private theorem even_natDegree_of_shift_invariant (p : (ZMod 2)[X])
+theorem even_natDegree_of_shift_invariant (p : (ZMod 2)[X])
     (hp : p.comp (X + 1) = p) : Even p.natDegree := by
   obtain ⟨H, hH⟩ := exists_comp_quadratic_of_shift_invariant p hp
   rw [hH, natDegree_comp]
