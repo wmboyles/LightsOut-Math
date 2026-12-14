@@ -1,7 +1,7 @@
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.RingTheory.AdjoinRoot
-import LightsOut.Grid
-import LightsOut.GridFibonacciPolynomial
+import LightsOut.Board.Grid
+import LightsOut.Fibonacci.Basic
 
 /-! Sutner's Fibonacci-polynomial formula for rectangular Lights Out grids. -/
 

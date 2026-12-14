@@ -212,6 +212,32 @@ private theorem wagstaffDenom_eq_one {u : K} (h : wagstaffDenom u = 1) :
     exact add_right_cancel (h.trans (zero_add (1 : K)).symm)
   exact (mul_eq_zero.mp he).imp id CharTwo.add_eq_zero.mp
 
+/-- An affine point outside `{0, 1} × K ∪ K × {0, 1}` gives a nontrivial torus point. -/
+theorem wagstaffCurveHasNontrivialPoint_of_affinePoint {r : ℕ} (hr : Odd r)
+    (P : WagstaffAffinePoint r)
+    (hne : P.val.1 * (P.val.1 + 1) * (P.val.2 * (P.val.2 + 1)) ≠ 0) :
+    WagstaffCurveHasNontrivialPoint r := by
+  obtain ⟨x, y, hx, hy, he, hx1, hy1⟩ := torus_pair_of_affinePoint hr P
+  have hu1 : wagstaffDenom P.val.1 ≠ 1 := by
+    intro hu
+    rcases wagstaffDenom_eq_one hu with h0 | h1
+    · exact hne (by simp [h0])
+    · exact hne (by simp [h1, CharTwo.add_self_eq_zero])
+  have hv1 : wagstaffDenom P.val.2 ≠ 1 := by
+    intro hv
+    rcases wagstaffDenom_eq_one hv with h0 | h1
+    · exact hne (by simp [h0])
+    · exact hne (by simp [h1, CharTwo.add_self_eq_zero])
+  exact ⟨x, y, hx, hy, hx1 hu1, hy1 hv1, he⟩
+
+theorem wagstaffAffinePolynomial_eval₂_zero :
+    wagstaffAffinePolynomial.eval₂ (ZMod.castHom (dvd_refl 2) K) (fun _ => (0 : K)) = 1 := by
+  simp [wagstaffAffinePolynomial, wagstaffDenom, CharTwo.add_self_eq_zero]
+
+theorem wagstaffAffinePolynomial_eval₂_one :
+    wagstaffAffinePolynomial.eval₂ (ZMod.castHom (dvd_refl 2) K) (fun _ => (1 : K)) = 1 := by
+  simp [wagstaffAffinePolynomial, wagstaffDenom, CharTwo.add_self_eq_zero]
+
 private theorem exists_nondegenerate_affine_point {r : ℕ}
     (hcount : 24 < Nat.card (WagstaffAffinePoint r)) :
     ∃ P : WagstaffAffinePoint r, wagstaffDenom P.val.1 ≠ 1 ∧ wagstaffDenom P.val.2 ≠ 1 := by

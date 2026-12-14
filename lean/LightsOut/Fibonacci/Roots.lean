@@ -134,6 +134,30 @@ theorem eval₂_fib_eq_zero_iff_of_odd {K : Type*} [Field K] [IsAlgClosed K] [Ch
       ∃ t : K, t ≠ 1 ∧ t ^ n = 1 ∧ a = t + t⁻¹ := by
   simp [eval₂_fib_eq_zero_iff, Nat.not_even_iff_odd.mpr hn]
 
+/-- At an odd Fibonacci index, positive gcd degree gives a pair of nonidentity
+roots of unity whose reciprocal sums differ by one. -/
+theorem exists_root_pair_of_gcdDegree_pos (K : Type*) [Field K] [IsAlgClosed K] [CharP K 2]
+    {N : ℕ} (hN : Odd N) (hpos : 0 < gcdDegree (N - 1) (N - 1)) :
+    ∃ u v : K, u ≠ 1 ∧ v ≠ 1 ∧ u ^ N = 1 ∧ v ^ N = 1 ∧
+      (u + u⁻¹) + 1 = v + v⁻¹ := by
+  let f := ZMod.castHom (dvd_refl 2) K
+  let P := fib N
+  let Q := P.comp (X + 1)
+  let G := gcd P Q
+  rw [gcdDegree, Nat.sub_add_cancel hN.pos] at hpos
+  have hdeg : (G.map f).degree ≠ 0 := by
+    rw [degree_map_eq_of_injective f.injective]
+    exact fun h => hpos.ne' (natDegree_eq_zero_iff_degree_le_zero.mpr h.le)
+  obtain ⟨a, ha⟩ := IsAlgClosed.exists_root (G.map f) hdeg
+  have hroot : eval₂ f a G = 0 := by rwa [IsRoot.def, eval_map] at ha
+  have hleft := eval₂_eq_zero_of_dvd_of_eval₂_eq_zero f a (gcd_dvd_left P Q) hroot
+  have hright : eval₂ f (a + 1) P = 0 := by
+    simpa only [Q, eval₂_comp, eval₂_add, eval₂_X, eval₂_one] using
+      eval₂_eq_zero_of_dvd_of_eval₂_eq_zero f a (gcd_dvd_right P Q) hroot
+  obtain ⟨u, hu, hup, hau⟩ := (eval₂_fib_eq_zero_iff_of_odd hN a).mp hleft
+  obtain ⟨v, hv, hvp, hav⟩ := (eval₂_fib_eq_zero_iff_of_odd hN (a + 1)).mp hright
+  exact ⟨u, v, hu, hv, hup, hvp, by rw [← hau, ← hav]⟩
+
 /-- Set-valued form of the distinct-root characterization. -/
 theorem fib_root_set_eq {K : Type*} [Field K] [IsAlgClosed K]
     [CharP K 2] (n : ℕ) :

@@ -1,41 +1,49 @@
+import LightsOut.Board.Core
+import LightsOut.Board.Grid
+import LightsOut.Board.MirroredPath
+import LightsOut.Clicks.Basic
+import LightsOut.Clicks.GridBounds
+import LightsOut.Clicks.NullityTwo
 import LightsOut.ExternalResults.LiftingTheExponent
 import LightsOut.ExternalResults.RamanujanSum
-import LightsOut.GridFive
-import LightsOut.GridClicks
-import LightsOut.GridFibonacci
-import LightsOut.GridFibonacciCertificates
-import LightsOut.GridFibonacciFiniteGCD
-import LightsOut.GridFibonacciFiniteRank
-import LightsOut.GridSmallFibonacci
-import LightsOut.GridFibonacciRoots
-import LightsOut.GridFibonacciRank
-import LightsOut.GridNullityClicks
-import LightsOut.GridNullityExact
-import LightsOut.GridNullityRecurrence
-import LightsOut.GridNullityValues
-import LightsOut.GridNullityTwentySix
-import LightsOut.FieldExtensionDegree
-import LightsOut.FieldTraceRoots
-import LightsOut.MostClicks
-import LightsOut.PrimeMad
-import LightsOut.PrimePowerEndpoint
-import LightsOut.PrimePowerOrder
-import LightsOut.SignedOrder
-import LightsOut.SignedOrderPrimePower
-import LightsOut.PrimePowerStabilization
-import LightsOut.FiniteSupportStabilization
-import LightsOut.WagstaffGeometry
+import LightsOut.Fibonacci.Basic
+import LightsOut.Fibonacci.Certificates
+import LightsOut.Fibonacci.FiniteGCD
+import LightsOut.Fibonacci.FiniteRank
+import LightsOut.Fibonacci.GridTiling
+import LightsOut.Fibonacci.Rank
+import LightsOut.Fibonacci.Roots
+import LightsOut.Fibonacci.SmallValues
+import LightsOut.NumberTheory.FieldExtensionDegree
+import LightsOut.NumberTheory.FieldTraceRoots
+import LightsOut.NumberTheory.FiniteSupportStabilization
+import LightsOut.NumberTheory.PairSums
+import LightsOut.NumberTheory.PrimeMad
+import LightsOut.NumberTheory.PrimePowerEndpoint
+import LightsOut.NumberTheory.PrimePowerOrder
+import LightsOut.NumberTheory.PrimePowerStabilization
+import LightsOut.NumberTheory.SignedOrder
+import LightsOut.NumberTheory.SignedOrderPrimePower
+import LightsOut.NumberTheory.WagstaffGeometry
+import LightsOut.Nullity.Exact
+import LightsOut.Nullity.FiveByFive
+import LightsOut.Nullity.FourFifths
+import LightsOut.Nullity.Recurrence
+import LightsOut.Nullity.TwentySix
+import LightsOut.Nullity.Values
 
-/-! Import foundational, grid, Fibonacci-polynomial root, rank, and small-gcd
-results, odd-grid nullity and divisibility, Ore-gcd, LTE, prime-power orders,
-signed order, field-extension degrees and traces, prime-power and
-finite-support stabilization, and MCP results.
-The known Wieferich-prime cases follow from the trace–norm exclusions in
-`LightsOut.PrimePowerEndpoint`.
+/-! The proved Lights Out library.
 
-The section below restates the major definitions and theorems of the
-formalization in one place so their types and compilation can be inspected
-directly. -/
+* `Board`: graph operators, grids, and mirrored tilings.
+* `Fibonacci`: polynomial fundamentals, roots, ranks, and finite certificates.
+* `Nullity`: the recurrence, exact values, and bounds.
+* `Clicks`: the Most Clicks Problem and grid-specific results.
+* `NumberTheory`: orders, traces, stabilization, and prime mad numbers.
+* `ExternalResults`: formalizations of results proved elsewhere.
+
+The results below state the library's main conclusions. `LightsOut.Conjectures`
+is a separate entry point for unproved statements and their applications; this
+module does not import it or the Stacks placeholder it uses. -/
 
 namespace LightsOut
 
@@ -205,6 +213,23 @@ theorem prime_power_eq_of_not_wieferich_or_known {p k : ℕ}
   nullitySquare_prime_pow_eq_of_not_wieferich_or_known hp hcase hk
 #print axioms prime_power_eq_of_not_wieferich_or_known
 
+/-- Endpoint equivalence (`thm:endpoint-equivalence` of `five_term_plateau.tex`):
+for an odd prime `p` and `c = v_p(2^(ord_p(2)) - 1)`, if every relation
+`1 + θ^a + θ^(-a) + θ^b + θ^(-b) = 0` in `𝔽̄₂` with `θ` of exact order `p^c`
+has `p^(c - 1) ∣ a` and `p^(c - 1) ∣ b`, then `d(p^k - 1) = d(p - 1)` for every
+`k ≥ 1`. -/
+theorem prime_power_eq_of_five_term_endpoint {p k : ℕ}
+    (hp : p.Prime) (hodd : Odd p)
+    (hend : ∀ θ : AlgebraicClosure (ZMod 2),
+      orderOf θ = p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) →
+      ∀ a b : ℤ, 1 + θ ^ a + θ ^ (-a) + θ ^ b + θ ^ (-b) = 0 →
+        ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ a ∧
+          ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ b)
+    (hk : 1 ≤ k) :
+    nullitySquare (p ^ k - 1) = nullitySquare (p - 1) :=
+  nullitySquare_prime_pow_eq_of_five_term_endpoint hp hodd hend hk
+#print axioms prime_power_eq_of_five_term_endpoint
+
 /-- Corollary 4.16 (`d2p-1`): explicit formula for `d(2^n p^m - 1)` when `p`
 is an odd non-Wieferich prime or `p ∈ {1093, 3511}`. -/
 theorem nullitySquare_two_pow_mul_prime_pow_formula {p : ℕ}
@@ -252,5 +277,48 @@ theorem eventual_consistency (A : ℕ) (hA_odd : Odd A) :
       nullitySquare (A ^ k - 1) = nullitySquare (A ^ k₀ - 1) :=
   exists_nullitySquare_pow_stabilization A hA_odd
 #print axioms eventual_consistency
+
+/-! ### 7. The `4/5` Maximum-Nullity Bound -/
+
+/-- The equality family of the `4/5` bound: `d(5 · 2^k - 1) = 4 · 2^k`. -/
+theorem four_fifths_equality_family (k : ℕ) :
+    nullitySquare (5 * 2 ^ k - 1) = 4 * 2 ^ k :=
+  nullitySquare_five_mul_two_pow_sub_one k
+#print axioms four_fifths_equality_family
+
+/-- Two-adic reduction (`thm:reduction` of `upper_bound.tex`): the `4/5` bound
+`5 d(n) ≤ 4 (n + 1)`, with equality exactly at `n = 5 · 2^k - 1`, follows from its
+odd-part form `5 (d(b - 1) + 2 [3 ∣ b]) ≤ 4 b` with `5 d(b - 1) = 4 b` only for
+`b = 5`. -/
+theorem four_fifths_bound_of_odd_part
+    (hodd : ∀ b : ℕ, Odd b →
+      5 * (nullitySquare (b - 1) + if 3 ∣ b then 2 else 0) ≤ 4 * b ∧
+        (5 * nullitySquare (b - 1) = 4 * b → b = 5))
+    (n : ℕ) :
+    5 * nullitySquare n ≤ 4 * (n + 1) ∧
+      (5 * nullitySquare n = 4 * (n + 1) ↔ ∃ k : ℕ, n = 5 * 2 ^ k - 1) :=
+  nullitySquare_four_fifths_of_odd hodd n
+#print axioms four_fifths_bound_of_odd_part
+
+/-! ### 8. Prime Mad Numbers: Necessary Order Bound and Torus–Kummer Reduction -/
+
+/-- Square-root signed-order bound (`pair_sums.tex`, Section 1): for every prime
+`p > 3`, `d(p - 1) > 0` forces `ρ₂(p)² < p`. -/
+theorem prime_mad_signedOrder_sq_lt {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
+    (hpos : 0 < nullitySquare (p - 1)) :
+    signedOrder 2 p (Nat.coprime_two_left.mpr (hp.odd_of_ne_two (by omega))) ^ 2 < p :=
+  signedOrder_sq_lt_of_nullitySquare_prime_sub_one_pos hp hp3 hpos
+#print axioms prime_mad_signedOrder_sq_lt
+
+/-- Smooth Torus–Kummer reduction for prime mad numbers: under `TorusKummerWeilBound`,
+infinitely many exponents `r > 0` with a prime divisor `p ∣ 2^r ± 1` of cofactor
+`m` satisfying `16 m⁴ ≤ 2^r` yield infinitely many primes with `d(p - 1) > 0`. -/
+theorem prime_mad_infinitude_of_large_torus_divisors
+    (hbound : TorusKummerWeilBound)
+    (h : {r : ℕ | 0 < r ∧ ∃ M ∈ ({2 ^ r - 1, 2 ^ r + 1} : Set ℕ),
+      ∃ p : ℕ, p.Prime ∧ p ∣ M ∧ 16 * (M / p) ^ 4 ≤ 2 ^ r}.Infinite) :
+    {p : ℕ | p.Prime ∧ 0 < nullitySquare (p - 1)}.Infinite :=
+  infinitelyManyPrimeMadNumbers_of_large_torus_divisors hbound h
+#print axioms prime_mad_infinitude_of_large_torus_divisors
 
 end LightsOut

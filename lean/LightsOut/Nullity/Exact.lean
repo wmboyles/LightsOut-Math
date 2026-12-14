@@ -1,7 +1,7 @@
-import LightsOut.GridFibonacciFiniteGCD
-import LightsOut.GridNullityRecurrence
-import LightsOut.GridSmallFibonacci
-import LightsOut.PrimePowerEndpoint
+import LightsOut.Fibonacci.FiniteGCD
+import LightsOut.Nullity.Recurrence
+import LightsOut.Fibonacci.SmallValues
+import LightsOut.NumberTheory.PrimePowerEndpoint
 
 /-! Exact nullities at specific square-grid sizes, from finite Fibonacci gcds,
 the nullity recurrence, and the prime-power exclusions. -/

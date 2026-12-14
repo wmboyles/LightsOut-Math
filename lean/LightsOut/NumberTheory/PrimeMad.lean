@@ -1,7 +1,7 @@
 import Mathlib.Algebra.CharP.Quotient
 import LightsOut.ExternalResults.ButtonMadness
-import LightsOut.GridNullityExact
-import LightsOut.PrimePowerStabilization
+import LightsOut.Nullity.Exact
+import LightsOut.NumberTheory.PrimePowerStabilization
 
 /-! Positive-nullity families and conditional infinitude of prime mad numbers. -/
 
@@ -546,5 +546,293 @@ theorem infinitelyManyPrimeMadNumbers_of_fermat
   rintro _ ⟨k, ⟨hk, hk0⟩, rfl⟩
   refine ⟨hk, ?_⟩
   simpa using nullitySquare_fermat_pos (Nat.pos_of_ne_zero hk0)
+
+section TorusKummer
+
+/-- Rational points on the smooth torus Kummer locus
+`(x^m + x^(-m)) + (y^m + y^(-m)) = 1` inside `μ_M × μ_M ⊆ (𝔽̄₂ˣ)²`. For
+`M = 2^r - 1` (split torus) or `M = 2^r + 1` (norm-one torus) and odd `m`, this
+is the open locus of a smooth, proper, geometrically irreducible curve over
+`𝔽_(2^r)` of genus `2m² - 2m + 1` with `4m` geometric boundary points
+(`conditional_bounds.tex`, proof of `thm:barrier`). -/
+def TorusKummerPoint (M m : ℕ) :=
+  {xy : AlgebraicClosure (ZMod 2) × AlgebraicClosure (ZMod 2) //
+    xy.1 ^ M = 1 ∧ xy.2 ^ M = 1 ∧
+      (xy.1 ^ m + (xy.1 ^ m)⁻¹) + (xy.2 ^ m + (xy.2 ^ m)⁻¹) = 1}
+
+/-- Smooth Hasse–Weil lower bound on `TorusKummerPoint M m` for `M = 2^r ± 1`
+and odd `m`, written in squared `ℕ` form (`A - B = 0` when `A ≤ B`, and
+`(A - B)² ≤ (2g)² · 2^r` is equivalent to `A ≤ B + 2g √(2^r)`). Because the
+projective completion is smooth of genus `g = 2m² - 2m + 1`, this requires only
+the smooth proper Weil bound rather than Aubry–Perret's bound for singular
+plane curves. -/
+def TorusKummerWeilBound : Prop :=
+  ∀ r m : ℕ, 0 < r → Odd m → ∀ M ∈ ({2 ^ r - 1, 2 ^ r + 1} : Set ℕ),
+    (2 ^ r + 1 - (Nat.card (TorusKummerPoint M m) + 4 * m)) ^ 2 ≤
+      (2 * (2 * m ^ 2 - 2 * m + 1)) ^ 2 * 2 ^ r
+
+private theorem torusKummerPoint_finite {M : ℕ} (hM : 0 < M) (m : ℕ) :
+    Finite (TorusKummerPoint M m) := by
+  classical
+  let K := AlgebraicClosure (ZMod 2)
+  let R : K[X] := X ^ M - 1
+  have hR : R ≠ 0 := by
+    intro h0
+    have he := congrArg (eval 0) h0
+    simp [R, zero_pow hM.ne'] at he
+  let T := R.roots.toFinset
+  have hmem {z : K} (hz : z ^ M = 1) : z ∈ T := by
+    rw [Multiset.mem_toFinset, mem_roots hR, IsRoot.def]
+    simpa [R] using sub_eq_zero.mpr hz
+  let f (P : TorusKummerPoint M m) : T × T :=
+    (⟨P.val.1, hmem P.property.1⟩, ⟨P.val.2, hmem P.property.2.1⟩)
+  apply Finite.of_injective f
+  intro P Q he
+  exact Subtype.ext (congrArg (fun z : T × T => ((z.1 : K), (z.2 : K))) he)
+
+/-- At `m = 3`, `TorusKummerWeilBound` supplies a nontrivial Wagstaff point for
+every odd `r ≥ 11` (improving the `r ≥ 15` threshold of the degree-12 singular
+model and avoiding singular-curve point counts). -/
+theorem wagstaffCurveHasNontrivialPoint_of_torusKummer_weil
+    (hbound : TorusKummerWeilBound) {r : ℕ} (hr : 11 ≤ r) :
+    WagstaffCurveHasNontrivialPoint r := by
+  classical
+  let M := 2 ^ r + 1
+  have hM_pos : 0 < M := by positivity
+  have := torusKummerPoint_finite hM_pos 3
+  have hw := hbound r 3 (by omega) (by decide) M (Set.mem_insert_of_mem _ (Set.mem_singleton M))
+  have hpow : 2048 ≤ 2 ^ r := Nat.pow_le_pow_right (n := 2) (by decide) hr
+  have hc_gt : 36 < Nat.card (TorusKummerPoint M 3) := by
+    by_contra! hle
+    have hsub_le : 2 ^ r - 47 ≤ 2 ^ r + 1 - (Nat.card (TorusKummerPoint M 3) + 4 * 3) := by
+      omega
+    have hsq_le : (2 ^ r - 47) ^ 2 ≤
+        (2 ^ r + 1 - (Nat.card (TorusKummerPoint M 3) + 4 * 3)) ^ 2 :=
+      Nat.pow_le_pow_left hsub_le 2
+    have hadd : (2 ^ r - 47) + 47 = 2 ^ r := Nat.sub_add_cancel (by omega)
+    have hg : (2 * (2 * 3 ^ 2 - 2 * 3 + 1)) ^ 2 = 676 := by decide
+    rw [hg] at hw
+    have hcomb := hsq_le.trans hw
+    nlinarith
+  by_contra! hdeg
+  let K := AlgebraicClosure (ZMod 2)
+  let A : K[X] := X ^ 3 - 1
+  let B : K[X] := X ^ 6 + X ^ 3 + 1
+  have hA0 : A ≠ 0 := by intro h0; have h := congrArg (eval 0) h0; simp [A] at h
+  have hB0 : B ≠ 0 := by intro h0; have h := congrArg (eval 0) h0; simp [B] at h
+  have hAdeg : A.natDegree ≤ 3 := by dsimp [A]; compute_degree
+  have hBdeg : B.natDegree ≤ 6 := by dsimp [B]; compute_degree
+  let SA := A.roots.toFinset
+  let SB := B.roots.toFinset
+  have hSA : SA.card ≤ 3 := (Multiset.toFinset_card_le _).trans (A.card_roots'.trans hAdeg)
+  have hSB : SB.card ≤ 6 := (Multiset.toFinset_card_le _).trans (B.card_roots'.trans hBdeg)
+  have hmemA {z : K} (hz : z ^ 3 = 1) : z ∈ SA := by
+    rw [Multiset.mem_toFinset, mem_roots hA0, IsRoot.def]
+    simpa [A] using sub_eq_zero.mpr hz
+  have hmemB {z : K} (hzM : z ^ M = 1) (htr : z ^ 3 + (z ^ 3)⁻¹ = 1) : z ∈ SB := by
+    have hz0 : z ≠ 0 := by rintro rfl; simp [zero_pow hM_pos.ne'] at hzM
+    have hz3_ne : z ^ 3 ≠ 0 := pow_ne_zero 3 hz0
+    have hmul : z ^ 6 + 1 = z ^ 3 := by
+      calc
+        z ^ 6 + 1 = z ^ 3 * (z ^ 3 + (z ^ 3)⁻¹) := by
+          rw [mul_add, mul_inv_cancel₀ hz3_ne]; ring
+        _ = z ^ 3 := by rw [htr, mul_one]
+    have hroot : z ^ 6 + z ^ 3 + 1 = 0 := by
+      have h1 := CharTwo.add_eq_zero.mpr hmul
+      linear_combination h1
+    rw [Multiset.mem_toFinset, mem_roots hB0, IsRoot.def]
+    simpa [B] using hroot
+  have hall (P : TorusKummerPoint M 3) : P.val.1 ^ 3 = 1 ∨ P.val.2 ^ 3 = 1 := by
+    by_contra! hboth
+    exact hdeg ⟨P.val.1, P.val.2, P.property.1, P.property.2.1, hboth.1, hboth.2, P.property.2.2⟩
+  let inj : TorusKummerPoint M 3 → (SA × SB) ⊕ (SB × SA) := fun P =>
+    if hx3 : P.val.1 ^ 3 = 1 then
+      have hytr : P.val.2 ^ 3 + (P.val.2 ^ 3)⁻¹ = 1 := by
+        have he := P.property.2.2
+        simpa [hx3, CharTwo.add_self_eq_zero] using he
+      Sum.inl (⟨P.val.1, hmemA hx3⟩, ⟨P.val.2, hmemB P.property.2.1 hytr⟩)
+    else
+      have hy3 : P.val.2 ^ 3 = 1 := (hall P).resolve_left hx3
+      have hxtr : P.val.1 ^ 3 + (P.val.1 ^ 3)⁻¹ = 1 := by
+        have he := P.property.2.2
+        simpa [hy3, CharTwo.add_self_eq_zero] using he
+      Sum.inr (⟨P.val.1, hmemB P.property.1 hxtr⟩, ⟨P.val.2, hmemA hy3⟩)
+  have hinj : Function.Injective inj := by
+    intro P Q he
+    let proj : (SA × SB) ⊕ (SB × SA) → K × K :=
+      Sum.elim (fun ab => (ab.1.val, ab.2.val)) (fun ba => (ba.1.val, ba.2.val))
+    have hproj (R : TorusKummerPoint M 3) : proj (inj R) = R.val := by
+      dsimp only [inj]
+      split_ifs <;> rfl
+    apply Subtype.ext
+    simpa only [hproj] using congrArg proj he
+  have hcard_le := Nat.card_le_card_of_injective inj hinj
+  have hsum_card : Nat.card ((SA × SB) ⊕ (SB × SA)) = SA.card * SB.card + SB.card * SA.card := by
+    simp [Nat.card_eq_fintype_card]
+  rw [hsum_card] at hcard_le
+  have hprod1 : SA.card * SB.card ≤ 18 := Nat.mul_le_mul hSA hSB
+  have hprod2 : SB.card * SA.card ≤ 18 := Nat.mul_le_mul hSB hSA
+  omega
+
+/-- Under `TorusKummerWeilBound`, every Wagstaff number `(2^r + 1) / 3` with odd
+`r ≥ 11` gives a positive-nullity square grid, including composites. -/
+theorem nullitySquare_wagstaff_pos_of_torusKummer_weil
+    (hbound : TorusKummerWeilBound) {r : ℕ} (hr : 11 ≤ r) (ho : Odd r) :
+    0 < nullitySquare ((2 ^ r + 1) / 3 - 1) :=
+  nullitySquare_wagstaff_pos_of_nontrivial_point ho
+    (wagstaffCurveHasNontrivialPoint_of_torusKummer_weil hbound hr)
+
+/-- Under `TorusKummerWeilBound`, every prime divisor `p` of `M = 2^r ± 1`
+(`r > 0`) whose cofactor `m = M / p` satisfies `16 m⁴ ≤ 2^r` (i.e.
+`m ≤ ½ · 2^(r/4)`) gives a positive-nullity grid `d(p - 1) > 0`. For `m = 1`
+this holds unconditionally by the Mersenne and Fermat theorems above. -/
+theorem nullitySquare_prime_pos_of_torusKummer_weil
+    (hbound : TorusKummerWeilBound) {r M p : ℕ} (hr : 0 < r)
+    (hM : M ∈ ({2 ^ r - 1, 2 ^ r + 1} : Set ℕ))
+    (hp : p.Prime) (hdvd : p ∣ M) (hcof : 16 * (M / p) ^ 4 ≤ 2 ^ r) :
+    0 < nullitySquare (p - 1) := by
+  let m := M / p
+  change 16 * m ^ 4 ≤ 2 ^ r at hcof
+  have hm_mul : m * p = M := Nat.div_mul_cancel hdvd
+  have h2r_ge2 : 2 ≤ 2 ^ r := by
+    simpa using Nat.pow_le_pow_right (n := 2) (by decide) hr
+  have hM_bounds : 2 ^ r - 1 ≤ M ∧ M ≤ 2 ^ r + 1 := by
+    rcases hM with rfl | rfl <;> omega
+  have hM_pos : 0 < M := by omega
+  have hm_pos : 1 ≤ m := by
+    by_contra! hm0
+    rw [Nat.lt_one_iff.mp hm0, zero_mul] at hm_mul
+    omega
+  have hm_le_m4 : m ≤ m ^ 4 := by
+    calc
+      m = m * 1 ^ 3 := by ring
+      _ ≤ m * m ^ 3 := Nat.mul_le_mul_left m (one_le_pow₀ hm_pos)
+      _ = m ^ 4 := by ring
+  have hr4 : 4 ≤ r := by
+    by_contra! hr3
+    have hpow8 : 2 ^ r ≤ 2 ^ 3 := Nat.pow_le_pow_right (n := 2) (by decide) (by omega)
+    omega
+  have hM_odd : Odd M := by
+    rcases hM with rfl | rfl
+    · have he := (even_two : Even (2 : ℕ)).pow_of_ne_zero hr.ne'
+      rw [Nat.even_iff] at he
+      rw [Nat.odd_iff]
+      omega
+    · exact ((even_two : Even (2 : ℕ)).pow_of_ne_zero hr.ne').add_one
+  obtain ⟨hm_odd, hp_odd⟩ := Nat.odd_mul.mp (hm_mul ▸ hM_odd)
+  have hp2 : p ≠ 2 := fun h2 => (by decide : ¬Odd 2) (h2 ▸ hp_odd)
+  have hp3_ne : p ≠ 3 := by
+    intro h3
+    subst h3
+    change m * 3 = M at hm_mul
+    omega
+  have hp3 : 3 < p := by
+    have := hp.two_le
+    omega
+  by_cases hm1 : m = 1
+  · have hpM : p = M := by simpa [hm1] using hm_mul
+    rcases hM with rfl | rfl
+    · have h16 : 16 ≤ 2 ^ r := Nat.pow_le_pow_right (n := 2) (by decide) hr4
+      rw [hpM]
+      exact nullitySquare_mersenne_sub_one_pos (by omega)
+    · have hnot_odd : ¬Odd r := by
+        intro ho
+        have h3M := wagstaff_mul_three ho
+        rw [← hpM] at h3M
+        have h3dvd : 3 ∣ p := ⟨p / 3, h3M.symm⟩
+        exact hp3_ne ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h3dvd).symm
+      rw [hpM, Nat.add_sub_cancel]
+      exact nullitySquare_two_pow_pos_of_even hr (Nat.not_odd_iff_even.mp hnot_odd)
+  · have hm3 : 3 ≤ m := by
+      obtain ⟨k, hk⟩ := hm_odd
+      omega
+    have := torusKummerPoint_finite hM_pos m
+    have hc_pos : 0 < Nat.card (TorusKummerPoint M m) := by
+      by_contra! hc0
+      have hc_eq : Nat.card (TorusKummerPoint M m) = 0 := by omega
+      have hw := hbound r m hr hm_odd M hM
+      rw [hc_eq, zero_add] at hw
+      have h4m_lt : 4 * m < 2 ^ r := by omega
+      have h2m_le : 2 * m ≤ 2 * m ^ 2 := by nlinarith
+      have hwZ : ((2 ^ r + 1 : ℤ) - 4 * m) ^ 2 ≤
+          (2 * (2 * (m : ℤ) ^ 2 - 2 * m + 1)) ^ 2 * (2 ^ r : ℤ) := by
+        have h4m_le : 4 * m ≤ 2 ^ r + 1 := by omega
+        have h1 : ((2 ^ r + 1 - 4 * m : ℕ) : ℤ) = (2 ^ r + 1 : ℤ) - 4 * m := by
+          push_cast [Nat.cast_sub h4m_le]
+          ring
+        have h2 : ((2 * (2 * m ^ 2 - 2 * m + 1) : ℕ) : ℤ) =
+            2 * (2 * (m : ℤ) ^ 2 - 2 * m + 1) := by
+          push_cast [Nat.cast_sub h2m_le]
+          ring
+        have hw' : ((2 ^ r + 1 - 4 * m : ℕ) : ℤ) ^ 2 ≤
+            ((2 * (2 * m ^ 2 - 2 * m + 1) : ℕ) : ℤ) ^ 2 * ((2 ^ r : ℕ) : ℤ) := by
+          exact_mod_cast hw
+        simpa only [h1, h2, Nat.cast_pow, Nat.cast_ofNat] using hw'
+      have hcofZ : 16 * (m : ℤ) ^ 4 ≤ (2 ^ r : ℤ) := by exact_mod_cast hcof
+      have hm3Z : (3 : ℤ) ≤ m := by exact_mod_cast hm3
+      let Q : ℤ := (2 : ℤ) ^ r
+      change (Q + 1 - 4 * m) ^ 2 ≤ (2 * (2 * (m : ℤ) ^ 2 - 2 * m + 1)) ^ 2 * Q at hwZ
+      change 16 * (m : ℤ) ^ 4 ≤ Q at hcofZ
+      have hg_sq : (2 * (2 * (m : ℤ) ^ 2 - 2 * m + 1)) ^ 2 ≤ (4 * (m : ℤ) ^ 2 - 6) ^ 2 := by
+        nlinarith [sq_nonneg ((m : ℤ) - 3)]
+      have hQ_pos : 0 ≤ Q := by positivity
+      have hstep1 : (2 * (2 * (m : ℤ) ^ 2 - 2 * m + 1)) ^ 2 * Q ≤
+          (Q - 48 * (m : ℤ) ^ 2 + 36) * Q := by
+        refine mul_le_mul_of_nonneg_right ?_ hQ_pos
+        nlinarith [hg_sq, hcofZ]
+      nlinarith [hwZ, hstep1, sq_nonneg ((m : ℤ) - 3), sq_nonneg (4 * (m : ℤ) - 1)]
+    have hne : Nonempty (TorusKummerPoint M m) := Nat.card_pos_iff.mp hc_pos |>.1
+    obtain ⟨⟨⟨x, y⟩, hxM, hyM, hxy⟩⟩ := hne
+    have ht : (x ^ m) ^ p = 1 := by rwa [← pow_mul, hm_mul]
+    have hs : (y ^ m) ^ p = 1 := by rwa [← pow_mul, hm_mul]
+    have ht1 : x ^ m ≠ 1 := fun he =>
+      reciprocalSum_ne_one_of_prime_pow hp hp3 hs
+        (by simpa [he, CharTwo.add_self_eq_zero] using hxy)
+    have hs1 : y ^ m ≠ 1 := fun he =>
+      reciprocalSum_ne_one_of_prime_pow hp hp3 ht
+        (by simpa [he, CharTwo.add_self_eq_zero] using hxy)
+    exact nullitySquare_pos_of_root_pair hp_odd ht hs ht1 hs1 hxy
+
+/-- Assuming `TorusKummerWeilBound`, if infinitely many exponents `r > 0` admit
+a prime divisor `p` of `2^r - 1` or `2^r + 1` with cofactor `m = M / p`
+satisfying `16 m⁴ ≤ 2^r` (for instance `P⁺(2^r ± 1) > 2 · 2^(3r/4)`), then there
+are infinitely many prime mad numbers. -/
+theorem infinitelyManyPrimeMadNumbers_of_large_torus_divisors
+    (hbound : TorusKummerWeilBound)
+    (h : {r : ℕ | 0 < r ∧ ∃ M ∈ ({2 ^ r - 1, 2 ^ r + 1} : Set ℕ),
+      ∃ p : ℕ, p.Prime ∧ p ∣ M ∧ 16 * (M / p) ^ 4 ≤ 2 ^ r}.Infinite) :
+    {p : ℕ | p.Prime ∧ 0 < nullitySquare (p - 1)}.Infinite := by
+  rw [Set.infinite_iff_exists_gt]
+  intro a
+  obtain ⟨r, ⟨hr0, M, hM, p, hp, hdvd, hcof⟩, hr_gt⟩ := h.exists_gt (a ^ 4)
+  refine ⟨p, ⟨hp, nullitySquare_prime_pos_of_torusKummer_weil hbound hr0 hM hp hdvd hcof⟩, ?_⟩
+  let m := M / p
+  change 16 * m ^ 4 ≤ 2 ^ r at hcof
+  have hm_mul : m * p = M := Nat.div_mul_cancel hdvd
+  have h2r_ge2 : 2 ≤ 2 ^ r := by
+    simpa using Nat.pow_le_pow_right (n := 2) (by decide) hr0
+  have h2r_le_2M : 2 ^ r ≤ 2 * M := by
+    rcases hM with rfl | rfl <;> omega
+  have hpow4 : (2 ^ r) ^ 4 ≤ 2 ^ r * p ^ 4 := by
+    calc
+      (2 ^ r) ^ 4 ≤ (2 * M) ^ 4 := Nat.pow_le_pow_left h2r_le_2M 4
+      _ = (16 * m ^ 4) * p ^ 4 := by rw [← hm_mul]; ring
+      _ ≤ 2 ^ r * p ^ 4 := Nat.mul_le_mul_right (p ^ 4) hcof
+  have h2r_pos : 0 < 2 ^ r := by positivity
+  have hpow3 : (2 ^ r) ^ 3 ≤ p ^ 4 := by
+    apply Nat.le_of_mul_le_mul_left _ h2r_pos
+    simpa only [pow_succ'] using hpow4
+  have hr_lt_pow : r < 2 ^ r := Nat.lt_two_pow_self
+  have h2r_le_cube : 2 ^ r ≤ (2 ^ r) ^ 3 := by
+    calc
+      2 ^ r = 2 ^ r * 1 ^ 2 := by ring
+      _ ≤ 2 ^ r * (2 ^ r) ^ 2 := Nat.mul_le_mul_left _ (one_le_pow₀ h2r_pos)
+      _ = (2 ^ r) ^ 3 := by ring
+  have ha4_lt : a ^ 4 < p ^ 4 := by omega
+  by_contra! hle
+  have := Nat.pow_le_pow_left hle 4
+  omega
+
+end TorusKummer
 
 end LightsOutNumberTheory

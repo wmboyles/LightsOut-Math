@@ -1,5 +1,5 @@
 import LightsOut.ExternalResults.LiftingTheExponent
-import LightsOut.SignedOrder
+import LightsOut.NumberTheory.SignedOrder
 import Mathlib.FieldTheory.Finite.Basic
 
 /-! The multiplicative order of two modulo powers of an odd prime. -/

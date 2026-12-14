@@ -1,4 +1,4 @@
-import LightsOut.GridFibonacciPolynomial
+import LightsOut.Fibonacci.Basic
 
 /-! Fibonacci-polynomial doubling and the power-of-two factorization in
 Hunziker, Machiavelo, and Park (2004), *Chebyshev polynomials over finite fields

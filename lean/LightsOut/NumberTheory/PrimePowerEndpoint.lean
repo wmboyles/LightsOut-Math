@@ -1,9 +1,9 @@
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.Tactic.NormNum.Prime
 import LightsOut.ExternalResults.Sutner
-import LightsOut.GridFibonacciRoots
-import LightsOut.PrimePowerOrder
-import LightsOut.SignedOrderPrimePower
+import LightsOut.Fibonacci.Roots
+import LightsOut.NumberTheory.PrimePowerOrder
+import LightsOut.NumberTheory.SignedOrderPrimePower
 
 /-! The cubic and two-factor trace–norm exclusions from
 `tex/ai_gen/prime_power_endpoint/prime_power_endpoint.tex`, Section 2.
@@ -298,33 +298,19 @@ private theorem nullitySquare_sub_one_eq_zero_of_no_five_term {N : ℕ} (hN : Od
     (hexclude : ∀ u v : AlgebraicClosure (ZMod 2), u ≠ 1 → v ≠ 1 →
       u ^ N = 1 → v ^ N = 1 → (u + u⁻¹) + 1 = v + v⁻¹ → False) :
     nullitySquare (N - 1) = 0 := by
-  rw [nullitySquare_eq_fibonacci_gcd_degree, gcdDegree, Nat.sub_add_cancel hN.pos]
-  let P := fib N
-  let Q := P.comp (X + 1)
-  let G := gcd P Q
-  change G.natDegree = 0
-  by_contra hdeg
-  let K := AlgebraicClosure (ZMod 2)
-  let f : ZMod 2 →+* K := ZMod.castHom (dvd_refl 2) K
-  have hG : (G.map f).degree ≠ 0 := by
-    rw [degree_map_eq_of_injective f.injective]
-    exact fun h => hdeg (natDegree_eq_zero_iff_degree_le_zero.mpr h.le)
-  obtain ⟨a, ha⟩ := IsAlgClosed.exists_root (G.map f) hG
-  have hroot : eval₂ f a G = 0 := by rwa [IsRoot.def, eval_map] at ha
-  have hdvd {R : (ZMod 2)[X]} (h : G ∣ R) : eval₂ f a R = 0 := by
-    obtain ⟨S, rfl⟩ := h
-    rw [eval₂_mul, hroot, zero_mul]
-  have hshift : eval₂ f (a + 1) P = 0 := by
-    simpa only [Q, eval₂_comp, eval₂_add, eval₂_X, eval₂_one] using hdvd (gcd_dvd_right P Q)
-  obtain ⟨u, hu, hup, hau⟩ := (eval₂_fib_eq_zero_iff_of_odd hN a).mp (hdvd (gcd_dvd_left P Q))
-  obtain ⟨v, hv, hvp, hav⟩ := (eval₂_fib_eq_zero_iff_of_odd hN (a + 1)).mp hshift
-  exact hexclude u v hu hv hup hvp (by rw [← hau, ← hav])
+  rw [nullitySquare_eq_fibonacci_gcd_degree]
+  by_contra h
+  obtain ⟨u, v, hu, hv, hup, hvp, hrel⟩ :=
+    exists_root_pair_of_gcdDegree_pos (AlgebraicClosure (ZMod 2)) hN (Nat.pos_of_ne_zero h)
+  exact hexclude u v hu hv hup hvp hrel
 
-/-- If `p > 3` and the order of two modulo `p` is a multiple of three,
-the cubic exclusion gives zero nullity at every positive prime-power index. -/
-theorem nullitySquare_prime_pow_eq_zero_of_three_dvd_orderOf {p k : ℕ}
-    (hp : p.Prime) (hpgt : 3 < p) (hthree : 3 ∣ orderOf (2 : ZMod p)) (hk : 0 < k) :
-    nullitySquare (p ^ k - 1) = 0 := by
+/-- If `p > 3` and the order of two modulo `p` is a multiple of three, the
+cubic exclusion rules out every relation `(u + u⁻¹) + 1 = v + v⁻¹` between
+`p^k`-th roots of unity (`k > 0`) in a field of characteristic two. -/
+theorem not_five_term_of_three_dvd_orderOf {K : Type*} [Field K] [CharP K 2] {p k : ℕ}
+    (hp : p.Prime) (hpgt : 3 < p) (hthree : 3 ∣ orderOf (2 : ZMod p)) (hk : 0 < k)
+    {u v : K} (hup : u ^ (p ^ k) = 1) (hvp : v ^ (p ^ k) = 1)
+    (hrel : (u + u⁻¹) + 1 = v + v⁻¹) : False := by
   have hodd : Odd p := hp.odd_of_ne_two (by omega)
   obtain ⟨d, hd⟩ := hthree
   have hdpos : 0 < d := by have := two_order_pos hp hodd; omega
@@ -353,22 +339,33 @@ theorem nullitySquare_prime_pow_eq_zero_of_three_dvd_orderOf {p k : ℕ}
     omega
   have hdiv' : p ^ k ∣ q ^ 2 + q + 1 :=
     ((hp.coprime_iff_not_dvd.mpr hnot).pow_left k).dvd_of_dvd_mul_left (hfactor ▸ hdiv)
-  apply nullitySquare_sub_one_eq_zero_of_no_five_term (Odd.pow hodd)
-  intro u v hu hv hup hvp hrel
-  have hpow {z : AlgebraicClosure (ZMod 2)} (hz : z ^ (p ^ k) = 1) :
-      z ^ (q ^ 2 + q + 1) = 1 :=
+  have hpow {z : K} (hz : z ^ (p ^ k) = 1) : z ^ (q ^ 2 + q + 1) = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp ((orderOf_dvd_of_pow_eq_one hz).trans hdiv')
-  rcases cubic_exclusion r (hpow hup) (hpow hvp) hrel with ⟨he, _⟩ | ⟨he, _⟩
-  · exact hu he
-  · exact hv he
+  have hnot_three {z : K} (hz : z ^ (p ^ k) = 1) (h3 : orderOf z = 3) : False := by
+    have h3div : 3 ∣ p ^ k := h3 ▸ orderOf_dvd_of_pow_eq_one hz
+    exact (ne_of_lt hpgt) ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp
+      (Nat.prime_three.dvd_of_dvd_pow h3div))
+  rcases cubic_exclusion r (hpow hup) (hpow hvp) hrel with ⟨_, hv3⟩ | ⟨_, hu3⟩
+  · exact hnot_three hvp hv3
+  · exact hnot_three hup hu3
 
-/-- If the order of two modulo an odd prime other than five is four times
-an odd number, the two-factor exclusion gives zero nullity at every
-positive prime-power index. -/
-theorem nullitySquare_prime_pow_eq_zero_of_orderOf_eq_four_mul {p k r : ℕ}
+/-- If `p > 3` and the order of two modulo `p` is a multiple of three,
+the cubic exclusion gives zero nullity at every positive prime-power index. -/
+theorem nullitySquare_prime_pow_eq_zero_of_three_dvd_orderOf {p k : ℕ}
+    (hp : p.Prime) (hpgt : 3 < p) (hthree : 3 ∣ orderOf (2 : ZMod p)) (hk : 0 < k) :
+    nullitySquare (p ^ k - 1) = 0 :=
+  nullitySquare_sub_one_eq_zero_of_no_five_term (Odd.pow (hp.odd_of_ne_two (by omega)))
+    fun _ _ _ _ hup hvp hrel => not_five_term_of_three_dvd_orderOf hp hpgt hthree hk hup hvp hrel
+
+/-- If the order of two modulo an odd prime other than five is four times an
+odd number, the two-factor exclusion rules out every relation
+`(u + u⁻¹) + 1 = v + v⁻¹` between `p^k`-th roots of unity (`k > 0`) in a field
+of characteristic two. -/
+theorem not_five_term_of_orderOf_eq_four_mul {K : Type*} [Field K] [CharP K 2] {p k r : ℕ}
     (hp : p.Prime) (hodd : Odd p) (hp5 : p ≠ 5) (hr : Odd r)
-    (horder : orderOf (2 : ZMod p) = 4 * r) (hk : 0 < k) :
-    nullitySquare (p ^ k - 1) = 0 := by
+    (horder : orderOf (2 : ZMod p) = 4 * r) (hk : 0 < k)
+    {u v : K} (hup : u ^ (p ^ k) = 1) (hvp : v ^ (p ^ k) = 1)
+    (hrel : (u + u⁻¹) + 1 = v + v⁻¹) : False := by
   let l := p ^ (k - padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
   have hl : Odd (r * l) := hr.mul (Odd.pow hodd)
   obtain ⟨t, ht⟩ := hl
@@ -405,9 +402,7 @@ theorem nullitySquare_prime_pow_eq_zero_of_orderOf_eq_four_mul {p k r : ℕ}
           (hp.dvd_of_dvd_pow (hdiff ▸ Nat.dvd_sub h hminus)))
       exact Or.inl (((hp.coprime_iff_not_dvd.mpr hplus).pow_left k).dvd_of_dvd_mul_right hdiv)
     · exact Or.inr (((hp.coprime_iff_not_dvd.mpr hminus).pow_left k).dvd_of_dvd_mul_left hdiv)
-  apply nullitySquare_sub_one_eq_zero_of_no_five_term (Odd.pow hodd)
-  intro u v _ _ hup hvp hrel
-  have hpow' {z : AlgebraicClosure (ZMod 2)} (hz : z ^ (p ^ k) = 1) :
+  have hpow' {z : K} (hz : z ^ (p ^ k) = 1) :
       z ^ (q + 1 - s) = 1 ∨ z ^ (q + 1 + s) = 1 := by
     simpa only [← orderOf_dvd_iff_pow_eq_one] using
       hchoose.imp ((orderOf_dvd_of_pow_eq_one hz).trans) ((orderOf_dvd_of_pow_eq_one hz).trans)
@@ -415,6 +410,17 @@ theorem nullitySquare_prime_pow_eq_zero_of_orderOf_eq_four_mul {p k r : ℕ}
   have h5div : 5 ∣ p ^ k := hu5 ▸ orderOf_dvd_of_pow_eq_one hup
   exact hp5 ((Nat.prime_dvd_prime_iff_eq Nat.prime_five hp).mp
     (Nat.prime_five.dvd_of_dvd_pow h5div)).symm
+
+/-- If the order of two modulo an odd prime other than five is four times
+an odd number, the two-factor exclusion gives zero nullity at every
+positive prime-power index. -/
+theorem nullitySquare_prime_pow_eq_zero_of_orderOf_eq_four_mul {p k r : ℕ}
+    (hp : p.Prime) (hodd : Odd p) (hp5 : p ≠ 5) (hr : Odd r)
+    (horder : orderOf (2 : ZMod p) = 4 * r) (hk : 0 < k) :
+    nullitySquare (p ^ k - 1) = 0 :=
+  nullitySquare_sub_one_eq_zero_of_no_five_term (Odd.pow hodd)
+    fun _ _ _ _ hup hvp hrel =>
+      not_five_term_of_orderOf_eq_four_mul hp hodd hp5 hr horder hk hup hvp hrel
 
 set_option exponentiation.threshold 364 in
 private theorem orderOf_two_1093 : orderOf (2 : ZMod 1093) = 364 := by

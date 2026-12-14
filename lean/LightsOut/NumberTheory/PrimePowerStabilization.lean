@@ -1,17 +1,18 @@
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 import Mathlib.Tactic.NormNum.Prime
-import LightsOut.FieldExtensionDegree
-import LightsOut.FieldTraceRoots
-import LightsOut.GridFibonacci
-import LightsOut.GridFibonacciRoots
-import LightsOut.GridNullityExact
-import LightsOut.GridNullityRecurrence
-import LightsOut.PrimePowerEndpoint
-import LightsOut.PrimePowerOrder
-import LightsOut.SignedOrderPrimePower
+import LightsOut.NumberTheory.FieldExtensionDegree
+import LightsOut.NumberTheory.FieldTraceRoots
+import LightsOut.Fibonacci.GridTiling
+import LightsOut.Fibonacci.Roots
+import LightsOut.Nullity.Exact
+import LightsOut.Nullity.Recurrence
+import LightsOut.NumberTheory.PrimePowerEndpoint
+import LightsOut.NumberTheory.PrimePowerOrder
+import LightsOut.NumberTheory.SignedOrderPrimePower
 
 /-! Prime-power stabilization of square-grid nullity, Theorem 4.12 and
-Corollary 4.13 of `finite_fields.tex`. -/
+Corollary 4.13 of `finite_fields.tex`, and the reduction of all-level
+stabilization to the five-term endpoint statement of `five_term_plateau.tex`. -/
 
 namespace LightsOutNumberTheory
 
@@ -325,28 +326,11 @@ theorem eval₂_gcd_eq_zero {K : Type*} [Field K]
     (f : ZMod 2 →+* K) (a : K) {P Q : (ZMod 2)[X]}
     (hP : eval₂ f a P = 0) (hQ : eval₂ f a Q = 0) :
     eval₂ f a (gcd P Q) = 0 := by
-  let g := gcd P Q
-  by_cases hg : g = 0
-  · simp [g, hg]
-  · obtain ⟨u, v, huv⟩ := isCoprime_div_gcd_div_gcd_of_gcd_ne_zero hg
-    have hmulP : g * (P / g) = P :=
-      EuclideanDomain.mul_div_cancel' hg (gcd_dvd_left P Q)
-    have hmulQ : g * (Q / g) = Q :=
-      EuclideanDomain.mul_div_cancel' hg (gcd_dvd_right P Q)
-    have hcomb : u * P + v * Q = g := by
-      let p' := P / g
-      let q' := Q / g
-      change u * p' + v * q' = 1 at huv
-      change g * p' = P at hmulP
-      change g * q' = Q at hmulQ
-      calc
-        u * P + v * Q = u * (g * p') + v * (g * q') := by rw [hmulP, hmulQ]
-        _ = g * (u * p' + v * q') := by ring
-        _ = g * 1 := by rw [huv]
-        _ = g := mul_one g
-    have heval := congrArg (eval₂ f a) hcomb
-    simpa only [eval₂_add, eval₂_mul, hP, hQ, mul_zero, add_zero] using
-      heval.symm
+  have hd : EuclideanDomain.gcd P Q ∣ gcd P Q :=
+    dvd_gcd (EuclideanDomain.gcd_dvd_left P Q) (EuclideanDomain.gcd_dvd_right P Q)
+  have hraw : eval₂ f a (EuclideanDomain.gcd P Q) = 0 :=
+    Polynomial.eval₂_gcd_eq_zero hP hQ
+  exact eval₂_eq_zero_of_dvd_of_eval₂_eq_zero f a hd hraw
 
 /-- If `B` is square-free over `ZMod 2` and every root of `B` in
 `AlgebraicClosure (ZMod 2)` is a root of `A`, then `B ∣ A`. -/
@@ -513,6 +497,85 @@ theorem nullitySquare_prime_pow_eq_of_not_wieferich {p k : ℕ}
       nullitySquare_prime_pow_eq_plateau hp hodd (by omega)
     rw [hc1, pow_one] at hstab
     exact hstab
+
+/-- In an algebraically closed field, an element of order `p^j` with `j > 0`
+has iterated `p`-th roots of every order `p^(j + m)`. -/
+theorem exists_orderOf_eq_prime_pow_add {K : Type*} [Field K] [IsAlgClosed K]
+    {p j : ℕ} (hp : p.Prime) (hj : 0 < j) {z : K} (hz : orderOf z = p ^ j) (m : ℕ) :
+    ∃ w : K, orderOf w = p ^ (j + m) := by
+  have : Fact p.Prime := ⟨hp⟩
+  induction m with
+  | zero => exact ⟨z, hz⟩
+  | succ m ih =>
+    obtain ⟨w, hw⟩ := ih
+    obtain ⟨y, hy⟩ := IsAlgClosed.exists_pow_nat_eq w hp.pos
+    refine ⟨y, ?_⟩
+    rw [← add_assoc]
+    apply orderOf_eq_prime_pow
+    · obtain ⟨s, hs⟩ : ∃ s, j + m = s + 1 := ⟨j + m - 1, by omega⟩
+      rw [hs, pow_succ', pow_mul, hy]
+      intro h
+      have hdvd : p ^ (s + 1) ∣ p ^ s := by
+        rw [← hs, ← hw]
+        exact orderOf_dvd_of_pow_eq_one h
+      have := (Nat.pow_dvd_pow_iff_le_right hp.one_lt).mp hdvd
+      omega
+    · rw [pow_succ', pow_mul, hy, ← hw, pow_orderOf_eq_one]
+
+/-- Endpoint equivalence, (2) ⇒ (1), of `five_term_plateau.tex`
+(`thm:endpoint-equivalence`): let `p` be an odd prime and
+`c = v_p(2^(ord_p(2)) - 1)`. If every relation
+`1 + θ^a + θ^(-a) + θ^b + θ^(-b) = 0` in `𝔽̄₂` with `θ` of exact order `p^c`
+has `p^(c - 1) ∣ a` and `p^(c - 1) ∣ b`, then `d(p^k - 1) = d(p - 1)` for
+every `k ≥ 1`. -/
+theorem nullitySquare_prime_pow_eq_of_five_term_endpoint {p k : ℕ}
+    (hp : p.Prime) (hodd : Odd p)
+    (hend : ∀ θ : AlgebraicClosure (ZMod 2),
+      orderOf θ = p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) →
+      ∀ a b : ℤ, 1 + θ ^ a + θ ^ (-a) + θ ^ b + θ ^ (-b) = 0 →
+        ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ a ∧
+          ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ b)
+    (hk : 1 ≤ k) :
+    nullitySquare (p ^ k - 1) = nullitySquare (p - 1) := by
+  set c := padicValNat p (2 ^ orderOf (2 : ZMod p) - 1)
+  have hc : 1 ≤ c := one_le_padicValNat_two_pow_orderOf hp hodd
+  have hpc_ne : NeZero (p ^ c) := ⟨pow_ne_zero c hp.ne_zero⟩
+  rw [nullitySquare_eq_fibonacci_gcd_degree, nullitySquare_eq_fibonacci_gcd_degree]
+  refine gcdDegree_eq_of_dvd_of_common_root_imp hodd (Odd.pow hodd)
+    (dvd_pow_self p (by omega)) fun x hx hx1 => ?_
+  obtain ⟨hxc, hx1c⟩ :
+      eval₂ (ZMod.castHom (dvd_refl 2) (AlgebraicClosure (ZMod 2))) x (fib (p ^ c)) = 0 ∧
+        eval₂ (ZMod.castHom (dvd_refl 2) (AlgebraicClosure (ZMod 2))) (x + 1)
+          (fib (p ^ c)) = 0 :=
+    common_root_fib_prime_pow_imp_plateau hp hodd x hx hx1
+  obtain ⟨u, hu1, hu, hxu⟩ :=
+    (eval₂_fib_eq_zero_iff_of_odd (Odd.pow hodd : Odd (p ^ c)) x).mp hxc
+  obtain ⟨v, hv1, hv, hxv⟩ :=
+    (eval₂_fib_eq_zero_iff_of_odd (Odd.pow hodd : Odd (p ^ c)) (x + 1)).mp hx1c
+  -- Extend `u`, of order `p^e` with `0 < e ≤ c`, to an element `Θ` of order `p^c`.
+  obtain ⟨e, he, hue⟩ := (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one hu)
+  have he_pos : 0 < e := by
+    by_contra he0
+    rw [show e = 0 by omega, pow_zero, orderOf_eq_one_iff] at hue
+    exact hu1 hue
+  obtain ⟨Θ, hΘord⟩ := exists_orderOf_eq_prime_pow_add hp he_pos hue (c - e)
+  rw [Nat.add_sub_of_le he] at hΘord
+  have hΘ : IsPrimitiveRoot Θ (p ^ c) := IsPrimitiveRoot.iff_orderOf.mpr hΘord
+  have hdescend {i : ℕ} (hi : ((p ^ (c - 1) : ℕ) : ℤ) ∣ (i : ℤ)) : (Θ ^ i) ^ p = 1 := by
+    rw [← pow_mul, ← orderOf_dvd_iff_pow_eq_one, hΘord]
+    have h := mul_dvd_mul_right (Int.natCast_dvd_natCast.mp hi) p
+    rwa [← pow_succ, Nat.sub_add_cancel hc] at h
+  obtain ⟨i, -, rfl⟩ := hΘ.eq_pow_of_pow_eq_one hu
+  obtain ⟨j, -, rfl⟩ := hΘ.eq_pow_of_pow_eq_one hv
+  have hrel : (1 : AlgebraicClosure (ZMod 2)) + Θ ^ (i : ℤ) + Θ ^ (-(i : ℤ)) +
+      Θ ^ (j : ℤ) + Θ ^ (-(j : ℤ)) = 0 := by
+    simp only [zpow_neg, zpow_natCast]
+    calc (1 : AlgebraicClosure (ZMod 2)) + Θ ^ i + (Θ ^ i)⁻¹ + Θ ^ j + (Θ ^ j)⁻¹
+        = (x + 1) + (Θ ^ j + (Θ ^ j)⁻¹) := by rw [hxu]; ring
+      _ = 0 := by rw [← hxv]; exact CharTwo.add_self_eq_zero (x + 1)
+  obtain ⟨hi, hj⟩ := hend Θ hΘord i j hrel
+  exact ⟨(eval₂_fib_eq_zero_iff_of_odd hodd x).mpr ⟨Θ ^ i, hu1, hdescend hi, hxu⟩,
+    (eval₂_fib_eq_zero_iff_of_odd hodd (x + 1)).mpr ⟨Θ ^ j, hv1, hdescend hj, hxv⟩⟩
 
 private theorem padicValNat_orderOf_eq_two_of_zmod_pow {p : ℕ}
     (hp : p.Prime) (hodd : Odd p)

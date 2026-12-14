@@ -1,4 +1,4 @@
-import LightsOut.GridNullityRecurrence
+import LightsOut.Nullity.Recurrence
 
 /-! Translation-invariant polynomials, divisibility, and small-value
 restrictions for square-grid nullity. -/

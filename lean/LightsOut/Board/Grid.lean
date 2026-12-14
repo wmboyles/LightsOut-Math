@@ -1,7 +1,7 @@
 import Mathlib.Combinatorics.SimpleGraph.Hasse
 import Mathlib.Combinatorics.SimpleGraph.Prod
-import LightsOut.Core
-import LightsOut.MirroredPath
+import LightsOut.Board.Core
+import LightsOut.Board.MirroredPath
 
 /-! Grid graphs, reflected tilings, and nullity bounds. -/
 

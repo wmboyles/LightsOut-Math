@@ -1,4 +1,4 @@
-import LightsOut.GridFibonacciPolynomial
+import LightsOut.Fibonacci.Basic
 
 /-! The Fibonacci-polynomial Laurent identity from Hunziker, Machiavelo, and
 Park (2004), *Chebyshev polynomials over finite fields and reversibility of

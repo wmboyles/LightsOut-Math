@@ -1,71 +1,239 @@
 import Mathlib.Algebra.Polynomial.Eval.Defs
 import Mathlib.Data.Set.Finite.Basic
-import LightsOut.Grid
-import LightsOut.MostClicks
-import LightsOut.PrimeMad
-import LightsOut.WagstaffGeometry
+import LightsOut.ExternalResults.PlaneCurvePointAvoiding
+import LightsOut.Board.Grid
+import LightsOut.Nullity.FourFifths
+import LightsOut.Clicks.Basic
+import LightsOut.NumberTheory.PairSums
+import LightsOut.NumberTheory.PrimeMad
+import LightsOut.NumberTheory.PrimePowerStabilization
+import LightsOut.NumberTheory.WagstaffGeometry
 
-/-! The open problems in `tex/conjectures/conjectures.tex` and outstanding
-formalization steps for related results.
+/-! Open problems from `tex/conjectures/conjectures.tex`, and the minimal
+statements they reduce to.
 
-These declarations deliberately contain `sorry`. The main `LightsOut` module
-does not import this file. -/
+**Conjectures about `d(n)` and `MCP(n)`**, in the second section below:
+* `wieferichEndpoint`: `d(p^k - 1) = d(p - 1)` for every prime `p > 5` and
+  `k ≥ 1`; proved from `fiveTermEndpointLemma`.
+* `primeMadArithmeticCriterion` and `infinitelyManyPrimeMadNumbers`: the primes
+  `p` with `d(p - 1) > 0`; `infinitelyManyPrimeMadNumbers` is proved from
+  `infinitelyManyFermatMersenneOrWagstaffPrimes` (and the drop-in `Stacks`
+  plane-curve theorem in `ExternalResults/PlaneCurvePointAvoiding.lean`).
+* `nullityFourFifthsBound`: `5 d(n) ≤ 4 (n + 1)`, with equality exactly at
+  `n = 5 · 2^k - 1`; proved from `nullityFourFifthsOddPart`.
+* `nullityRecordHolders`: the side lengths that set nullity records.
+* `infinitelyManyImpossibleNullitySeeds`: even values never attained by `d`.
+* `empiricalMCPFits` and `higherNullityMCP`: the Most Clicks Problem beyond
+  nullity two.
+
+**Minimal statements**, in the first section below because Lean requires them
+to be declared before the results proved from them:
+* `fiveTermEndpointResidualCase`, the only open case of `fiveTermEndpointLemma`:
+  five-term relations among roots of unity in characteristic two.
+* `nullityFourFifthsOddPart`: the `4/5` bound for odd `n + 1`, equivalently a
+  point count on an elliptic curve over `𝔽̄₂`.
+* `infinitelyManyFermatMersenneOrWagstaffPrimes`: infinitude of primes in the
+  union of the Fermat, Mersenne, and Wagstaff families.
+
+The unproved statements and the results that use them live here, including
+applications of the Stacks placeholder. The main `LightsOut` module does not
+import this file or that placeholder. -/
 
 namespace LightsOut.Conjectures
+
+/-! ## Minimal statements -/
+
+/-! ### Five-term relations at the Wieferich endpoint -/
+
+/-- Residual case of `fiveTermEndpointLemma`: a base-`2` Wieferich prime `p > 5`
+with `3 ∤ ord_p(2)` and `v_2(ord_p(2)) ≠ 2`. The trace–norm exclusions
+`LightsOutNumberTheory.not_five_term_of_three_dvd_orderOf` and
+`LightsOutNumberTheory.not_five_term_of_orderOf_eq_four_mul` settle every other
+Wieferich case. No prime below `2^64` satisfies these hypotheses, since `1093`
+and `3511` are the only base-`2` Wieferich primes there. -/
+theorem fiveTermEndpointResidualCase {K : Type*} [Field K] [CharP K 2]
+    {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
+    (hc : 2 ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
+    (hthree : ¬3 ∣ orderOf (2 : ZMod p))
+    (htwo : padicValNat 2 (orderOf (2 : ZMod p)) ≠ 2)
+    {θ : K}
+    (hθ : orderOf θ = p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
+    (a b : ℤ)
+    (hrel : (1 : K) + θ ^ a + θ ^ (-a) + θ ^ b + θ ^ (-b) = 0) :
+    ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ a ∧
+      ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ b := by
+  sorry
+
+/-- The five-term endpoint lemma (`thm:endpoint-equivalence` of
+`five_term_plateau.tex`): at the Wieferich depth `c = v_p(2^(ord_p(2)) - 1)`,
+a reciprocal five-term relation among `p^c`-th roots of unity can only involve
+exponents divisible by `p^(c - 1)`. The cases `3 ∣ ord_p(2)` and
+`v_2(ord_p(2)) = 2` admit no relation at all; the remaining case is
+`fiveTermEndpointResidualCase`. -/
+theorem fiveTermEndpointLemma {K : Type*} [Field K] [CharP K 2]
+    {p : ℕ} (hp : p.Prime) (hp5 : 5 < p)
+    (hc : 2 ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
+    {θ : K}
+    (hθ : orderOf θ = p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1))
+    (a b : ℤ)
+    (hrel : (1 : K) + θ ^ a + θ ^ (-a) + θ ^ b + θ ^ (-b) = 0) :
+    ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ a ∧
+      ((p ^ (padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1) : ℕ) : ℤ) ∣ b := by
+  have hroot (n : ℤ) :
+      (θ ^ n) ^ (p ^ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1)) = 1 := by
+    rw [← hθ, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast,
+      pow_orderOf_eq_one, one_zpow]
+  have hrel' : (θ ^ a + (θ ^ a)⁻¹) + 1 = θ ^ b + (θ ^ b)⁻¹ := by
+    rw [← zpow_neg, ← zpow_neg]
+    exact CharTwo.add_eq_zero.mp (by linear_combination hrel)
+  have hodd : Odd p := hp.odd_of_ne_two (by omega)
+  by_cases hthree : 3 ∣ orderOf (2 : ZMod p)
+  · exact (LightsOutNumberTheory.not_five_term_of_three_dvd_orderOf hp (by omega) hthree
+      (by omega) (hroot a) (hroot b) hrel').elim
+  by_cases htwo : padicValNat 2 (orderOf (2 : ZMod p)) = 2
+  · have hne : orderOf (2 : ZMod p) ≠ 0 := (LightsOutNumberTheory.two_order_pos hp hodd).ne'
+    have h4 : 2 ^ 2 ∣ orderOf (2 : ZMod p) := (padicValNat_dvd_iff_le hne).mpr htwo.ge
+    have h8 : ¬2 ^ 3 ∣ orderOf (2 : ZMod p) := fun h =>
+      absurd ((padicValNat_dvd_iff_le hne).mp h) (by omega)
+    norm_num at h4 h8
+    obtain ⟨r, hr⟩ := h4
+    exact (LightsOutNumberTheory.not_five_term_of_orderOf_eq_four_mul hp hodd (by omega)
+      (Nat.odd_iff.mpr (by omega)) hr (by omega) (hroot a) (hroot b) hrel').elim
+  exact fiveTermEndpointResidualCase hp hp5 hc hthree htwo hθ a b hrel
+
+/-! ### The odd-part `4/5` bound -/
+
+/-- Odd-part form of the `4/5` bound (`thm:reduction` of `upper_bound.tex`): for odd `b`,
+`5 G(b) ≤ 4 b` with `G(b) = d(b - 1) + 2 [3 ∣ b]`, and `5 d(b - 1) = 4 b` only for `b = 5`.
+By `thm:curve`, `2 G(b)` is the number of points `(t, s) ∈ μ_b × μ_b` on the elliptic curve
+`t + t⁻¹ + s + s⁻¹ = 1` over `𝔽̄₂`. The manuscript proves the bound for `b = 2^r ± 1`, for
+`b` large relative to `2^(ord_b(2) / 2)`, and by computation for `b ≤ 10^5`; none of those
+cases is formalized here. -/
+theorem nullityFourFifthsOddPart (b : ℕ) (hb : Odd b) :
+    5 * (nullitySquare (b - 1) + if 3 ∣ b then 2 else 0) ≤ 4 * b ∧
+      (5 * nullitySquare (b - 1) = 4 * b → b = 5) := by
+  sorry
+
+/-! ### Infinitude of Fermat, Mersenne, or Wagstaff primes -/
+
+/-- Infinitely many primes belong to the union of the Fermat (`2^(2^k) + 1`),
+Mersenne (`2^r - 1`), and Wagstaff (`(2^r + 1) / 3`, `Odd r`) families. The
+algebraic-geometry point-existence input for the Wagstaff family is isolated in
+`LightsOut/ExternalResults/PlaneCurvePointAvoiding.lean` as the exact drop-in
+statement `MvPolynomial.exists_eval_eq_zero_and_eval_ne_zero_of_irreducible_map_algebraicClosure`
+from `AxiomMath/Stacks` (`StacksFrontier.RingTheory.Polynomial.PlaneCurvePointAvoiding`);
+for the broader unbounded-cofactor reduction (`16 (M / p)⁴ ≤ 2^r` for
+`M = 2^r ± 1`), see `LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_large_torus_divisors`.
+By `LightsOutNumberTheory.signedOrder_sq_lt_of_nullitySquare_prime_sub_one_pos`,
+every prime with `d(p - 1) > 0` must satisfy `ρ₂(p)² < p`. -/
+theorem infinitelyManyFermatMersenneOrWagstaffPrimes :
+    {p : ℕ | p.Prime ∧
+      ((∃ k : ℕ, p = 2 ^ (2 ^ k) + 1) ∨ (∃ r : ℕ, p = 2 ^ r - 1) ∨
+        ∃ r : ℕ, Odd r ∧ 3 * p = 2 ^ r + 1)}.Infinite := by
+  sorry
+
+/-! ## Conjectures about `d(n)` and `MCP(n)` -/
 
 /-! ### Prime-power stabilization -/
 
 /-- Wieferich endpoint conjecture (`conj:prime-power`): prime-power stabilization
-for every prime greater than five. -/
+for every prime greater than five. It follows from `fiveTermEndpointLemma` by the
+endpoint equivalence
+`LightsOutNumberTheory.nullitySquare_prime_pow_eq_of_five_term_endpoint`. -/
 theorem wieferichEndpoint (p k : ℕ) (hp : p.Prime) (hp5 : 5 < p) (hk : 1 ≤ k) :
     nullitySquare (p ^ k - 1) = nullitySquare (p - 1) := by
-  sorry
+  refine LightsOutNumberTheory.nullitySquare_prime_pow_eq_of_five_term_endpoint hp
+    (hp.odd_of_ne_two (by omega)) (fun θ hθ a b hrel => ?_) hk
+  by_cases hc : 2 ≤ padicValNat p (2 ^ orderOf (2 : ZMod p) - 1)
+  · exact fiveTermEndpointLemma hp hp5 hc hθ a b hrel
+  · rw [show padicValNat p (2 ^ orderOf (2 : ZMod p) - 1) - 1 = 0 by omega, pow_zero,
+      Nat.cast_one]
+    exact ⟨one_dvd a, one_dvd b⟩
 
 /-! ### Prime mad numbers -/
 
-/-- Remaining formalization step for applying *Button Madness*, Theorem 3.6,
-to the Wagstaff family. The geometrically irreducible factor is already
-formalized; the remaining goal is the affine plane-curve point estimate from
-Aubry–Perret, *A Weil theorem for singular curves*, Corollary 2.5.
+open LightsOutNumberTheory in
+/-- The Stacks plane-curve theorem supplies nontrivial Wagstaff torus points
+for every sufficiently large odd exponent. -/
+theorem _root_.LightsOutNumberTheory.exists_wagstaffCurveHasNontrivialPoint_cutoff :
+    ∃ cutoff : ℕ, ∀ r ≥ cutoff, Odd r → WagstaffCurveHasNontrivialPoint r :=
+  exists_wagstaffCurveHasNontrivialPoint_cutoff_of_plane_point_avoiding
+    (MvPolynomial.exists_eval_eq_zero_and_eval_ne_zero_of_irreducible_map_algebraicClosure 12 4)
 
-The corresponding smooth proper Weil bound in Stacks is
-`AlgebraicGeometry.WeilBound.abs_natCard_fieldValuedPoints_sub_le`
-([Lean source](https://github.com/AxiomMath/Stacks/blob/012108f61d7f92a6ffc35ec3f263b6da5d438125/StacksFrontier/AlgebraicGeometry/Curves/WeilBound/WeilBound.lean),
-used in [Stacks Tag 03W5](https://stacks.math.columbia.edu/tag/03W5)).
-Using it here still requires accounting for singularities and points at infinity.
+open LightsOutNumberTheory in
+/-- The Stacks-based cutoff also gives a point without the nontriviality conditions. -/
+theorem _root_.LightsOutNumberTheory.exists_wagstaffCurveHasPoint_cutoff :
+    ∃ cutoff : ℕ, ∀ r ≥ cutoff, Odd r → WagstaffCurveHasPoint r := by
+  obtain ⟨cutoff, hcutoff⟩ := exists_wagstaffCurveHasNontrivialPoint_cutoff
+  exact ⟨cutoff, fun r hr ho => by
+    obtain ⟨x, y, hx, hy, _, _, he⟩ := hcutoff r hr ho
+    exact ⟨x, y, hx, hy, he⟩⟩
 
-Settling this theorem discharges the hypothesis of
-`LightsOutNumberTheory.nullitySquare_wagstaff_pos_of_affine_bound`,
-making positive nullity at side length `(2 ^ r + 1) / 3 - 1` unconditional
-for every odd `r ≥ 15`. It does not settle the infinitude of Wagstaff primes. -/
-theorem wagstaffAffinePointCountBound : LightsOutNumberTheory.WagstaffAffinePointCountBound := by
-  apply LightsOutNumberTheory.wagstaffAffinePointCountBound_of_affine_plane_estimate
-  sorry
+open LightsOutNumberTheory in
+/-- Eventual positive nullity for odd-exponent Wagstaff numbers, including composites,
+using the Stacks plane-curve theorem. -/
+theorem _root_.LightsOutNumberTheory.exists_wagstaff_nullitySquare_pos_cutoff :
+    ∃ cutoff : ℕ, ∀ r ≥ cutoff, Odd r → 0 < nullitySquare ((2 ^ r + 1) / 3 - 1) := by
+  obtain ⟨cutoff, hcutoff⟩ := exists_wagstaffCurveHasNontrivialPoint_cutoff
+  exact ⟨cutoff, fun r hr ho =>
+    nullitySquare_wagstaff_pos_of_nontrivial_point ho (hcutoff r hr ho)⟩
+
+open LightsOutNumberTheory in
+/-- Infinitely many primes in the union of the Fermat, Mersenne, and Wagstaff
+families imply infinitely many prime mad numbers, using the Stacks theorem
+for the Wagstaff branch. -/
+theorem _root_.LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_fermat_mersenne_or_wagstaff'
+    (h : {p : ℕ | p.Prime ∧
+      ((∃ k : ℕ, p = 2 ^ (2 ^ k) + 1) ∨ (∃ r : ℕ, p = 2 ^ r - 1) ∨
+        ∃ r : ℕ, Odd r ∧ 3 * p = 2 ^ r + 1)}.Infinite) :
+    {p : ℕ | p.Prime ∧ 0 < nullitySquare (p - 1)}.Infinite :=
+  infinitelyManyPrimeMadNumbers_of_fermat_mersenne_or_wagstaff
+    exists_wagstaffCurveHasPoint_cutoff h
+
+open LightsOutNumberTheory in
+/-- Infinitely many Wagstaff primes imply infinitely many prime mad numbers,
+using the Stacks plane-curve theorem. -/
+theorem _root_.LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_wagstaff
+    (h : {p : ℕ | p.Prime ∧ ∃ r : ℕ, Odd r ∧ 3 * p = 2 ^ r + 1}.Infinite) :
+    {p : ℕ | p.Prime ∧ 0 < nullitySquare (p - 1)}.Infinite := by
+  refine infinitelyManyPrimeMadNumbers_of_fermat_mersenne_or_wagstaff' (h.mono ?_)
+  rintro p ⟨hp, hw⟩
+  exact ⟨hp, Or.inr (Or.inr hw)⟩
+
+/-- The Stacks-dependent Wagstaff specialization of prime mad infinitude. -/
+theorem _root_.LightsOut.prime_mad_infinitude_of_wagstaff
+    (h : {p : ℕ | p.Prime ∧ ∃ r : ℕ, Odd r ∧ 3 * p = 2 ^ r + 1}.Infinite) :
+    {p : ℕ | p.Prime ∧ 0 < nullitySquare (p - 1)}.Infinite :=
+  LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_wagstaff h
 
 /-- Arithmetic characterization (`prob:prime-mad`): supply an explicit number-theoretic
 test for the primes with positive nullity. The specification states what the test must
-decide; a restatement of the nullity condition is not the intended answer. -/
+decide; a restatement of the nullity condition is not the intended answer. See
+`LightsOutNumberTheory.signedOrder_sq_lt_of_nullitySquare_prime_sub_one_pos` for the
+necessary condition `ρ₂(p)² < p`. -/
 def primeMadArithmeticCriterion :
     { test : ℕ → Bool // ∀ p : ℕ, p.Prime → 3 < p →
       (test p = true ↔ 0 < nullitySquare (p - 1)) } := by
   sorry
 
 /-- Prime infinitude (`conj:prime-mad`): infinitely many primes have positive nullity
-at side length `p - 1`. See
-`LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_fermat_or_mersenne` and
-`LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_fermat_mersenne_or_wagstaff`
-for conditional results. -/
+at side length `p - 1`. Proved from `infinitelyManyFermatMersenneOrWagstaffPrimes`
+via `LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_fermat_mersenne_or_wagstaff'`
+(which uses only the drop-in `Stacks` plane-curve theorem for the Wagstaff branch;
+the Fermat and Mersenne branches need no curve bound at all). -/
 theorem infinitelyManyPrimeMadNumbers :
-    {p : ℕ | p.Prime ∧ 0 < nullitySquare (p - 1)}.Infinite := by
-  sorry
+    {p : ℕ | p.Prime ∧ 0 < nullitySquare (p - 1)}.Infinite :=
+  LightsOutNumberTheory.infinitelyManyPrimeMadNumbers_of_fermat_mersenne_or_wagstaff'
+    infinitelyManyFermatMersenneOrWagstaffPrimes
 
 /-! ### Maximum nullity -/
 
-/-- The `4/5` bound (`conj:four-fifths`) and its exact equality cases. -/
-theorem nullityFourFifthsBound (n : ℕ) (hn : 1 ≤ n) :
+/-- The `4/5` bound (`conj:four-fifths`) and its exact equality cases. It follows from
+`nullityFourFifthsOddPart` by the two-adic reduction `nullitySquare_four_fifths_of_odd`. -/
+theorem nullityFourFifthsBound (n : ℕ) (_hn : 1 ≤ n) :
     5 * nullitySquare n ≤ 4 * (n + 1) ∧
-      (5 * nullitySquare n = 4 * (n + 1) ↔ ∃ k : ℕ, n = 5 * 2 ^ k - 1) := by
-  sorry
+      (5 * nullitySquare n = 4 * (n + 1) ↔ ∃ k : ℕ, n = 5 * 2 ^ k - 1) :=
+  nullitySquare_four_fifths_of_odd nullityFourFifthsOddPart n
 
 /-- Record holders (`conj:records`): the third family starts at exponent one. -/
 theorem nullityRecordHolders :

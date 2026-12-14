@@ -1,5 +1,5 @@
 import Mathlib.Algebra.Field.ZMod
-import LightsOut.Core
+import LightsOut.Board.Core
 
 /-! The most clicks required to produce any solvable Lights Out configuration. -/
 

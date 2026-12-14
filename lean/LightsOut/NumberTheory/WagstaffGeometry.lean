@@ -3,6 +3,7 @@ import Mathlib.Algebra.MvPolynomial.Nilpotent
 import Mathlib.Algebra.MvPolynomial.NoZeroDivisors
 import Mathlib.Algebra.MvPolynomial.PDeriv
 import Mathlib.Dynamics.PeriodicPts.Lemmas
+import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.FieldTheory.Perfect
 import Mathlib.RingTheory.Polynomial.UniqueFactorization
 import Mathlib.Tactic.ReduceModChar
@@ -448,5 +449,207 @@ theorem wagstaffAffinePointCountBound_of_affine_plane_estimate
     Nat.mul_le_mul (by omega : F.totalDegree - 1 ≤ 11) (by omega : F.totalDegree - 2 ≤ 10)
   exact (hplane F hi r hr0 ho).trans
     (Nat.add_le_add (Nat.add_le_add hcard (Nat.mul_le_mul_right _ herror)) hdeg)
+
+/-- For any finite field `F` over `𝔽₂` in which `fF = B.map (algebraMap (ZMod 2) F)`
+and `gF = G₀.map (algebraMap (ZMod 2) F)` have a point `fF(x) = 0, gF(x) ≠ 0`,
+lifting along `F →ₐ[ZMod 2] 𝔽̄₂` produces a nondegenerate `WagstaffAffinePoint r`
+when `#F = 2^r`. Keeping `F` abstract avoids unfolding `GaloisField` during
+`AlgebraicClosure` synthesis. -/
+private theorem wagstaff_point_of_finite_field_step
+    {B G₀ : MvPolynomial (Fin 2) (ZMod 2)}
+    (hBdvd : B ∣ wagstaffAffinePolynomial)
+    (hBirr : Irreducible (MvPolynomial.map f₂ B))
+    (hBdeg : B.totalDegree ≤ 12)
+    (hG₀ : G₀ = MvPolynomial.X 0 * (MvPolynomial.X 0 + 1) *
+      (MvPolynomial.X 1 * (MvPolynomial.X 1 + 1)))
+    (hG₀_deg : G₀.totalDegree ≤ 4)
+    (hndvd_K : ¬ MvPolynomial.map f₂ B ∣ MvPolynomial.map f₂ G₀)
+    {N r : ℕ}
+    (hN : ∀ (F : Type) [Field F] [Fintype F], N < Fintype.card F →
+      ∀ f g : MvPolynomial (Fin 2) F, f.totalDegree ≤ 12 → g.totalDegree ≤ 4 →
+        Irreducible (f.map (algebraMap F (AlgebraicClosure F))) → ¬ f ∣ g →
+          ∃ x : Fin 2 → F, MvPolynomial.eval x f = 0 ∧ MvPolynomial.eval x g ≠ 0)
+    (F : Type) [Field F] [Fintype F] [Algebra (ZMod 2) F]
+    (hcardF : Fintype.card F = 2 ^ r) (hNlt : N < Fintype.card F) (ho : Odd r) :
+    WagstaffCurveHasNontrivialPoint r := by
+  let fF : MvPolynomial (Fin 2) F := MvPolynomial.map (algebraMap (ZMod 2) F) B
+  let gF : MvPolynomial (Fin 2) F := MvPolynomial.map (algebraMap (ZMod 2) F) G₀
+  have hfF_deg : fF.totalDegree ≤ 12 :=
+    (Finset.sup_mono (MvPolynomial.support_map_subset _ _)).trans hBdeg
+  have hgF_deg : gF.totalDegree ≤ 4 :=
+    (Finset.sup_mono (MvPolynomial.support_map_subset _ _)).trans hG₀_deg
+  have : Algebra.IsAlgebraic (ZMod 2) F := Algebra.IsAlgebraic.of_finite (ZMod 2) F
+  let e : AlgebraicClosure F ≃ₐ[ZMod 2] K :=
+    IsAlgClosure.equivOfAlgebraic (ZMod 2) F (AlgebraicClosure F) K
+  let E : MvPolynomial (Fin 2) (AlgebraicClosure F) ≃+* MvPolynomial (Fin 2) K :=
+    MvPolynomial.mapEquiv (Fin 2) e.toRingEquiv
+  have hE (P : MvPolynomial (Fin 2) (ZMod 2)) :
+      E ((P.map (algebraMap (ZMod 2) F)).map (algebraMap F (AlgebraicClosure F))) =
+        P.map f₂ := by
+    change MvPolynomial.map e.toRingHom
+      (MvPolynomial.map (algebraMap F (AlgebraicClosure F))
+        (MvPolynomial.map (algebraMap (ZMod 2) F) P)) = MvPolynomial.map f₂ P
+    rw [MvPolynomial.map_map, MvPolynomial.map_map]
+    exact congrArg (fun g => MvPolynomial.map g P) (RingHom.ext_zmod _ f₂)
+  have hEf : E (fF.map (algebraMap F (AlgebraicClosure F))) = MvPolynomial.map f₂ B := hE B
+  have hEg : E (gF.map (algebraMap F (AlgebraicClosure F))) = MvPolynomial.map f₂ G₀ := hE G₀
+  have hfF_irr : Irreducible (fF.map (algebraMap F (AlgebraicClosure F))) := by
+    rw [← E.symm_apply_apply (fF.map (algebraMap F (AlgebraicClosure F))), hEf]
+    exact hBirr.map E.symm.toMulEquiv
+  have hfg_ndvd : ¬ fF ∣ gF := by
+    intro hd
+    apply hndvd_K
+    have hd1 : fF.map (algebraMap F (AlgebraicClosure F)) ∣
+        gF.map (algebraMap F (AlgebraicClosure F)) :=
+      map_dvd (MvPolynomial.map (algebraMap F (AlgebraicClosure F))) hd
+    have hd2 : E (fF.map (algebraMap F (AlgebraicClosure F))) ∣
+        E (gF.map (algebraMap F (AlgebraicClosure F))) :=
+      map_dvd E.toRingHom hd1
+    rwa [hEf, hEg] at hd2
+  obtain ⟨x, hxf, hxg⟩ := hN F hNlt fF gF hfF_deg hgF_deg hfF_irr hfg_ndvd
+  let ι : F →ₐ[ZMod 2] K := IsAlgClosed.lift
+  let u : K := ι (x 0)
+  let v : K := ι (x 1)
+  have hu : u ^ (2 ^ r) = u := by
+    dsimp only [u]
+    rw [← map_pow, ← hcardF, FiniteField.pow_card]
+  have hv : v ^ (2 ^ r) = v := by
+    dsimp only [v]
+    rw [← map_pow, ← hcardF, FiniteField.pow_card]
+  let pt : Fin 2 → K := fun i => if i = 0 then u else v
+  have hpt_eq : pt = ⇑ι.toRingHom ∘ x := by
+    funext i
+    fin_cases i <;> rfl
+  have hι_hom : ι.toRingHom.comp (algebraMap (ZMod 2) F) = f₂ := RingHom.ext_zmod _ _
+  have heval (P : MvPolynomial (Fin 2) (ZMod 2)) :
+      MvPolynomial.eval₂ f₂ pt P =
+        ι (MvPolynomial.eval x (P.map (algebraMap (ZMod 2) F))) := by
+    rw [hpt_eq, ← hι_hom, MvPolynomial.eval_map]
+    exact (MvPolynomial.eval₂_comp_left ι.toRingHom (algebraMap (ZMod 2) F) x P).symm
+  have hB_pt : MvPolynomial.eval₂ f₂ pt B = 0 := by
+    rw [heval]
+    change ι (MvPolynomial.eval x fF) = 0
+    rw [hxf, map_zero]
+  have hW_pt : MvPolynomial.eval₂ f₂ pt wagstaffAffinePolynomial = 0 := by
+    obtain ⟨C, hC⟩ := hBdvd
+    rw [hC, MvPolynomial.eval₂_mul, hB_pt, zero_mul]
+  have hG_pt : MvPolynomial.eval₂ f₂ pt G₀ ≠ 0 := by
+    rw [heval]
+    change ι (MvPolynomial.eval x gF) ≠ 0
+    exact fun h0 => hxg (ι.injective (h0.trans (map_zero ι).symm))
+  have hne : u * (u + 1) * (v * (v + 1)) ≠ 0 := by
+    rw [hG₀] at hG_pt
+    simpa [pt, MvPolynomial.eval₂_mul, MvPolynomial.eval₂_add] using hG_pt
+  exact wagstaffCurveHasNontrivialPoint_of_affinePoint ho ⟨(u, v), hu, hv, hW_pt⟩ hne
+
+/-- A plane-curve point-avoidance theorem for degrees `12` and `4` supplies
+a nontrivial Wagstaff torus point for every sufficiently large odd exponent. -/
+theorem exists_wagstaffCurveHasNontrivialPoint_cutoff_of_plane_point_avoiding
+    (hplane : ∃ N : ℕ, ∀ (F : Type) [Field F] [Fintype F], N < Fintype.card F →
+      ∀ f g : MvPolynomial (Fin 2) F, f.totalDegree ≤ 12 → g.totalDegree ≤ 4 →
+        Irreducible (f.map (algebraMap F (AlgebraicClosure F))) → ¬ f ∣ g →
+          ∃ x : Fin 2 → F, MvPolynomial.eval x f = 0 ∧ MvPolynomial.eval x g ≠ 0) :
+    ∃ cutoff : ℕ, ∀ r ≥ cutoff, Odd r → WagstaffCurveHasNontrivialPoint r := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨B, hBdvd, hBirr, hBdeg⟩ := wagstaff_exists_geometricallyIrreducible_factor
+  let G₀ : MvPolynomial (Fin 2) (ZMod 2) :=
+    MvPolynomial.X 0 * (MvPolynomial.X 0 + 1) * (MvPolynomial.X 1 * (MvPolynomial.X 1 + 1))
+  have hlin (s : Fin 2) :
+      (MvPolynomial.X s + 1 : MvPolynomial (Fin 2) (ZMod 2)).totalDegree ≤ 1 :=
+    (MvPolynomial.totalDegree_add _ _).trans (max_le (by simp) (by simp))
+  have hp0 :
+      (MvPolynomial.X 0 * (MvPolynomial.X 0 + 1) :
+        MvPolynomial (Fin 2) (ZMod 2)).totalDegree ≤ 2 :=
+    (MvPolynomial.totalDegree_mul _ _).trans (Nat.add_le_add (by simp) (hlin 0))
+  have hp1 :
+      (MvPolynomial.X 1 * (MvPolynomial.X 1 + 1) :
+        MvPolynomial (Fin 2) (ZMod 2)).totalDegree ≤ 2 :=
+    (MvPolynomial.totalDegree_mul _ _).trans (Nat.add_le_add (by simp) (hlin 1))
+  have hG₀_deg : G₀.totalDegree ≤ 4 :=
+    (MvPolynomial.totalDegree_mul _ _).trans (Nat.add_le_add hp0 hp1)
+  let BK : MvPolynomial (Fin 2) K := MvPolynomial.map f₂ B
+  let GK : MvPolynomial (Fin 2) K := MvPolynomial.map f₂ G₀
+  have hBprime : Prime BK := UniqueFactorizationMonoid.irreducible_iff_prime.mp hBirr
+  have hBK_dvd_W : BK ∣ MvPolynomial.map f₂ wagstaffAffinePolynomial :=
+    map_dvd (MvPolynomial.map f₂) hBdvd
+  have hW_zero :
+      MvPolynomial.eval (fun _ : Fin 2 => (0 : K))
+        (MvPolynomial.map f₂ wagstaffAffinePolynomial) = 1 := by
+    rw [MvPolynomial.eval_map]
+    exact wagstaffAffinePolynomial_eval₂_zero
+  have hW_one :
+      MvPolynomial.eval (fun _ : Fin 2 => (1 : K))
+        (MvPolynomial.map f₂ wagstaffAffinePolynomial) = 1 := by
+    rw [MvPolynomial.eval_map]
+    exact wagstaffAffinePolynomial_eval₂_one
+  have hBK_zero : MvPolynomial.eval (fun _ : Fin 2 => (0 : K)) BK ≠ 0 := by
+    intro h0
+    obtain ⟨C, hC⟩ := hBK_dvd_W
+    have he := congrArg (MvPolynomial.eval (fun _ : Fin 2 => (0 : K))) hC
+    rw [hW_zero, map_mul, h0, zero_mul] at he
+    exact one_ne_zero he
+  have hBK_one : MvPolynomial.eval (fun _ : Fin 2 => (1 : K)) BK ≠ 0 := by
+    intro h1
+    obtain ⟨C, hC⟩ := hBK_dvd_W
+    have he := congrArg (MvPolynomial.eval (fun _ : Fin 2 => (1 : K))) hC
+    rw [hW_one, map_mul, h1, zero_mul] at he
+    exact one_ne_zero he
+  have hdvd_deg1 {L : MvPolynomial (Fin 2) K} (hLdeg : L.totalDegree ≤ 1) (hL0 : L ≠ 0)
+      (hd : BK ∣ L) (v : Fin 2 → K) (hv : MvPolynomial.eval v L = 0) :
+      MvPolynomial.eval v BK = 0 := by
+    obtain ⟨Q, rfl⟩ := hd
+    have hQ0 : Q ≠ 0 := right_ne_zero_of_mul hL0
+    have hBK_pos : 1 ≤ BK.totalDegree := by
+      by_contra! h0
+      have hd0 : BK.totalDegree = 0 := by omega
+      have hC := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hd0
+      have hc0 : BK.coeff 0 ≠ 0 := fun hz => hBirr.ne_zero (by simpa [hz] using hC)
+      refine hBirr.not_isUnit ?_
+      change IsUnit BK
+      rw [hC]
+      exact (isUnit_iff_ne_zero.mpr hc0).map MvPolynomial.C
+    rw [MvPolynomial.totalDegree_mul_of_isDomain hBirr.ne_zero hQ0] at hLdeg
+    change 1 ≤ (MvPolynomial.map f₂ B).totalDegree at hBK_pos
+    have hQdeg : Q.totalDegree = 0 := by omega
+    have hQC := MvPolynomial.totalDegree_eq_zero_iff_eq_C.mp hQdeg
+    have hQc0 : Q.coeff 0 ≠ 0 := fun hz => hQ0 (by simpa [hz] using hQC)
+    rw [hQC, map_mul, MvPolynomial.eval_C] at hv
+    exact (mul_eq_zero.mp hv).resolve_right hQc0
+  have hX_ne (s : Fin 2) : (MvPolynomial.X s : MvPolynomial (Fin 2) K) ≠ 0 :=
+    MvPolynomial.X_ne_zero s
+  have hX1_ne (s : Fin 2) : (MvPolynomial.X s + 1 : MvPolynomial (Fin 2) K) ≠ 0 := by
+    intro h0
+    have he := congrArg (MvPolynomial.eval (fun _ : Fin 2 => (0 : K))) h0
+    simp at he
+  have hX1_deg (s : Fin 2) :
+      (MvPolynomial.X s + 1 : MvPolynomial (Fin 2) K).totalDegree ≤ 1 :=
+    (MvPolynomial.totalDegree_add _ _).trans (max_le (by simp) (by simp))
+  have hndvd_K : ¬ BK ∣ GK := by
+    have hGK : GK = MvPolynomial.X 0 * (MvPolynomial.X 0 + 1) *
+        (MvPolynomial.X 1 * (MvPolynomial.X 1 + 1)) := by
+      simp [GK, G₀]
+    rw [hGK]
+    intro hdvd
+    rcases hBprime.dvd_or_dvd hdvd with h01 | h11
+    · rcases hBprime.dvd_or_dvd h01 with h0 | h1
+      · exact hBK_zero (hdvd_deg1 (by simp) (hX_ne 0) h0 _ (by simp))
+      · exact hBK_one (hdvd_deg1 (hX1_deg 0) (hX1_ne 0) h1 _
+          (by simp [CharTwo.add_self_eq_zero]))
+    · rcases hBprime.dvd_or_dvd h11 with h0 | h1
+      · exact hBK_zero (hdvd_deg1 (by simp) (hX_ne 1) h0 _ (by simp))
+      · exact hBK_one (hdvd_deg1 (hX1_deg 1) (hX1_ne 1) h1 _
+          (by simp [CharTwo.add_self_eq_zero]))
+  obtain ⟨N, hN⟩ := hplane
+  refine ⟨N + 1, fun r hr ho => ?_⟩
+  have hr0 : r ≠ 0 := by omega
+  let _ : Fintype (GaloisField 2 r) := Fintype.ofFinite (GaloisField 2 r)
+  have hcardF : Fintype.card (GaloisField 2 r) = 2 ^ r := by
+    rw [Module.card_eq_pow_finrank (K := ZMod 2) (V := GaloisField 2 r), ZMod.card,
+      GaloisField.finrank 2 hr0]
+  have hNlt : N < Fintype.card (GaloisField 2 r) := by
+    rw [hcardF]
+    exact (by omega : N < r).trans Nat.lt_two_pow_self
+  exact wagstaff_point_of_finite_field_step hBdvd hBirr hBdeg rfl hG₀_deg hndvd_K hN
+    (GaloisField 2 r) hcardF hNlt ho
 
 end LightsOutNumberTheory

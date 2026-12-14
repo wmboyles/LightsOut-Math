@@ -1,4 +1,4 @@
-import LightsOut.GridFibonacciPolynomial
+import LightsOut.Fibonacci.Basic
 
 /-! Strong divisibility from Hunziker, Machiavelo, and Park,
 "Chebyshev polynomials over finite fields and reversibility of σ-automata

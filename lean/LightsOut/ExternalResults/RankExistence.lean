@@ -1,6 +1,6 @@
 import Mathlib.Dynamics.PeriodicPts.Lemmas
 import Mathlib.RingTheory.AdjoinRoot
-import LightsOut.GridFibonacciPolynomial
+import LightsOut.Fibonacci.Basic
 
 /-! Existence of a positive Fibonacci rank from Hunziker, Machiavelo, and Park,
 "Chebyshev polynomials over finite fields and reversibility of σ-automata

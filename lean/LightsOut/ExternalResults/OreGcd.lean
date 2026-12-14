@@ -1,5 +1,5 @@
 import Mathlib.RingTheory.EuclideanDomain
-import LightsOut.GridFibonacciPolynomial
+import LightsOut.Fibonacci.Basic
 
 /-! The specialization of Ore's product-gcd identity used for Fibonacci
 polynomials over `ZMod 2`. See Ore, *Number Theory and Its History* (1948),

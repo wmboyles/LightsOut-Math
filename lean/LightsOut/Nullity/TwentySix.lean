@@ -1,10 +1,10 @@
 import LightsOut.ExternalResults.Squarefree
-import LightsOut.GridFibonacciRank
-import LightsOut.GridFibonacciFiniteGCD
-import LightsOut.GridFibonacciFiniteRank
-import LightsOut.GridNullityExact
-import LightsOut.GridNullityValues
-import LightsOut.GridSmallFibonacci
+import LightsOut.Fibonacci.Rank
+import LightsOut.Fibonacci.FiniteGCD
+import LightsOut.Fibonacci.FiniteRank
+import LightsOut.Nullity.Exact
+import LightsOut.Nullity.Values
+import LightsOut.Fibonacci.SmallValues
 
 /-! The first even value not attained by square-grid nullity. -/
 

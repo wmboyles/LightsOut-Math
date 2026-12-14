@@ -1,6 +1,6 @@
 import Mathlib.FieldTheory.Finite.Trace
 import LightsOut.ExternalResults.RamanujanSum
-import LightsOut.FieldExtensionDegree
+import LightsOut.NumberTheory.FieldExtensionDegree
 
 /-! A trace of `ζ + ζ⁻¹` as a sum over signed powers of two. -/
 

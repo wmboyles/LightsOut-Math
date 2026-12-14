@@ -1,7 +1,7 @@
 import Mathlib.Tactic.IntervalCases
-import LightsOut.GridFibonacciFiniteGCD
-import LightsOut.GridFibonacciRank
-import LightsOut.GridSmallFibonacci
+import LightsOut.Fibonacci.FiniteGCD
+import LightsOut.Fibonacci.Rank
+import LightsOut.Fibonacci.SmallValues
 
 /-! Kernel-checked finite rank calculations for factors of Fibonacci polynomials. -/
 

@@ -1,5 +1,5 @@
-import LightsOut.GridClicks
-import LightsOut.GridNullityValues
+import LightsOut.Clicks.GridBounds
+import LightsOut.Nullity.Values
 
 /-! The exact Most Clicks Problem value for every square grid of nullity two. -/
 

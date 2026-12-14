@@ -1,4 +1,4 @@
-import LightsOut.GridFibonacciCertificates
+import LightsOut.Fibonacci.Certificates
 
 /-! Finite Fibonacci gcd certificates checked by packed coefficients.
 The masks were found using `code\polynomials.py`; Lean verifies their
