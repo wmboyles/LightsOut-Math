@@ -372,13 +372,60 @@ recurrence then gives the two infinite impossible families
 	\qquad(t\geq0).
 \]
 The finite-witness theorem in
-\path{tex/finite_witness_bounds/finite_witness_bounds.tex} further proves
+\path{tex/ai_gen/finite_witness_bounds/finite_witness_bounds.tex} further proves
 that membership in the image of $d$ is decidable by a finite computation
 for each prescribed value.
 
-\begin{conjecture}[Infinitely many seeds]\label{conj:seeds}
-	The set $I$ contains infinitely many seed values.
+After excluding these two families, $146$ was the first even value missing
+from the nullity table through $n=250{,}000$. The finite-witness search found
+$d(556{,}709)=146$, so this gap is not an impossible nullity.
+
+Combining bases with compatible field degrees also gives
+$d(2{,}177{,}648)=244$. More generally, the construction in
+\path{tex/ai_gen/multiprime_stabilization/multiprime_stabilization.tex}
+gives witnesses, together with the existing table, for every multiple
+of four through $1{,}000$ as $d(b-1)$ with $b$ odd and $3\mid b$, except
+$12$, $16$, and $988$. The first two are proved absent from this
+restricted sequence, but both occur outside it: $d(84)=12$ and
+$d(19)=16$.
+
+\paragraph{Why the restricted sequence decides the seed question.}
+Every nonnegative even value belongs to a unique doubling family
+\[
+	A_t=2^t(D+2)-2,\qquad 4\mid D,\qquad t\geq0.
+\]
+To recover $D$ and $t$ from $A_t$, factor $A_t+2$ as $2^{t+1}$ times an
+odd integer. A restricted witness $d(b-1)=D$ with $b$ odd and $3\mid b$
+realizes the whole family by \eqref{eq:d-fixed-odd}.
+Conversely, if $A_t$ occurs for $t\geq1$, it is $2$ modulo $4$, so
+\eqref{eq:d-fixed-odd} forces $3\mid b$ in the witness. Comparing the
+powers of $2$ in $A_t+2=2^s(d(b-1)+2)$ gives $s=t$, since $4\mid d(b-1)$.
+The same equation then gives $d(b-1)=D$.
+
+Thus a value $D$ missed by the restricted sequence contributes exactly
+one seed: $D$ if it never occurs, and $2D+2$ if it occurs only outside the
+restricted sequence. In particular, $12$ and $16$ give the seeds $26$
+and $34$. The next value after $988$ in its doubling family is $1978$,
+so among even nullities through $1{,}000$, only $988$ remains undecided.
+A restricted witness for $988$ would settle the whole family, whereas
+an occurrence outside the restricted sequence would leave $1978$ as
+a possible seed.
+
+\begin{conjecture}[Finitely many seeds]\label{conj:seeds}
+	There are only finitely many impossible nullity seeds. Equivalently,
+	all but finitely many multiples of four occur as $d(b-1)$ with $b$
+	odd and $3\mid b$.
 \end{conjecture}
+
+\begin{conjecture}[Stronger possibility]\label{conj:only-known-seeds}
+	The only impossible nullity seeds are $26$ and $34$. Equivalently,
+	the restricted sequence misses exactly $12$ and $16$ among the
+	multiples of four.
+\end{conjecture}
+
+Either conjecture is compatible with infinitely many impossible
+nullities: even one seed generates an infinite doubling family.
+The stronger conjecture says that the two displayed families are all of them.
 
 \section{Small nullities and the Most Clicks Problem}
 

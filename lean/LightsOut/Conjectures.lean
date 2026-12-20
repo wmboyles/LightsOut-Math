@@ -25,7 +25,8 @@ statements they reduce to.
 * `nullityFourFifthsBound`: `5 d(n) ≤ 4 (n + 1)`, with equality exactly at
   `n = 5 · 2^k - 1`; proved from `nullityFourFifthsOddPart`.
 * `nullityRecordHolders`: the side lengths that set nullity records.
-* `infinitelyManyImpossibleNullitySeeds`: even values never attained by `d`.
+* `finitelyManyImpossibleNullitySeeds`: only finitely many unattained even
+  nullities are not inherited from a smaller one by doubling.
 * `empiricalMCPFits` and `higherNullityMCP`: the Most Clicks Problem beyond
   nullity two.
 
@@ -302,7 +303,12 @@ theorem nullityRecordHolders :
           Set.range (fun k : ℕ => 33 * 2 ^ (k + 1) - 1) := by
   sorry
 
-/-! ### Impossible nullities -/
+/-! ### Impossible nullities
+
+The known seeds are `26` and `34`. The finite checks and the field-degree
+combination argument leave `988` as the only undecided even nullity through
+`1000`; see `tex/conjectures/conjectures.tex` for the reduction to odd
+multiples of three and the current evidence. -/
 
 /-- An even value that is never attained as a square-grid nullity. -/
 def IsUnattainedEvenNullity (a : ℕ) : Prop :=
@@ -314,10 +320,14 @@ def IsImpossibleNullitySeed (a : ℕ) : Prop :=
   IsUnattainedEvenNullity a ∧
     ¬ ∃ b t : ℕ, b < a ∧ 0 < t ∧ IsUnattainedEvenNullity b ∧ a = 2 ^ t * (b + 2) - 2
 
-/-- The infinitely many seeds conjecture (`conj:seeds`). -/
-theorem infinitelyManyImpossibleNullitySeeds :
-    {a : ℕ | IsImpossibleNullitySeed a}.Infinite := by
+/-- The finite seed conjecture (`conj:seeds`). -/
+theorem finitelyManyImpossibleNullitySeeds :
+    {a : ℕ | IsImpossibleNullitySeed a}.Finite := by
   sorry
+
+/-- The stronger possibility (`conj:only-known-seeds`), not assumed above. -/
+def OnlyKnownImpossibleNullitySeeds : Prop :=
+  {a : ℕ | IsImpossibleNullitySeed a} = ({26, 34} : Set ℕ)
 
 /-! ### The Most Clicks Problem beyond nullity two -/
 

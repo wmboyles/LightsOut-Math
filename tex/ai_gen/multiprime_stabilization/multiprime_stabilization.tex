@@ -582,6 +582,151 @@ Together with Theorem \ref{thm:truncation}, they prove all of those formulas for
 	Thus the nullity in that family is already constant from the first exponent.
 \end{remark}
 
+	\section{Combining bases with controlled intersections}\label{sec:base-combination}
+
+	For odd $b$, let $\mu_b$ be the group of $b$-th roots of unity in
+	$\overline{\F}_2$ and let $\mathcal C_b$ be the set of pairs
+	$(u,v)\in\mu_b^2$ satisfying $1+u+u^{-1}+v+v^{-1}=0$.
+	The root parametrization in \eqref{eq:strata} gives
+	\[
+		|\mathcal C_b|=2d(b-1)+4[\,3\mid b\,].
+	\]
+	Indeed, each distinct common Fibonacci root gives four pairs with neither
+	coordinate equal to $1$, and has multiplicity two in the GCD. Pairs with
+	one coordinate equal to $1$ give the additional four when $3\mid b$.
+
+	\begin{theorem}[Combining field degrees]\label{thm:base-combination}
+		Let $b_1,b_2$ be positive odd integers. For each $i$, let $m_i$ be the
+		least positive integer such that $b_i\mid 2^{m_i}-1$. Set
+		\[
+			g=\gcd(m_1,m_2),\qquad a_i=\gcd(b_i,2^{2g}-1),\qquad
+			B=\operatorname{lcm}(b_1,b_2),
+		\]
+		and put $B_1=\operatorname{lcm}(b_1,a_2)$ and
+		$B_2=\operatorname{lcm}(a_1,b_2)$. Then
+		$\mathcal C_B=\mathcal C_{B_1}\cup\mathcal C_{B_2}$ and
+		\[
+			d(B-1)=d(B_1-1)+d(B_2-1)-d(\gcd(B_1,B_2)-1).
+		\]
+		In particular, if $a_1=a_2=\gcd(b_1,b_2)$, one can add the
+		nullities at $b_1$ and $b_2$ after subtracting their common-base
+		nullity.
+	\end{theorem}
+
+	\begin{proof}
+		Write $K_i=\F_{2^{m_i}}$ and $k=\F_{2^g}$. The multiplication map
+		$K_1\otimes_k K_2\to K_1K_2$ is an isomorphism: its image is the
+		compositum, and both sides have dimension $(m_1/g)(m_2/g)$ over $k$.
+		For $(u,v)\in\mathcal C_B$, write $u=u_1u_2$ and $v=v_1v_2$ with
+		$u_i,v_i\in\mu_{b_i}$. This is possible since
+		$\mu_{b_1}\mu_{b_2}=\mu_B$. The five-term equation becomes the
+		vanishing of the sum of five pure tensors whose two lists are
+		$(1,u_i,u_i^{-1},v_i,v_i^{-1})$ for $i=1,2$.
+
+		Let $A_i$ be the matrix whose columns are this list in a $k$-basis
+		of $K_i$. The tensor equation says $A_1A_2^{\mathsf T}=0$, so
+		$\operatorname{rank}(A_1)+\operatorname{rank}(A_2)\leq5$.
+		If $t\in\mu_{b_i}\setminus\mu_{a_i}$, then $1,t,t^{-1}$ are linearly
+		independent over $k$: a dependence would put $t$ in an extension of
+		$k$ of degree at most two, and hence in $\F_{2^{2g}}$ and $\mu_{a_i}$.
+		Therefore at least one of the pairs $(u_i,v_i)$ belongs to
+		$\mu_{a_i}^2$. The original point lies in $\mathcal C_{B_1}$ or
+		$\mathcal C_{B_2}$, and the reverse inclusion is immediate.
+
+		The intersection is $\mathcal C_{\gcd(B_1,B_2)}$. Inclusion--exclusion
+		now gives the nullity identity: the correction terms for divisibility
+		by $3$ obey the same inclusion--exclusion because
+		$\operatorname{lcm}(B_1,B_2)=B$.
+	\end{proof}
+
+	\paragraph{How to use the reduction.}
+	The goal is to compute the nullity at the combined base
+	$B=\operatorname{lcm}(b_1,b_2)$ from smaller bases.
+	\begin{enumerate}
+		\item Compute $m_i=\ord[b_i]{2}$ (use $m_i=1$ for $b_i=1$).
+		These are the extension degrees needed to contain all $b_i$-th
+		roots of unity. The two fields overlap in $\F_{2^g}$.
+		\item Compute $a_i=\gcd(b_i,2^{2g}-1)$. This picks out precisely
+		the $b_i$-th roots that lie in the common field or its quadratic
+		extension.
+		\item Compare both $a_i$ with $c=\gcd(b_1,b_2)$. If
+		$a_1=a_2=c$, add the two nullities and subtract $d(c-1)$ to avoid
+		counting their shared contribution twice. Otherwise use $B_1$ and
+		$B_2$ from the theorem. That is a reduction to smaller bases only
+		if both are strictly smaller than $B$.
+	\end{enumerate}
+	A simple sufficient condition for direct addition is that both bases are
+	multiples of $3$, neither is divisible by $5$, and $g=2$. Then both
+	$a_i$ equal $3$, hence $c=3$ as well, and $d(2)=0$ leaves no shared
+	nullity to subtract.
+
+	\begin{example}[A nonzero shared contribution]
+		For $b_1=165$ and $b_2=195$, the orders are $20$ and $12$, so
+		$g=4$. Both bases have gcd $15$ with $2^8-1=255$, and
+		$\gcd(165,195)=15$. At $B=2145$ the formula gives
+		$d(2144)=d(164)+d(194)-d(14)=24+28-4=48$.
+	\end{example}
+
+	\begin{example}[Why the condition matters]
+		For $b_1=7$ and $b_2=9$, the orders are $3$ and $6$, so $g=3$.
+		Both $b_i$ divide $2^{2g}-1=63$, meaning $a_i=b_i$ rather than
+		$c=1$. Both $B_i$ are $63$, so the theorem does not reduce this
+		case. In fact $d(6)=d(8)=0$, but $d(62)=24$.
+	\end{example}
+
+	\begin{corollary}[Independent norm-one tori]\label{cor:additive-norm-one}
+		If $r_1,\ldots,r_t$ are pairwise coprime odd positive integers, then
+		\[
+			d\!\left(\operatorname{lcm}_{1\leq i\leq t}(2^{r_i}+1)-1\right)
+			=\sum_{i=1}^t d(2^{r_i}).
+		\]
+	\end{corollary}
+
+	\begin{proof}
+		For $b_i=2^{r_i}+1$ the order $m_i$ is $2r_i$. For a product of the
+		first several sectors, the order at their least common multiple is
+		the least common multiple of their orders. This order and the order
+		of the next sector have greatest common divisor $2$. Every $b_i$
+		has greatest common divisor $3$ with $2^4-1=15$, since $r_i$ is odd.
+		The same holds for any least common multiple of the $b_i$, so
+		Theorem~\ref{thm:base-combination} applies with common base $3$.
+		Since $d(2)=0$, it gives the claimed sum by induction.
+	\end{proof}
+
+	This gives a quantitative supply of values at odd bases divisible by $3$.
+	For odd $r$, the binary Kloosterman formula in
+	\path{tex/ai_gen/upper_bound/upper_bound.tex} gives
+	$d(2^r)=(2^r-3+K_r)/2$ with $|K_r|\leq 2\sqrt{2^r}$.
+	For odd $r\geq7$,
+	\[
+		d(2^r)\geq 2^{r-1}-2^{r/2}-\tfrac32
+		>
+		\frac{2^{r-1}}{3}+2^{r/2}
+		\geq \sum_{\substack{5\leq s<r\\ s\ {\rm odd}}}d(2^s).
+	\]
+	Thus the weights at odd prime exponents $r\geq5$ have distinct subset
+	sums. The sum of the weights through an odd $R\geq7$ is at most
+	$\frac23\,2^R+2^{R/2+1}\leq2^R$. It follows that for $X\geq128$ at least
+	$2^{\pi(\lfloor\log_2 X\rfloor)-2}$ distinct restricted nullities lie in
+	$[0,X]$, where $\pi$ counts primes. This is a lower bound for the image,
+	not a density-one result.
+
+	\begin{example}
+		The bases $51$ and $128097$ have orders $8$ and $210$ and nullities
+		$d(50)=8$ and $d(128096)=236$. Their common base is $3$, and both have
+		greatest common divisor $3$ with $2^4-1$. Thus
+		$d(2177648)=8+236=244$. This value is absent from the table through
+		$n=250000$.
+	\end{example}
+
+	The search in \path{code/ai_prototypes/combine_nullity_bases.py} applies
+	the additive case of Theorem~\ref{thm:base-combination} to the exact table
+	through $n=250000$ and to the checked bases $278355$ and $5896137$.
+	Two rounds of combinations supply $135$ additional restricted values
+	$d(b-1)\leq1000$ with $b$ odd and $3\mid b$. Every multiple of four through
+	$1000$ then occurs in this restricted sequence except the proved gaps
+	$12,16$ and the unresolved target $988$.
+
 \bibliographystyle{amsalpha}
 \bibliography{refs.bib}
 
