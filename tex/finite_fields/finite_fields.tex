@@ -39,49 +39,51 @@
     	\textit{Lights Out} is a game on a simple graph $G = (V,E)$ where clicking a vertex toggles the on/off state of it and its neighbors.
 	    Identifying subsets of $V$ with their indicator vectors over $\F_2$, let $\Phi_G: \F_2^V \rightarrow \F_2^V$ be the function which maps the set of vertices clicked to the set of vertices that change state.
 	    For the $n \times n$ grid, define $d(n) = \dim{\ker{\Phi_G}}$.
-	    We recover the known fact that $d(n)$ is always even and prove infinitely many even values are also impossible.
-	    We provide formulas and bounds for $d(n)$, including a complete characterization when $n = 2^{a}p^{b} - 1$ for $a, b \geq 0$ and $p$ not a Wieferich prime.
+	    We recover the known fact that $d(n)$ is always even \cite{Sutner1989, Sutner00sigma-automataand}.
+		We prove infinitely many even values of $d(n)$ never occur.
+	    We provide formulas and bounds for $d(n)$, including a complete characterization when $n = 2^{a}p^{b} - 1$ for $a, b \geq 0$ and $p$ is a non-Wieferich prime.
 	\end{abstract}
 
 	\section{Fibonacci Polynomials}
-	We begin by introducing Fibonacci polynomials.
-	We first develop some basic properties of these polynomials that will be useful in relating them to the Lights Out problem.
+	We recall Fibonacci polynomials and fix our notation for them over $\F_2$.
 	
 	\begin{definition}[Fibonacci Polynomial]
-		Let $F_n(x)$ be the polynomial in the ring $\F_2[x]$ defined recursively by
+		The $n$th Fibonacci polynomial, $F_n(x) \in \F_2[x]$, is defined recursively by
 		\begin{equation*}
 			F_n(x) = \begin{cases}
 				0 & n=0 \\
 				1 & n=1 \\
-				xF_{n-1}(x) + F_{n-2}(x) & \text{otherwise}
+				xF_{n-1}(x) + F_{n-2}(x) & n \geq 2
 			\end{cases}.
 		\end{equation*}
 	\end{definition}
-	These polynomials are called "Fibonacci" because $F_n(1)$ is the $n$th Fibonacci number when evaluated over $\Z[x]$.
-	Evaluated over $\F_2$, $F_n(1)$ is the $n$th Fibonacci number modulo 2.
-	
-	In $\F_2[x]$, the coefficients of $F_n(x)$ are either 1 or 0, so we can visualize them by coloring squares black or white to represent the coefficients.
+	These polynomials are called "Fibonacci" because setting $x=1$ recovers the usual Fibonacci numbers recurrence.
+	Since we work over $\F_2$, $F_n(1)$ gives the parity of the $n$th Fibonacci number.
+
+	We can visualize Fibonacci polynomials by coloring squares black (1) or white (0) to represent the coefficients.
 	For example,
 	\begin{equation*}
-		F_6(x) = 1x^5 + 0x^4 + 0x^3 + 0x^2 + 1x + 0 = \blacksquare \square \square \square \blacksquare \square.
+		F_6(x) = 1x^5 + 0x^4 + 0x^3 + 0x^2 + 1x + 0 \longleftrightarrow \blacksquare \square \square \square \blacksquare \square.
 	\end{equation*}
 
-	Plotting $F_1(x)$ through $F_{128}(x)$ in the same way, aligning terms of the same degree, we see a Sierpinski triangle.
-
+	Stacking the coefficient rows for $F_1(x)$ through $F_{128}(x)$ with their constant terms in the same column reveals a Sierpinski triangle.
 	\begin{figure}[H]
 		\centering
 		\includegraphics[width=.8\textwidth]{./chebyshev1_right_128.png}	
 		\caption{$F_1(x)$ through $F_{128}(x)$, right-aligned.}
 	\end{figure}
 	
-	The Sierpinski arises from the parity of the binomial coefficients in Pascal's triangle, giving the formula
+	The Sierpinski pattern comes from the parity of the binomial coefficients in Pascal's triangle.
+	More precisely, the square for $x^i$ in the row for $F_n(x)$ is black exactly when $\binom{n+i}{2i+1}$ is odd.
+	Equivalently,
 	\begin{equation*}
 		F_n(x) = \sum_{i=0}^{n-1}{\binom{n+i}{2i+1}x^i \mod 2}.
 	\end{equation*}
 
-	Sutner also showed the above construction and formula, along with the following relationship between rectangular grids and Fibonacci Polynomials \cite[Theorem 5.1]{Sutner00sigma-automataand}.
+	Sutner gave an equivalent coefficient formula and illustrated the resulting pattern \cite[Proposition 3.12 and Figure 6]{Sutner1988_2}.
+	He later expressed the nullity of the Lights Out map on a rectangular grid in terms of Fibonacci polynomials \cite[Theorem 5.1]{Sutner00sigma-automataand}.
 	\begin{lemma}[Sutner]\label{FibonacciPolynomialGCD}
-		Let $G = (V,E)$ be an $n \times m$ grid graph.
+		Let $G$ be an $n \times m$ grid graph.
 		Then
 		\begin{equation*}
 			\dim{\ker{\Phi_G}}
@@ -90,12 +92,13 @@
 		\end{equation*}
 	\end{lemma}
 	
-	In particular, this lemma allows us to define $d(n)$ in terms of Fibonacci polynomials.
+	Taking $m=n$ gives the square-grid nullity formula.
 	\begin{equation*}
 		d(n) = \deg{\left(\gcd{\left(F_{n+1}(x), F_{n+1}(x+1)\right)}\right)}.
 	\end{equation*}
 	
 	Sutner and others also established several divisibility properties of Fibonacci polynomials \cite[Proposition 2.2]{HUNZIKER2004465}\cite[Proposition 2.1]{Sutner00sigma-automataand}\cite[Section 7.1.3, Exercises 190--194]{Knuth_AOCP4A}.
+	We will repeatedly use the following strong divisibility property.
 	\begin{lemma}[Hunziker, Machiavelo, and Park]\label{FibonacciDivisibility}
 		A polynomial $\tau(x)$ in $\F_2[x]$ divides both $F_n(x)$ and $F_m(x)$ if and only if it divides $F_{\gcd(m,n)}(x)$.
 		In particular,
@@ -103,6 +106,24 @@
 			\gcd{\left(F_m(x),F_n(x)\right)} = F_{\gcd(m,n)}(x).
 		\end{equation*}
 	\end{lemma}
+
+	\begin{corollary}\label{nk-1>n-1}
+		For each positive integer $j$, let $G_j(x) = \gcd{\left(F_j(x), F_j(x+1)\right)}$.
+		For positive integers $n$ and $k$, we have $G_{n}(x) \mid G_{nk}(x)$.
+		In particular,
+		\begin{equation*}
+			d(nk-1) \geq d(n-1).
+		\end{equation*}
+	\end{corollary}
+	\begin{proof}
+		Since $n \mid nk$, Lemma~\ref{FibonacciDivisibility} gives $F_n(x) \mid F_{nk}(x)$.
+		Substituting $x+1$ also gives $F_n(x+1) \mid F_{nk}(x+1)$.
+		Thus $G_n(x)$ divides both $F_{nk}(x)$ and $F_{nk}(x+1)$, so $G_n(x) \mid G_{nk}(x)$.
+		Taking the degrees gives $d(n-1) = \deg{G_n(x)} \leq \deg{G_{nk}(x)} = d(nk-1)$.
+	\end{proof}
+	A reflected-tiling proof of this inequality appears in \cite[Theorem 3.1]{boylesMostClicks}.
+	Note that although the smaller GCD polynomial divides the larger, it's not the case that $d(n-1)$ divides $d(nk-1)$.
+	For example, if $n=5$ and $k=6$, then $d(n-1) = d(4) = 4$, which does not divide $d(nk-1) = d(29) = 10$.
 	
 	\begin{corollary}\label{Threeven}
 		The following are true:
@@ -114,20 +135,20 @@
 		\end{enumerate}
 	\end{corollary}
 	\begin{proof}
-		Notice,
-		\begin{enumerate}[label=(\roman*)]
-			\item We find that $F_2(x) = x$ is the smallest Fibonacci polynomial divisible by $x$, so we apply Lemma \ref{FibonacciDivisibility} to get the desired result.
-			\item Follows from (i) by substituting $x+1$ for $x$.
-			\item We find that $F_3(x) = (x+1)^2$ is the smallest Fibonacci polynomial divisible by $x+1$, so we apply Lemma \ref{FibonacciDivisibility} to get the desired result.
-			\item Follows from (iii) by substituting $x+1$ for $x$.
-		\end{enumerate}
+		Since $F_2(x)=x$, Lemma~\ref{FibonacciDivisibility} gives $x\mid F_n(x)$ if and only if $x\mid F_{\gcd(n,2)}(x)$.
+		As $F_1(x)=1$, this holds exactly when $\gcd(n,2)=2$.
+		Similarly, since $F_3(x)=(x+1)^2$, we have $x+1\mid F_n(x)$ exactly when $\gcd(n,3)=3$.
+		The two shifted statements follow by substituting $x+1$ for $x$.
 	\end{proof}
 	
-	Hunziker, Machiavelo, and Park give the following characterization of the square-free factors of Fibonacci polynomials \cite[Proposition 2.11]{HUNZIKER2004465}.
+	The factorization $F_3(x) = (x+1)^2$ is the first nonconstant example of the following pattern \cite[Proposition 2.11]{HUNZIKER2004465}.
 	\begin{lemma}[Hunziker, Machiavelo, and Park]\label{SquareSquareFree}
 		If $n$ is odd, then $F_n(x)$ is the square of a square-free polynomial.
 	\end{lemma}
 
+	The gcd in the square-grid nullity formula has an additional symmetry beyond the multiplicities in the previous lemma.
+	Substituting $x+1$ for $x$ exchanges its two arguments and hence leaves the gcd unchanged.
+	To constrain its degree, we first describe the polynomials fixed by this substitution.
 	\begin{lemma}\label{translationInvarianceField}
 		Let $P \in \F_2[x]$ such that $P(x) = P(x+1)$.
 		Then $P \in \F_2[x^2 + x]$.
@@ -144,21 +165,20 @@
 			A(y) + (x+1)B(y) &= A(y) + xB(y) \\
 			B(y) &= 0.
 		\end{align*}
-		Thus, $P(x) = A(y)$ and is thus in $\F_2[y] = \F_2[x^2 + x]$, as desired.
+		Thus, $P(x) = A(y)$ and is in $\F_2[y] = \F_2[x^2 + x]$, as desired.
 	\end{proof}
 
-	We can now use these properties to prove several facts about $d(n)$.
+	We now use factor multiplicities and translation invariance to prove several facts about $d(n)$, starting with its parity.
 	\begin{lemma}\label{DEven}
-		Let $d(n) = \dim{\ker{\Phi_G}}$ for $G$ an $n \times n$ grid graph.
-		Then $d(n)$ is always even.
+		$d(n)$ is always even.
 	\end{lemma}
 	\begin{proof}
 		Let
 		\begin{equation*}
 			G_n(x) = \gcd{\left(F_{n}(x),F_{n}(x+1)\right)}.
 		\end{equation*}
-		By Lemma \ref{FibonacciPolynomialGCD}, we know that $d(n) = \deg{G_{n+1}(x)}$ and $G_n(x) = G_n(x+1)$.
-		Since $G_n(x)$ is unchanged by translation, Lemma \ref{translationInvarianceField} tells us there exists $H_n \in \F_2[x]$ such that
+		By Lemma~\ref{FibonacciPolynomialGCD}, we know that $d(n) = \deg{G_{n+1}(x)}$ and $G_n(x) = G_n(x+1)$.
+		Since $G_n(x)$ is unchanged by translation, Lemma~\ref{translationInvarianceField} tells us there exists $H_n \in \F_2[x]$ such that
 		\begin{equation*}
 			G_n(x) = H_n(x^2 + x).
 		\end{equation*}
@@ -168,22 +188,22 @@
 		\end{equation*}
 		and thus $d(n)$ is even.
 	\end{proof}
-	Sutner observed the above lemma computationally \cite{Sutner1989}.
+	Sutner's computations led him to suggest that $d(n)$ is always even \cite{Sutner1989}.
 
 	\begin{corollary}\label{NEvenDDivisible4}
 		If $n$ is even, then $d(n)$ is divisible by 4.
 	\end{corollary}
 	\begin{proof}
 		If $n$ is even, then $n+1$ is odd.
-		Then by Lemma \ref{SquareSquareFree}, $F_{n+1}(x)$ and $F_{n+1}(x+1)$ are squares of square-free polynomials $\tau(x)$ and $\tau(x+1)$.
+		Then by Lemma~\ref{SquareSquareFree}, $F_{n+1}(x)$ and $F_{n+1}(x+1)$ are squares of square-free polynomials $\tau(x)$ and $\tau(x+1)$.
 		\begin{align*}
 			G_{n+1}(x) &= \gcd{\left(F_{n+1}(x),F_{n+1}(x+1)\right)} \\
 			&= \gcd{\left(\tau_{n+1}(x)^2, \tau_{n+1}(x+1)^2\right)} \\
 			&= \gcd{\left(\tau_{n+1}(x), \tau_{n+1}(x+1)\right)}^2 \\
 			\sqrt{G_{n+1}(x)} &= \gcd{\left(\tau_{n+1}(x), \tau_{n+1}(x+1)\right)}
 		\end{align*}
-		Since translation by 1 exchanges the arguments of the GCD, $\sqrt{G_{n+1}(x)} = \sqrt{G_{n+1}(x+1)}$.
-		So, by Lemma \ref{DEven}, there exists $H_{n+1} \in \F_2[x]$ such that
+		Since translation exchanges the arguments of the gcd, $\sqrt{G_{n+1}(x)} = \sqrt{G_{n+1}(x+1)}$.
+		So, by Lemma~\ref{translationInvarianceField}, there exists $H_{n+1} \in \F_2[x]$ such that
 		\begin{align*}
 			\sqrt{G_{n+1}(x)} &= H_{n+1}(x^2+x) \\
 			G_{n+1}(x) &= H_{n+1}(x^2+x)^2.
@@ -194,9 +214,10 @@
 		\end{equation*}
 		as desired.
 	\end{proof}
-	Note that the implication does not hold in the other direction: $d(n)$ may also be divisible by 4 when $n$ is odd.
+	Note that the converse is not true: $d(n)$ may also be divisible by 4 when $n$ is odd.
 	For example, $d(9) = 8$.
 
+	To describe the roots of $F_n(x)$, we use the substitution $x = t + t^{-1}$, which relates the nonzero roots of $F_n(x)$ to roots of unity.
 	\begin{lemma}\label{FibonacciFormulaT}
 		Let $x = t + t^{-1}$.
 		Then for $t \neq 0$,
@@ -205,13 +226,13 @@
 		\end{equation*}
 	\end{lemma}
 	\begin{proof}
-		Define $G_n(t) = t^{n+1} + t^{-(n+1)}$.
+		Let $G_n(t) = t^{n+1} + t^{-(n+1)}$.
 		Then
 		\begin{align*}
 			xG_{n-1}(t) + G_{n-2}(t) &= (t+t^{-1})(t^{n}+t^{-n}) + (t^{n-1}+t^{-(n-1)}) \\
 			&= t^{n+1} + t^{-(n-1)} + t^{n-1} + t^{-(n+1)} + t^{n-1} + t^{-(n-1)} \\
 			&= t^{n+1} + t^{-(n+1)} \\
-			&= G_n.
+			&= G_n(t).
 		\end{align*}
 		Thus we see that $G_n(t)$ satisfies the same recurrence relation as $F_n(x)$.
 		$xF_n(x)$ also satisfies the same recurrence relation.
@@ -219,7 +240,7 @@
 			xF_n(x) &= x(xF_{n-1}(x)+F_{n-2}(x)) \\
 			&= x(xF_{n-1}(x)) + xF_{n-2}(x).
 		\end{align*}
-		Now we compute $xF_1(x)$ and $xF_2(x)$ in terms of $t$ and $G$:
+		Now we compute $xF_1(x)$ and $xF_2(x)$ in terms of $t$ and $G_n(t)$:
 		\begin{align*}
 			xF_1(x) &= x \\
 			&= t + t^{-1} \\
@@ -232,14 +253,16 @@
 			&= t^2 + t^{-2} \\
 			&= G_1(t).
 		\end{align*}
-		Since the first two terms match and they satisfy the same recurrence relation then we've shown by induction that for $t \neq 0$,
+		Since the first two terms of $G_{n-1}(t)$ and $xF_n(x)$match and they satisfy the same recurrence relation,
+		then it follows by induction for $t \neq 0$,
 		\begin{equation*}
 			xF_n(x) = G_{n-1}(t) = t^{n} + t^{-n}.
 		\end{equation*}
 	\end{proof}
-	This was also proven by Hunziker, Machiavelo, and Park \cite[Proposition 2.3]{HUNZIKER2004465}.
-	
-	The following identity is a specialization of a result of Hunziker, Machiavelo, and Park \cite[Lemma 2.6]{HUNZIKER2004465}.
+	The preceding lemma appears in \cite[Proposition 2.3]{HUNZIKER2004465}.
+
+	In the preceding lemma, doubling the index squares the right-hand side, giving $F_{2n}(x) = xF_n(x)^2$.
+	Repeatedly applying this doubling gives the following specialization of \cite[Lemma 2.6]{HUNZIKER2004465}.
 	\begin{lemma}[Hunziker, Machiavelo, and Park]\label{Fibonacci2k}
 		Let $n = 2^k b$ where $k \geq 0$ and $b$ is odd.
 		Then
@@ -248,174 +271,31 @@
 		\end{equation*}
 	\end{lemma}
 	
+	The preceding factorization shows that $F_n$ and $F_b$ have the same nonzero roots.
+	To describe these roots explicitly, we return to the substitution $x = t + t^{-1}$.
 	\begin{lemma}\label{RootParameterization}
-		The distinct roots of $F_n(x)$ in $\overline{\F_2}$ are $\{\zeta + \zeta^{-1} : \zeta^{n} = 1, \zeta \neq 1\}$ together with 0 when $n$ is even.
+		The distinct roots of $F_n(x)$ in $\overline{\F_2}$ are $\{\zeta + \zeta^{-1} : \zeta^{n} = 1, \zeta \neq 1\}$
+		together with 0 when $n$ is even.
 	\end{lemma}
 	\begin{proof}
-		Notice that $F_n(0) = F_{n-2}(0)$, so
-		\begin{equation*}
-			F_n(0) = \begin{cases}
-				1 & n \text{ odd} \\
-				0 & n \text{ even}
-			\end{cases}.
-		\end{equation*}
-		Thus 0 is a root of $F_n(x)$ whenever $n$ is even.
-		
-		Let $\alpha$ be a non-zero root of $F_n$.
-		Choose $\zeta$ satisfying
-		\begin{equation*}
-			\zeta^2 + \alpha\zeta + 1 = 0.
-		\end{equation*}
-		Notice that $\zeta$ cannot be 0.
-		Dividing by $\zeta$,
-		\begin{align*}
-			\zeta + \alpha + \zeta^{-1} &= 0 \\
-			\alpha &= \zeta + \zeta^{-1}.
-		\end{align*}
-		By, Lemma \ref{FibonacciFormulaT},
-		\begin{align*}
-			0 &= \alpha F_n(\alpha) \\
-			&= \zeta^{n} + \zeta^{-n} \\
-		\end{align*}
-		Since a field has no nonzero nilpotents, we may multiply by $\zeta^n$.
-		\begin{align*}
-			0 &= \zeta^{2n} + 1 \\
-			&= \left(\zeta^{n}+1\right)^2,
-		\end{align*}
-		and
-		\begin{align*}
-			0 &= \zeta^{n} + 1 \\
-			\zeta^{n} &= 1.
-		\end{align*}
-		Thus the order of $\zeta$ divides $n$.
-		Notice too that $\zeta \neq 1$; otherwise, $\alpha = 1 + 1^{-1} = 0$, which we already showed as not possible.
-		
-		Conversely, if $\zeta^{n} = 1$ and $\zeta \neq 1$, then let $\alpha = \zeta + \zeta^{-1}$.
-		Then we see $\alpha \neq 0$ and
-		\begin{equation*}
-			\alpha F_n(\alpha) = \zeta^{n} + \zeta^{-n} = 1 + 1^{-1} = 0.
-		\end{equation*}
-		Thus, $\alpha$ is a root of $F_n$.
-	\end{proof}
+		By Corollary~\ref{Threeven}(i), 0 is a root exactly when $n$ is even.
 
-	This parameterization gives a convenient description of the roots of Fibonacci polynomials in terms of roots of unity.
+		Every nonzero $\alpha \in \overline{\F_2}$ can be written as
+		$\alpha = \zeta + \zeta^{-1}$ by choosing a root $\zeta$ of $t^2 + \alpha t + 1$.
+		The constant term ensures $\zeta \neq 0$.
+		Moreover, $\alpha = (\zeta+1)^2 / \zeta$, so $\alpha \neq 0$ exactly when $\zeta \neq 1$.
 
-	\section{Even Dominating Sets}
-	We identify a subset $S \subseteq V$ with its indicator vector $\mathbf{1}_{S} \in \F_2^V$.
-	Under this identification, symmetric difference of subsets corresponds to addition in $\F_2^V$.
-	The map $\Phi_G$ is linear since the state change of each vertex is determined by the parity of the clicks on its closed neighborhood.
-	Consequently, two configurations $V_1, V_2 \subseteq V$ have the same image under $\Phi_G$ if and only if $V_1 \triangle V_2 \in \ker{\Phi_G}$.
-	Thus, configurations producing the same state change form cosets of $\ker{\Phi_G}$.
-	In particular, whenever an initial configuration is solvable, the set of all solutions is a coset of $\ker{\Phi_G}$, and hence has $2^d$ elements, where $d = \dim{\ker{\Phi_G}}$.
-	$\ker{\Phi_G}$ also has a natural interpretation in terms of even dominating sets.
-	
-	\begin{definition}
-		An \textit{even dominating set} of a graph $G = (V,E)$ is a subset $V' \subseteq V$ such that the closed neighborhood $N[v]$ of every vertex contains an even number of vertices from $V'$. 
-	\end{definition}
-	Odd dominating sets can be analogously defined.
-	Sutner specifically studied odd dominating sets as the solution to \textit{Lights Out} when all lights are initially on.
-	He showed that such an odd dominating set always exists for any finite graph \cite{Sutner1989}.
-	
-	\begin{lemma}
-		$V' \in \ker{\Phi_G}$ if and only if $V'$ is an even dominating set of $G$.
-	\end{lemma}
-	\begin{proof}
-		Let $V' \in \ker{\Phi_G}$.
-		Then every vertex is toggled an even number of times when the vertices in $V'$ are clicked.
-		Since each vertex is toggled exactly when the vertices in its closed neighborhood are clicked, for every $v \in V$,
-		\begin{equation*}
-			\abs{N[v] \cap V'} \text{ is even}.
-		\end{equation*}
-		Thus, $V'$ is an even dominating set of $G$.
-		The converse follows by reversing the same argument.
-	\end{proof}
+		Now let $\zeta \in \overline{\F_2} \setminus \{0,1\}$ be arbitrary and set $\alpha = \zeta + \zeta^{-1}$.
+		By Lemma~\ref{FibonacciFormulaT},
+		\begin{align*}
+			\zeta^n \alpha F_n(\alpha) &= \zeta^n (\zeta + \zeta^{-1}) F_n(\zeta + \zeta^{-1}) \\
+			&= \zeta^n (\zeta^n + \zeta^{-n}) \\
+			&= \zeta^{2n} + 1 \\
+			&= (\zeta^n + 1)^2.
+		\end{align*}
 
-	We may now use our graph-theoretic understanding of $\ker{\Phi_G}$ as even dominating sets to construct even dominating sets on larger grids by tiling those from smaller grids.
-	\begin{theorem}\label{nk-1>n-1}
-		For all $n,k \in \N$,
-		\begin{equation*}
-			d(nk-1) \geq d(n-1).
-		\end{equation*}
-	\end{theorem}
-	\begin{proof}
-		Let $G_L$ be an $nk-1 \times nk-1$ grid and $G_\ell$ be an $n-1 \times n-1$ grid.
-		Since $nk-1 = k(n-1) + (k-1)$, an $G$ may be broken into a $k \times k$ grid of $n-1 \times n-1$ grids, each separated by a horizontal or vertical strip of size 1.
-		
-		Let $Q$ be an even dominating set of $G_\ell$.
-		Let $R$ be $Q$ tiled $k$ times horizontally and vertically, with size 1 separators between each tile, onto $G_L$ where each tile is the reflection across its neighboring separators, as shown below.
-		
-		\begin{figure}[H]
-			\centering
-			% Code the generate figure w/o Q's
-			%			\begin{tikzpicture}[scale=0.33]
-				%				\edef\M{3} % Width of each tile
-				%				\edef\K{5} % Number of tiles in each direction
-				%				\pgfmathparse{(\M+1)*\K - 1} % Size of large grid
-				%				\edef\N{\pgfmathresult}
-				%				
-				%				\draw[black,thin] (0,0) grid (\N,\N);
-				%				
-				%				\foreach \i in {1,2,...,\K}{
-					%					\foreach \j in {1,2,...,\K}{
-						%						\pgfmathparse{(\i - 1) * (\M + 1)}
-						%						\edef\X{\pgfmathresult}
-						%						\pgfmathparse{(\j - 1) * (\M + 1)}
-						%						\edef\Y{\pgfmathresult}
-						%						
-						%						\draw[fill,gray,opacity=0.707] (\X, \Y) rectangle (\X + \M, \Y + \M);
-						%						%\node at (\X + \M/2, \Y + \M/2) {$Q$};
-						%					}
-					%				}
-				%			\end{tikzpicture}
-			\includegraphics[width=0.5\textwidth]{tiling_q.png}
-			\caption{Pattern $Q$ tiled 5 times.}	
-		\end{figure}
-	
-		Consider a vertex $v$ in $G_L$.
-		There are 3 cases.
-		\begin{enumerate}
-			\item
-				$v$ is within a tile.
-				Then $\abs{N[v] \cap R}$ is even because $Q$ is an even dominating set.
-				Vertices next to tile separators are unaffected by the tiling because the separator vertices are not included in $R$ and thus don't contribute to the parity of $N[v] \cap R$.
-				Thus, $\abs{N[v] \cap R}$ has the same parity as the corresponding closed neighborhood in $Q$, which is even.
-			\item
-				$v$ is on a separator between two tiles.
-				Then only two elements in $N[v]$, the vertices within a tile, are also in $R$.
-				Because neighboring tiles are reflections of each other across separators, these two vertices are either both in $R$ or both not in $R$.
-				In either case, $\abs{N[v] \cap R}$ is even.
-			\item
-				$v$ is in the intersection of two separators.
-				Then all of $N[v]$ is in a separator and thus not in $R$, so $\abs{N[v] \cap R} = 0$, which is even.
-		\end{enumerate}
-		Since for every vertex $v$ of $G_L$, $\abs{N[v] \cap R}$ is even, so $R$ is an even dominating set of $G_L$.
-		Thus, for every even dominating set of $G_\ell$, there exists an even dominating set of $G_L$ obtained through tiling.
-		This tiling function is also injective because we can recover $Q$ by restricting $R$ to just the top left tile.
-		Thus,
-		\begin{equation*}
-			d(nk-1) \geq d(n-1),
-		\end{equation*}
-		as desired.
+		Since $\zeta^n \alpha \neq 0$, $F_n(\alpha) = 0$ if and only if $\zeta^n = 1$, as desired.
 	\end{proof}
-	Sutner shows a similar result \cite{Sutner1988_2}.
-
-	The same inequality also follows from the Fibonacci polynomial characterization.
-	\begin{proof}
-		Since $n$ divides $nk$, Lemma \ref{FibonacciDivisibility} tells us $F_{n}(x)$ divides $F_{nk}(x)$.
-		Substituting $x+1$, we also have $F_{n}(x+1)$ divides $F_{nk}(x+1)$.
-		Thus, the first GCD divides the second:
-		\begin{equation*}
-			\gcd{\left(F_n(x),F_n(x+1)\right)} \mid \gcd{\left(F_{nk}(x),F_{nk}(x+1)\right)}.
-		\end{equation*}
-		So we may write
-		\begin{equation*}
-			\gcd{\left(F_{nk}(x),F_{nk}(x+1)\right)} = 	\gcd{\left(F_n(x),F_n(x+1)\right)} Q(x),
-		\end{equation*}
-		for some $Q(x) \in \F_2[x]$.
-		Taking the degrees, we obtain $d(nk-1) = d(n-1) + \deg{Q(x)}$, and the desired inequality follows.
-	\end{proof}
-	Note that although the smaller GCD polynomial divides the larger, it's not the case that $d(n-1)$ divides $d(nk-1)$.
-	For example, if $n=5$ and $k=6$, then $d(n-1) = d(4) = 4$, which does not divide $d(nk-1) = d(29) = 10$.
 
 	\section{Number Theory}
 	We now use results from number theory to study the GCDs of Fibonacci polynomials and, consequently, the values of $d(n)$.
@@ -1069,8 +949,8 @@
 		\begin{equation*}
 			\bigcup_{j=1}^{c}{R_j} = \operatorname{roots}{F_{p^c}}.
 		\end{equation*}
-		Theorem \ref{nk-1>n-1} also tells us that such common roots are also common roots for larger powers of $p$.
-		Lemma \ref{DEven} tells us that every root has multiplicity 2, so their GCDs have the same degree.
+		Corollary~\ref{nk-1>n-1} also tells us that such common roots are also common roots for larger powers of $p$.
+		Lemma~\ref{SquareSquareFree} tells us that every root has multiplicity 2, so their GCDs have the same degree.
 		Thus,
 		\begin{equation*}
 			d(p^k - 1) = d(p^c - 1),
@@ -1343,7 +1223,7 @@
 		Divisibility by $f(x^m)$ implies that $f(y)$ divides every $P_r(y)$.
 		By the preceding coprimality shows that $P_0(y)=1$, a contradiction.
 		Thus $m=1$ and every common root of $F_N(x)$ and $F_N(x+1)$ already occurs for $F_{N^\flat}(x)$ and $F_{N^\flat}(x+1)$.
-		The converse include follows from $N^\flat \mid N$ and Theorem \ref{nk-1>n-1}.
+		The converse include follows from $N^\flat \mid N$ and Corollary~\ref{nk-1>n-1}.
 		Because both indices are odd, every root has multiplicity two.
 		Therefore,
 		\begin{equation*}
