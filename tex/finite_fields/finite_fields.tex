@@ -299,21 +299,8 @@
 
 	\section{Number Theory}
 	We now use results from number theory to study the GCDs of Fibonacci polynomials and, consequently, the values of $d(n)$.
-	Many of the results in this section first appeared in the author's earlier works \cite{boylesMostClicks, boylesResolutionSutner}.
-	We restate several proofs here for completeness and to correct minor errors in those earlier versions.
 	
-	\begin{lemma}[Ore]\label{OreGcd}
-		Let $a$, $b$, $c$, and $d$ be integers.
-		Let $(a,b)$ denote $\gcd{(a,b)}$.
-		Then
-		\begin{equation*}
-			(ab,cd) = (a,c)(b,d)\left(\frac{a}{(a,c)},\frac{d}{(b,d)}\right)\left(\frac{c}{(a,c)},\frac{b}{(b,d)}\right).
-		\end{equation*}
-	\end{lemma}
-	We will also use the analogous identity in $\F_2[x]$.
-	Since $\F_2[x]$ is a Euclidean domain, the same proof applies with divisibility and GCDs interpreted in $\F_2[x]$ \cite[Section 5-4, Problem 2, p.~109]{ore_number_theory}.
-	
-	We can now combine the preceding polynomial identity to obtain a recurrence for $d(n)$.
+	The following from Boyles \cite[Theorems 3.1 and 4.1]{boylesResolutionSutner} resolved a conjecture of Sutner \cite{Sutner1989}.
 	\begin{theorem}\label{2nPlus1}
 		For all $n \in \N$,
 		\begin{equation*}
@@ -324,43 +311,10 @@
 			\end{cases}.
 		\end{equation*}
 	\end{theorem}
-	\begin{proof}
-		Let $(a,b)$ denote $\gcd{(a,b)}$.
-		Applying Lemmas \ref{Fibonacci2k} and \ref{OreGcd},
-		\begin{align*}
-			d(2n+1) &= \deg{\left(F_{2n+2}(x),F_{2n+2}(x+1)\right)} \\
-			&= \deg{\left(xF_{n+1}(x)^2,(x+1)F_{n+1}(x+1)^2\right)} \\
-			&= \deg (x,x+1)\left(F_{n+1}(x)^2,F_{n+1}(x+1)^2\right) \\
-			&\qquad\times \left(\frac{x+1}{(x,x+1)},\frac{F_{n+1}(x)^2}{\left(F_{n+1}(x)^2,F_{n+1}(x+1)^2\right)}\right)\left(\frac{x}{(x,x+1)},\frac{F_{n+1}(x+1)^2}{\left(F_{n+1}(x)^2,F_{n+1}(x+1)^2\right)}\right) \\
-			&= \deg{\left(F_{n+1}(x),F_{n+1}(x+1)\right)^2\left(x+1,\frac{F_{n+1}(x)^2}{\left(F_{n+1}(x),F_{n+1}(x+1)\right)^2}\right)\left(x,\frac{F_{n+1}(x+1)^2}{\left(F_{n+1}(x),F_{n+1}(x+1)\right)^2}\right)} \\
-			&= 2d(n) + 2\deg{\left(x,\frac{F_{n+1}(x+1)^2}{\left(F_{n+1}(x),F_{n+1}(x+1)\right)^2}\right)}
-		\end{align*}
-		Thus, we have that
-		\begin{equation*}
-			\delta_n = 2\deg{\left(x,\frac{F_{n+1}(x+1)^2}{\left(F_{n+1}(x),F_{n+1}(x+1)\right)^2}\right)}.
-		\end{equation*}
-		So, $\delta_n$ is 2 exactly when $x+1$ occurs with greater multiplicity in $F_{n+1}(x)$ than in $F_{n+1}(x+1)$.
-		When $n+1$ is not divisible by 3, Corollary \ref{Threeven} tells us that $F_{n+1}(x)$ is not divisible by $x+1$, so $\delta_n = 0$.
-		When $n+1$ is divisible by 3, let $n+1 = b 2^{k}$ for $b,k \geq 0$ and $b$ odd.
-		Then $b$ must be divisible by 3.
-		Applying Lemma \ref{Fibonacci2k},
-		\begin{equation*}
-			F_{n+1}(x) = x^{2^{k}-1}{F_{b}(x)}^{2^k} \qquad F_{n+1}(x+1) = (x+1)^{2^{k}-1}{F_{b}(x+1)}^{2^k}.
-		\end{equation*}
-		Since $b$ is odd, Lemma \ref{SquareSquareFree} tells us $F_b(x)$ is the square of a square-free polynomial.
-		Since $b$ is a multiple of 3, Corollary \ref{Threeven} tells us that $x+1$ divides $F_{b}(x)$, but $x+1$ does not divide $F_b(x+1)$.
-		So,
-		\begin{equation*}
-			F_{n+1}(x) = x^{2^{k}-1}(x+1)^{2^{k+1}}g(x)^{2^{k+1}} \qquad F_{n+1}(x+1) = x^{2^{k+1}}(x+1)^{2^{k}-1}g(x+1)^{2^{k+1}},
-		\end{equation*}
-		for some $g(x) \in \F_2[x]$, where $g(x)$ and $g(x+1)$ are both square-free and divisible by neither $x$ nor $x+1$.
-		So, we see that $F_{n+1}(x)$ can be divided without remainder by $x+1$ more times than $F_{n+1}(x+1)$, so $\delta_n = 2$.
-	\end{proof}
-	This result was first proven by Boyles \cite{boylesResolutionSutner}, resolving a conjecture of Sutner \cite{Sutner1989}.
 	
 	Repeated application of Theorem \ref{2nPlus1} gives the following explicit formula for $d(n)$.
 	\begin{corollary}\label{2nPlus1Explicit}
-		Write $n$ as $n+1 = 2^s b$ for $s \geq 0$ and $b$ odd.
+		Write $n+1 = 2^s b$ for $s \geq 0$ and $b$ odd.
 		Then
 		\begin{equation*}
 			d(n) = 2^s d(b-1) + \begin{cases}
@@ -370,64 +324,15 @@
 		\end{equation*}
 	\end{corollary}
 	\begin{proof}
-		We proceed by induction on $s$.
-		For $s=0$, we have $d(n) = d(b-1)$, which is the desired formula.
-		Now suppose the result holds for some $s \geq 0$.
-		For $n+1 = 2^{s+1}b$, Theorem \ref{2nPlus1} gives
-		\begin{align*}
-			d(n) &= d\left(2\left(2^s b - 1\right) + 1\right) \\
-			&= 2d\left(2^s b - 1\right) + \begin{cases}
-				2 & 3 \mid 2^s b \\
-				0 & \text{otherwise}
-			\end{cases}.
-		\end{align*}
-		Since $3 \mid 2^s b$ if and only if $3 \mid b$, the induction hypothesis gives
-		\begin{align*}
-			d(n) &= 2\left(2^s d(b-1) + \begin{cases}
-				2(2^s - 1) & 3 \mid b \\
-				0 & \text{otherwise}
-			\end{cases}\right) + \begin{cases}
-				2 & 3 \mid b \\
-				0 & \text{otherwise}
-			\end{cases} \\
-			&= 2^{s+1}d(b-1) + \begin{cases}
-				2(2^{s+1} - 1) & 3 \mid b \\
-				0 & \text{otherwise},
-			\end{cases} 
-		\end{align*}
-		as desired.
+		Since $3 \mid 2^i b$ if and only if $3 \mid b$, the correction term in Theorem~\ref{2nPlus1} is $\delta_{b-1}$ at every step.
+		Iterating $s$ times from $d(b-1)$ gives
+		\begin{equation*}
+			d(2^s b-1) = 2^s d(b-1) + (2^s-1)\delta_{b-1},
+		\end{equation*}
+		which is the claimed formula.
 	\end{proof}
 	Thus, the values of $d(n)$ are determined by the values $d(b-1)$ for odd $b$, together with whether $b$ is divisible by 3.
-	
-	We can also use Theorem \ref{2nPlus1} to further restrict when $d(n) = 2$.
-	\begin{corollary}\label{D2Minus1Mod6}
-		If $d(n) = 2$, then $n \equiv -1 \pmod 6$.
-	\end{corollary}
-	\begin{proof}
-		Since 2 is not divisible by 4, Corollary \ref{NEvenDDivisible4} tells us that $n$ must be odd.
-		So, we can write $n = 2^k b - 1$ for $b$ odd and $k \geq 1$.
-		Using Corollary \ref{2nPlus1Explicit}, we find
-		\begin{equation*}
-			d(2^k b - 1) = \begin{cases}
-				2^k d(b-1) + 2(2^k - 1) & 3 \mid b \\
-				2^k d(b-1) & \text{otherwise}
-			\end{cases}.
-		\end{equation*}
-		If $3 \nmid b$, then we must have $d(n) = 2 = 2^k d(b-1)$.
-		This is impossible because Corollary \ref{NEvenDDivisible4} tells us that $d(b-1)$ is divisible by 4.
-		
-		If $3 \mid b$, then we may write $b = 3j$.
-		We also must have $d(n) = 2 = 2^k d(b-1) + 2(2^k - 1)$.
-		If $k \geq 2$, then this expression is greater than 2.
-		Thus, we must have $k=1$ and $2 = 2 d(b-1) + 2$, which simplifies to $d(b-1) = 0$.
-		Solving for $n$, we find
-		\begin{align*}
-			n &= 2^k b - 1 \\
-			&= 2b - 1 \\
-			&= 6j - 1,
-		\end{align*}
-		so $n \equiv -1 \pmod 6$, as desired.
-	\end{proof}
+	The recurrence also gives a restriction on grids of nullity two: if $d(n)=2$, then $n \equiv -1 \pmod 6$ \cite[Theorem 4.2]{boylesMostClicks}.
 
 	The preceding results can help us find values of $d(n)$ from smaller known values, but they do not rule out any values of $d(n)$.
 	To obtain such restrictions, we need to understand when individual polynomial factors can occur in the Fibonacci polynomial sequence.
@@ -468,7 +373,7 @@
 	Thus, the rank of a polynomial completely determines the indices at which it can divide a Fibonacci polynomial.
 	We can now use the ranks to restrict the possible factors of the GCD defining $d(n)$, allowing us to rule out the smallest even value not attained by $d(n)$.
 	\begin{theorem}\label{nodn26}
-		The smallest even $k$ such that for all $n \in \N$, $d(n) \neq k$ is $k=26$.
+		The smallest positive even $k$ such that for all $n \in \N$, $d(n) \neq k$ is $k=26$.
 	\end{theorem}
 	\begin{proof}
 		Recall from Lemma \ref{DEven} that $d(n)$ is always even.
@@ -526,68 +431,22 @@
 		\begin{equation*}
 			C_1(y) = y^3 + 1 \qquad C_2(y) = y^3 + y + 1 \qquad C_3(y) = y^3 + y^2 + 1.
 		\end{equation*}
-		We will handle these case-by-case.
-		
-		Calculating the $\operatorname{rank}$ of our three candidates for $H_{m+1}$ with respect to $x$,
+		Iterating the Fibonacci recurrence modulo each $C_i(x^2+x)$ gives the first positive indices with zero remainder:
 		% TODO: Actually show calculations for the ranks in an appendix
-		\begin{alignat*}{3}
-			\operatorname{rank}(C_1(y)) &= \operatorname{rank}{\left((x^2+x)^3 + 1\right)} &= 85 \\
-			\operatorname{rank}(C_2(y)) &= \operatorname{rank}{\left((x^2+x)^3 + (x^2+x) + 1\right)} &= 63 \\
-			\operatorname{rank}(C_3(y)) &= \operatorname{rank}{\left((x^2+x)^3 + (x^2+x)^2 + 1\right)} &= 63
-		\end{alignat*}
-		We'll show that none of these are viable candidates for $H_{m+1}$
-	
-		Assume for the sake of contradiction that $C_1 = H_{m+1}$.
-		Then $C_1 \mid H_{m+1}$.
-		Since $H_{m+1} \mid R_{m+1} \mid F_{m+1}$, then $C_1 \mid F_{m+1}$.
-		Then by Lemma \ref{rankApparition}, $\operatorname{rank}(C_1) = 85 \mid m+1$.
-		We also showed earlier that $3 \mid m+1$.
-		So, $\operatorname{lcm}{(85,3)} = 255 \mid m+1$.
-		Other polynomials with ranks dividing 255 must also divide $F_{m+1}$.
-		Let
 		\begin{equation*}
-			P(x) = x^4 + x^3 + 1 \text{ and } Q(x) = x^4 + x^3 + x^2 + x + 1.
+			\operatorname{rank}\left(C_1(x^2+x)\right) = 85, \qquad
+			\operatorname{rank}\left(C_2(x^2+x)\right) =
+			\operatorname{rank}\left(C_3(x^2+x)\right) = 63.
 		\end{equation*}
-		The ranks of $P(x)$ and $Q(x)$ are 15 and 17 respectively, which are both factors of 255.
-		Thus, by Lemma \ref{rankApparition}, $P(x) \mid F_{m+1}(x+1)$.
-		Substituting $x+1$ in place of $x$, we also obtain that $P(x+1) \mid F_{m+1}(x+1)$.
-		Since $P(x+1) = Q(x)$, then $Q(x) \mid F_{m+1}(x)$.
-		Substituting $x+1$ in place of $x$, we also obtain that $Q(x+1) \mid F_{m+1}(x+1)$.
-		Since $P$ and $Q$ divide both $F_{m+1}(x)$ and $F_{m+1}(x+1)$, they both also divide the GCD, so $P$ and $Q$ divide $H_{m+1}^2$.
-		Since $P$ and $Q$ are both square-free, $P$ and $Q$ divide $H_{m+1}$.
-		Since $C_1$, $P$, and $Q$ are all pairwise coprime,
-		\begin{align*}
-			C_1 P Q &\mid H_{m+1} \\
-			\deg{H_{m+1}} &\geq \deg{C_1} + \deg{P} + \deg{Q} = 14,
-		\end{align*}
-		which contradicts our assumption that the degree was 6.
-		Thus $C_1$ is excluded as a candidate.
-	
-		Assume for the sake of contradiction that $C_2 = H_{m+1}$.
-		Since $C_2 = H_{m+1}$, $C_2 \mid H_{m+1}$.
-		Notice that $H_{m+1}$ must also divide $R_{m+1}(x)$ and $R_{m+1}(x+1)$.
-		Similarly, $H_{m+1}$ divides both $F_{m+1}(x)$ and $F_{m+1}(x+1)$.
-		Thus, $C_2 \mid F_{m+1}(x)$ and $F_{m+1}(x+1)$.
-		By Lemma \ref{rankApparition}, $\operatorname{rank}(C_2) = 63 \mid m+1$.
-		Since $C_3$ also has rank 63, Lemma \ref{rankApparition} tells us that $C_3 \mid F_{m+1}(x)$.
-		Since $C_3$ is translation invariant, substituting $x+1$ for $x$ shows that $C_3$ also divides $F_{m+1}(x+1)$.
-		Since $C_3$ divides both $F_{m+1}(x)$ and $F_{m+1}(x+1)$, then $C_3$ must also divide their GCD $H_{m+1}^2$.
-		Then since $C_3$ is square-free, $C_3 \mid H_{m+1}$.
-		Since $C_2$ and $C_3$ are coprime,
-		\begin{align*}
-			C_2 C_3 \mid H_{m+1} \\
-			\deg{H_{m+1}} &\geq \deg{C_2} + \deg{C_3} = 12.
-		\end{align*}
-		which contradicts our assumption that the degree was 6.
-		Thus $C_2$ is excluded as a candidate.
-		We can apply the same argument with $C_2$ and $C_3$ swapped to show that $C_3$ may also be excluded as a candidate.
-		
-		We have shown that no such polynomial $H_{m+1}$ can exist.
-		Therefore, there is no $3 \mid m+1$ with $d(m) = 12$ and hence no $n$ with $d(n) = 26$.
+		If $h_{m+1}=C_i$, then $C_i(x^2+x)=H_{m+1}(x)$ divides $F_{m+1}(x)$, so its rank divides $m+1$ by Lemma~\ref{rankApparition}.
+		Since $3 \mid m+1$, the first candidate forces $255 \mid m+1$, while either of the other two forces $63 \mid m+1$.
+
+		The polynomial Euclidean algorithm gives $d(254)=140$ and $d(62)=24$ from the square-grid nullity formula.
+		By Corollary~\ref{nk-1>n-1}, either divisibility condition gives $d(m)>12$, a contradiction.
 	\end{proof}
 
 	Theorem \ref{nodn26} gives one impossible value of $d(n)$.
-	The recurrence in Theorem \ref{2nPlus1Explicit} allows us to propagate this obstruction to infinitely many more values.
+	The recurrence in Theorem~\ref{2nPlus1} allows us to propagate this obstruction to infinitely many more values.
 	\begin{corollary}
 		Suppose $a \in \N$ is even and an impossible value of $d(n)$.
 		Then $2a+2$ is also an impossible value of $d(n)$.
