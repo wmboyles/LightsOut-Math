@@ -32,19 +32,17 @@
 
 \begin{abstract}
 	Let $d(n)$ be the nullity over $\F_2$ of the bounded $n\times n$
-	\textit{Lights Out} grid.  Earlier notes in this directory mixed genuine
-	open problems with statements subsequently proved in other manuscripts,
-	standard Fibonacci-polynomial identities, computational observations,
-	and several false parameterizations.  This document is the canonical
-	status list as of September 2026.
+	\textit{Lights Out} grid.  This document collects open problems, proved
+	results, and supporting computations as of December 2026.
 
-	The surviving problems concern prime-power stabilization at unknown
+	The open problems concern prime-power stabilization at unknown
 	base-$2$ Wieferich primes, prime ``mad'' numbers, the global
 	$4/5$ maximum-nullity bound and its record holders, independent
-	impossible-nullity seeds, and the Most Clicks Problem beyond nullity two.
-	We also record the exact fixed-odd-part theorem that supersedes the old
-	$b$-factoring notebook, the computer-assisted proof that $34$ is
-	impossible, and explicit counterexamples to the retired formulations.
+	impossible-nullity seeds, and the remaining higher-nullity cases of the
+	Most Clicks Problem.  We record exact MCP formulas for nullities
+	$4,6,8,10,12$ and bounds through nullity $24$.  We also give the
+	fixed-odd-part theorem and cite the computer-assisted proof that
+	$34$ is an impossible nullity.
 \end{abstract}
 
 \tableofcontents
@@ -69,20 +67,20 @@ configuration.  We write $\MCP(n)$ for the answer on the $n\times n$ grid.
 The status descriptions below distinguish:
 \begin{itemize}
 	\item \emph{published theorem}: available in the cited literature;
-	\item \emph{repository theorem}: proved in another manuscript in this
-	      repository, but not necessarily published;
+	\item \emph{repository theorem}: proved in this repository, but not
+	      necessarily published;
 	\item \emph{computer-assisted repository theorem}: reduced to a finite
 	      exact computation whose code and certificate are in the repository;
-	\item \emph{open}: no proof or counterexample is known;
-	\item \emph{retired}: proved, superseded, malformed, or false, and
-	      therefore no longer stated as a conjecture.
+	\item \emph{external formal proof}: a publicly available Lean
+	      formalization not imported into this repository;
+	\item \emph{open}: no proof or counterexample is known.
 \end{itemize}
 
 \section{The fixed-odd-part theorem}
 \label{sec:fixed-odd}
 
-This theorem disposes of the old $b$-specific polynomial conjectures and
-the meta-conjecture about the recurrence in $k$.
+Fixing the odd part of $n+1$ gives explicit formulas for both the
+Fibonacci-polynomial gcd and the nullity.
 
 \begin{theorem}[Fixed odd part]\label{thm:fixed-odd}
 	Let $b$ be odd, $k\geq1$, $s=k-1$, and
@@ -141,45 +139,38 @@ the meta-conjecture about the recurrence in $k$.
 \begin{proof}
 	The exact evaluations $d(30)=20$ and $d(32)=20$ give the result from
 	\eqref{eq:d-fixed-odd}.  Equivalently, the Kloosterman calculation in
-	\path{tex/upper_bound/upper_bound.tex} gives $G(31)=20$ and
+	\path{tex/ai_gen/upper_bound/upper_bound.tex} gives $G(31)=20$ and
 	$G(33)=22$.
 \end{proof}
 
-\begin{remark}
-	The explicit formulas formerly conjectured for $b=1,3,5,7,9$ are all
-	instances of the published Fibonacci factorization used above.
-	The ``zero once, zero always'' conjecture and the claimed recurrence
-	$d(b,k+1)\in\{2d(b,k),2d(b,k)+2\}$ are both immediate consequences of
-	\eqref{eq:d-fixed-recurrence}.
-\end{remark}
+For example, $C_{15,1}=1+x^2+x^4$, so \eqref{eq:gcd-fixed-odd} gives
+$C_{15,2}=x+x^2+x^5+x^6+x^9+x^{10}$.
 
-\section{Resolved and retired claims}
+\section{Established results and sources}
 
 \begin{center}
 \begin{tabular}{p{0.31\textwidth}p{0.18\textwidth}p{0.43\textwidth}}
 \toprule
-Former claim & Status & Current source or correction\\
+Result & Status & Source\\
 \midrule
 Rule-90 and rule-150 coefficient recurrences &
 Published theorem / direct substitution &
 Sutner's coefficient formula and the substitution $x\mapsto x+1$ give the
-two cellular-automaton recurrences \cite{Sutner2000}.  They are expository
-identities, not conjectures.\\
+two cellular-automaton recurrences \cite{Sutner2000}.\\
 \addlinespace
-$F_{b2^s}=x^{2^s-1}F_b^{2^s}$ and the $b$-factoring iteration &
+$F_{b2^s}=x^{2^s-1}F_b^{2^s}$ for odd $b$ &
 Published theorem &
 Theorem~\ref{thm:fixed-odd}; see
 \cite{HunzikerMachiaveloPark2004,BatesEtAl2027}.\\
 \addlinespace
 The $b=31$ and $b=33$ nullity formulas &
 Repository theorem &
-Corollary~\ref{cor:31-33} and
-\path{tex/upper_bound/upper_bound.tex}.\\
+Corollary~\ref{cor:31-33}.\\
 \addlinespace
 Eventual constancy of $d(a^k-1)$ for fixed odd $a$ &
 Repository theorem &
 The finite-support truncation theorem in
-\path{tex/multiprime_stabilization/multiprime_stabilization.tex}.\\
+\path{tex/ai_gen/multiprime_stabilization/multiprime_stabilization.tex}.\\
 \addlinespace
 $26$ is impossible, and impossibility propagates by $A\mapsto2A+2$ &
 Repository theorem &
@@ -187,28 +178,17 @@ Repository theorem &
 \addlinespace
 $34$ is impossible &
 Computer-assisted repository theorem &
-\path{tex/finite_witness_bounds/finite_witness_bounds.tex}; the independent
-exact rerun checks all $32\,767$ candidates and reproduces, for the
-$16\,100$ newly computed pairs, SHA-256
-\texttt{64cc5c41bf1bf197c833f695e3aaf3308b4154b358667f1a4f79b40a0a2458ab}.\\
+\path{tex/ai_gen/finite_witness_bounds/finite_witness_bounds.tex};
+\path{code/ai_prototypes/verify_nullity_34.py} checks the $32\,767$
+candidates.\\
 \addlinespace
-All nullity-$12$ grids have size $340k-256$ &
-False &
-$d(594)=12$, and $594=340\cdot2-86$.  The corrected necessary classes are
-$n\equiv84\pmod{170}$.\\
+The exact MCP formulas for nullities $4,6,8,10$ &
+External formal proof &
+Theorem~\ref{thm:mcp-fits}; see \cite{Noeloo6MCP,CsjuneMCP}.\\
 \addlinespace
-The displayed higher-nullity MCP quadratics in the old summary &
-False as written &
-They used the subsequence index in place of the multiplier
-$q=(n+1)/a$; for example the old formula predicts $\MCP(14)=48$, while
-the exact value is $123$.\\
-\addlinespace
-Every varying polynomial gcd is a geometric series with a power-of-two
-number of terms &
-False &
-For $b=15$, $C_{15,1}=1+x^2+x^4$ has three terms, while
-$C_{15,2}=x+x^2+x^5+x^6+x^9+x^{10}$ has six and is not a geometric
-series.\\
+The MCP at nullity $12$ &
+Computer-assisted repository theorem &
+Theorem~\ref{thm:mcp-twelve}; in particular, $\MCP(84)=3587$.\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -217,7 +197,8 @@ series.\\
 
 For a prime $p>5$, put
 \[
-	c_p=v_p\!\left(2^{\operatorname{ord}_p(2)}-1\right).
+	e_p=\operatorname{ord}_p(2),\qquad
+	c_p=v_p\!\left(2^{e_p}-1\right),
 \]
 Every non-Wieferich prime has $c_p=1$.
 
@@ -241,7 +222,7 @@ Thus Conjecture~\ref{conj:prime-power} holds for every currently known
 prime and, in particular, for every $p<2^{64}$.
 
 The companion note
-\path{tex/prime_power_endpoint/prime_power_endpoint.tex}
+\path{tex/ai_gen/prime_power_endpoint/prime_power_endpoint.tex}
 also gives analytic all-level proofs for both known Wieferich primes.
 More generally, for every prime $p>5$, either
 $3\mid\operatorname{ord}_p(2)$ or
@@ -252,15 +233,28 @@ The remaining unresolved primes must therefore be Wieferich and satisfy
 $3\nmid\operatorname{ord}_p(2)$ and
 $v_2(\operatorname{ord}_p(2))\ne2$.
 
-The minimal unresolved assertion is the endpoint lemma: if $\theta$ has
-order $p^{c_p}$ and
+\textbf{Remaining endpoint assertion.}
+Work in $K=\overline{\F}_2$, and write
+$\mu_m=\{u\in K^\times:u^m=1\}$.  For every prime $p>5$ with
+$c_p\geq2$, $3\nmid e_p$, and $v_2(e_p)\ne2$, the claim is that for all
+$u,v\in\mu_{p^{c_p}}$,
 \[
-	1+\theta^a+\theta^{-a}+\theta^b+\theta^{-b}=0,
+	1+u+u^{-1}+v+v^{-1}=0
+	\quad\Longrightarrow\quad u,v\in\mu_p.
 \]
-then $p^{c_p-1}\mid a,b$.  See
-\path{tex/five_term_plateau/five_term_plateau.tex} for the equivalent
-polynomial, cyclotomic, coding, dynamical, elliptic, and group-theoretic
-forms.
+
+The relation can be checked in the subfield $\F_{2^{e_p}}\subset K$:
+its multiplicative group contains $\mu_{p^{c_p}}$ because
+$p^{c_p}\mid 2^{e_p}-1$.  This is the smallest such subfield, since
+$p^{c_p}\mid 2^r-1$ implies $e_p\mid r$ already modulo $p$.
+
+Equivalently, choose a generator $\theta\in\mu_{p^{c_p}}$ and write
+$u=\theta^a$, $v=\theta^b$ for integers $a,b$ taken modulo $p^{c_p}$.
+The claim is that any such relation forces both $p^{c_p-1}\mid a$ and
+$p^{c_p-1}\mid b$.  The endpoint equivalence in
+\path{tex/ai_gen/five_term_plateau/five_term_plateau.tex} identifies this
+with $d(p^{c_p}-1)=d(p-1)$; stabilization then gives the conjectured
+equality at every level.
 
 \section{Prime mad numbers}
 
@@ -298,7 +292,7 @@ through Dickson polynomials in \cite{BlokhuisEtAl2018}.
 
 Every Mersenne prime greater than $7$ and every Fermat prime greater than
 $3$ has this property; exact Kloosterman formulas appear in
-\path{tex/five_term_plateau/five_term_plateau.tex}.  Brouwer and Blokhuis
+\path{tex/ai_gen/five_term_plateau/five_term_plateau.tex}.  Brouwer and Blokhuis
 prove infinitely many mad \emph{integers}, but that does not prove
 Conjecture~\ref{conj:prime-mad}, since infinitude of the relevant prime
 subfamily remains open \cite{BrouwerMadness}.  The necessary condition
@@ -322,9 +316,9 @@ The equality family itself is proved:
 \[
 	d(5\cdot2^k-1)=4\cdot2^k.
 \]
-The manuscript \path{tex/upper_bound/upper_bound.tex} reduces the global
-bound to a multiplicative-subgroup point count on an elliptic curve and
-proves it:
+A reduction to a point count on an elliptic curve restricted to a
+multiplicative subgroup appears in \path{tex/ai_gen/upper_bound/upper_bound.tex}.
+The bound is proved there:
 \begin{itemize}
 	\item when the odd part of $n+1$ is $2^r\pm1$;
 	\item under an explicit Weil-type criterion;
@@ -350,9 +344,9 @@ Define the positive record-holder set
 	\]
 \end{conjecture}
 
-This is verified for all $n\leq100000$.  The exclusion of
-$33\cdot2^0-1=32$ is necessary because $d(32)=20$ only ties the earlier
-record at $n=30$.
+This is verified for all $n\leq100000$.  The value $n=32$ is omitted
+from the third family because $d(32)=d(30)=20$, so it is not a strict
+record.
 
 \section{Impossible nullities}
 
@@ -441,9 +435,18 @@ necessary conditions.
 	d(n)=8 &\Longrightarrow&
 		n\equiv9\pmod{20}\ \text{or}\ n\equiv16\pmod{34},\\
 	d(n)=10&\Longrightarrow& n\equiv29\pmod{60},\\
-	d(n)=12&\Longrightarrow& n\equiv84\pmod{170}.
+	d(n)=12&\Longrightarrow& n\equiv84\pmod{170},\\
+	d(n)=14&\Longrightarrow& n\equiv23\pmod{48},\\
+	d(n)=16&\Longrightarrow&
+	n\equiv19\pmod{40}\ \text{or}\ n\equiv33\pmod{68},\\
+	d(n)=18&\Longrightarrow& n\equiv101\pmod{204},\\
+	d(n)=20&\Longrightarrow&
+	n\equiv30\pmod{62}\ \text{or}\ n\equiv32\pmod{66},\\
+	d(n)=22&\Longrightarrow& n\equiv59\pmod{120}.
 	\end{array}
 	\]
+	If $d(n)=24$, then $n=aq-1$ with $q$ odd and
+	$a\in\{63,155,165,170,205\}$.
 \end{theorem}
 
 \begin{proof}
@@ -452,18 +455,25 @@ necessary conditions.
 	\[
 		d(n)=2^sD+2[\,3\mid b\,](2^s-1)
 	\]
-	for the five target values gives the possible pairs $(s,D)$.
+	for the target values gives the possible pairs $(s,D)$.
 
 	If $D=4$, the square-free half of the common Fibonacci factor is
 	$x^2+x+1$, of Fibonacci rank $5$, so $5\mid b$.
 	If $D=8$, the corresponding translation-invariant factor is
 	$x^4+x+1$, of rank $17$, so $17\mid b$.
-	If $D=12$, the only viable degree-six factor has rank $85$.
-	The two alternative rank-$63$ factors occur together and would force
-	nullity at least $24$, so $85\mid b$.  Substitution gives the displayed
-	congruences.  The exact rank calculation is recorded in
-	\path{tex/finite_witness_bounds/finite_witness_bounds.tex} and the
-	supporting nullity code.
+	For $D=12,16,20,24$, write the common Fibonacci factor as $H(x)^2$.
+	Then $H$ is square-free, has constant term one, and is invariant under
+	$x\mapsto x+1$.  Thus $H(x)=P(x^2+x)$, where $P$ is monic of degree
+	$D/4$ and has constant term one.  This representation follows by
+	writing a polynomial as $A(x^2+x)+xB(x^2+x)$: invariance forces $B=0$.
+	For each candidate, compute its rank $r$ by the Fibonacci recurrence
+	modulo $H$.  Strong divisibility gives $r\mid b$ and
+	$d(r-1)=D$: the gcd at $r$ contains $H^2$ and divides the gcd at $b$.
+	The exhaustive rank check in \path{code/verify_mcp_bounds.py} leaves
+	only $r=85$ for $D=12$, no candidates for $D=16$,
+	$r\in\{31,33\}$ for $D=20$, and $r\in\{63,155,165,205\}$ for $D=24$.
+	Substituting these ranks and the possible pairs $(s,D)$ gives the
+	displayed congruences.
 \end{proof}
 
 For nullity two, the repository proves that every grid has size $6k-1$ and
@@ -471,14 +481,13 @@ For nullity two, the repository proves that every grid has size $6k-1$ and
 	\MCP(6k-1)=26k^2-12k+1;
 \]
 see \path{tex/nullity2/nullity2.tex} and \cite{BoylesMostClicks}.
-No higher-nullity family has been proved.
 
-The following corrected fits use the natural multiplier
-$q=(n+1)/a$, not the subsequence index that appeared in the old summary.
+The exact formulas below use the multiplier $q=(n+1)/a$.
 
-\begin{conjecture}[Empirical MCP fits]\label{conj:mcp-fits}
-	For each row below, if $n=aq-1$ with $q$ odd and $d(n)$ has the stated
-	value, then $\MCP(n)=P(q)$.
+\begin{theorem}[Exact MCP values for nullities $4,6,8,10$]\label{thm:mcp-fits}
+	If $d(n)\in\{4,6,8,10\}$, there is exactly one applicable row below:
+	$n=aq-1$ with $q$ odd and the stated value of $d(n)$.  Then
+	$\MCP(n)=P(q)$.
 	\[
 	\begin{array}{ccl}
 	d(n)&a&P(q)\\
@@ -490,42 +499,231 @@ $q=(n+1)/a$, not the subsequence index that appeared in the old summary.
 	10&30&506q^2-60q-3
 	\end{array}
 	\]
-\end{conjecture}
+\end{theorem}
 
-The rows agree with respectively $19,6,7,6,$ and $4$ exact values in
-\path{code/serialization/min_clicks_answers.txt}, but no proof is known.
-The former nullity-$12$ fit is not retained: even $\MCP(84)$ is known only
-within the interval $3579\leq\MCP(84)\leq3591$, and the old source used
-inconsistent coefficients.
+The proof by NOELOO6 uses reflected seed boards and finite integer
+certificates \cite{Noeloo6MCP}.  The separate Lean proof by csjune was
+merged on December 21, 2026, after its kernel check passed
+\cite{CsjuneMCP}.  The Lean proof is external to this repository.
 
-\begin{problem}[Higher-nullity MCP]\label{prob:higher-mcp}
-	Determine $\MCP(n)$ on any infinite family of grids with nullity at
-	least four.  More generally, determine whether the MCP is polynomial or
-	quasi-polynomial in the multiplier $q$ on a fixed nullity family.
+Prime-power stabilization in \path{tex/finite_fields/finite_fields.tex}
+gives $d(5^j-1)=4$ for every $j\geq1$.  The first row therefore gives an
+exact MCP formula on this infinite family, with $q=5^{j-1}$.
+
+\subsection{The covering-radius calculation for a reflected seed}
+
+Fix a seed grid of side $a-1$ and nullity $d$.  Label each seed cell by
+the vector $g\in\F_2^d$ that records which quiet basis patterns press it,
+and write $m_g$ for the number of cells with label $g$.  If the square
+of side $aq-1$ still has nullity $d$, the reflected seed patterns form
+its full quiet space.  Each nonzero label occurs $q^2m_g$ times;
+the separators have label zero.
+
+Let $t_g$ be the number of unpressed minus pressed cells of label $g$,
+and put $\chi_g(x)=(-1)^{g\cdot x}$.  Define the seed optimization
+$\Delta_{a,q}$ for every positive $q$.  The covering-radius calculation
+of \cite{Noeloo6MCP} gives the second equation below whenever the
+reflected grid has nullity $d$:
+\begin{align}
+	\Delta_{a,q}
+	&=\min_t\max_{x\in\F_2^d}\sum_{g\ne0}t_g\chi_g(x),
+	\qquad |t_g|\le q^2m_g,\quad t_g\equiv q^2m_g\pmod 2,
+	\label{eq:mcp-peak}\\
+	\MCP(aq-1)
+	&=(aq-1)^2-\frac{q^2}{2}\sum_{g\ne0}m_g
+	    -\frac{\Delta_{a,q}}2.
+	\label{eq:mcp-peak-radius}
+\end{align}
+Indeed a quiet translation changes the sign of each affected imbalance.
+Label-zero cells never change under quiet translations, so a hardest
+press set presses all of them.  For odd $q$, the required parities are
+the seed parities.  In particular, a feasible seed witness remains
+feasible throughout its odd-multiplier family.
+
+\begin{theorem}[Exact MCP at nullity $12$]\label{thm:mcp-twelve}
+	If $d(n)=12$, write $n=85q-1$ with $q$ odd.  Then
+	\[
+		\MCP(n)=3761q^2-170q-4.
+	\]
+	In particular, $\MCP(84)=3587$.
+\end{theorem}
+
+\begin{proof}
+	The $84\times84$ seed has nullity $12$.  Reflect the four quiet
+	patterns from the $4\times4$ seed and the eight from the
+	$16\times16$ seed into it.  These give a basis: on rows and columns
+	that are multiples of $17$ the second set vanishes and the first
+	recovers its seed up to a permutation, and conversely on multiples
+	of $5$.  Write a cell label as $(g,h)\in\F_2^4\times\F_2^8$.
+	Neither smaller seed has zero labels.  A cell therefore has combined
+	label zero exactly when one coordinate is a multiple of $5$ and the
+	other a multiple of $17$, giving $2\cdot16\cdot4=128$ zero labels.
+
+	The parity census splits into the two seeds: the labels $(g,0)$ and
+	$(0,h)$ have the respective seed parities, and labels with both
+	entries nonzero are even.  To see this, a position on one axis
+	folding to nonseparator indices $i,j$ obeys the congruences
+	$\pm i\bmod 10$, $\pm j\bmod 34$.  When compatible, these give four
+	residue classes modulo $170$, paired by negation; exactly two lie
+	in $1,\ldots,84$.  A prescribed nonseparator index in one seed
+	paired with a separator in the other occurs exactly once.  Thus
+	modulo two, nonzero labels come only from the two individual seed
+	grids.  The same separator positions show that each pure class has
+	at least its original seed capacity.
+
+	Let $F(x,y)$ be a score as in \eqref{eq:mcp-peak}, with $x$ indexing
+	the four-dimensional factor and $y$ the eight-dimensional one.
+	Averaging over $x$ leaves a score on the $16\times16$ labels with
+	their original parities.  The NOELOO6 lower certificate for this
+	seed proves a peak of at least $8$ independently of the size bounds
+	on the coefficients \cite{Noeloo6MCP}.  At a $y$ attaining at least
+	$8$, subtract this average from $F(x,y)$.  The result has mean zero
+	in $x$, and its coefficient parities are those of the $4\times4$
+	seed, since every mixed coefficient is even.  There are eight odd
+	coefficients, so the score is even-valued and nonconstant, with peak
+	at least $2$.  Hence $\Delta_{85,q}\geq10$.  Conversely, combining
+	the two seed witnesses of peaks $2$ and $8$, with mixed coefficients
+	zero, attains $10$.  Formula~\eqref{eq:mcp-peak-radius} now gives the
+	result with $\sum_{(g,h)\ne(0,0)}m_{(g,h)}=84^2-128=6928$.
+\end{proof}
+
+\subsection{Certified bounds at nullities $14$ through $24$}
+
+In the table, $a$ is the seed period, $q$ is odd, and the indicated
+nullity is required at side length $aq-1$.  Write
+$B_a(q)=(aq-1)^2-q^2\sum_{g\ne0}m_g/2$.  The peak bounds give
+$B_a(q)-\Delta_{\rm upper}/2\leq\MCP(aq-1)\leq
+B_a(q)-\Delta_{\rm lower}/2$.  The congruences in
+Theorem~\ref{thm:small-nullities} cover every square of the listed
+nullities.
+\[
+	\begin{array}{cclcc}
+	d(n)&a&B_a(q)&\text{bounds on }\Delta_{a,q}&\text{MCP at }q=1\\
+	\hline
+	14&24&316q^2-48q+1    &[6,32]   &[253,266]\\
+	16&20&220q^2-40q+1    &[14,36]  &[163,174]\\
+	16&34&612q^2-68q+1    &[12,68]  &[511,539]\\
+	18&102&5402q^2-204q+1 &[12,68]  &[5165,5193]\\
+	20&31&511q^2-62q+1    &[16,108] &[396,442]\\
+	20&33&577q^2-66q+1    &[16,120] &[452,504]\\
+	22&60&1886q^2-120q+1  &[16,116] &[1709,1759]\\
+	24&63&2047q^2-126q+1  &[16,280] &[1782,1914]\\
+	24&155&12287q^2-310q+1&[16,120] &[11918,11970]\\
+	24&165&13905q^2-330q+1&[16,128] &[13512,13568]\\
+	24&170&14684q^2-340q+1&[16,156] &[14267,14337]\\
+	24&205&21217q^2-410q+1&[16,108] &[20754,20800]
+	\end{array}
+\]
+\begin{proof}[Verification of the bounds]
+	For the seed upper bounds on $\Delta_{a,q}$, the checker
+	\path{code/verify_mcp_bounds.py} counts labels by light chasing,
+	assigns explicit signs $\pm1$ to the odd classes and evaluates the
+	resulting scores with an integer Walsh transform.  The even
+	coefficients are zero except for one coefficient of size two in
+	the $19\times19$ witness.  The nullity-$24$ witnesses encode the
+	signs by quadratic functions of the labels.  These assignments are
+	feasible for every odd $q$.
+
+	For the lower bounds, the checker exhibits independent odd labels
+	$g_1,\ldots,g_r$ whose span contains no other odd label.  Averaging
+	over the annihilator of this span gives a score in the dual sign
+	variables $z_1,\ldots,z_r\in\{1,-1\}$.  Its singleton coefficients
+	are odd, and all other coefficients are even.  With the other signs
+	fixed, the coefficient of $z_r$ is therefore odd.  Maximizing over
+	$z_r$ gives at least the average over $z_r$ plus one.  Repeating
+	with the remaining signs gives a peak of at least $r$, since the
+	overall mean is zero.  The seed scores here are even-valued, so
+	this lower bound rounds up to the next even integer.  It uses only
+	the parities, not the magnitude bounds in \eqref{eq:mcp-peak}.
+
+	For the $19\times19$ seed, the checker finds a span of eleven
+	independent odd labels containing no other nonzero label.  Fix
+	the signs of these eleven characters to make their contribution
+	at least eleven.  The remaining score is a function $R$ on an
+	affine translate of the annihilator of that span.  Its Fourier
+	coefficient parities are the parities of the odd-label counts
+	in the quotient classes.  The checker verifies that $R$ takes
+	odd values and that the zero class together with the odd
+	coefficient classes does not form a subgroup of the quotient.
+	If $R\leq1$, the nonnegative function $1-R$ has mean one, so
+	it defines a probability distribution after dividing by the
+	number of points.  Its nonconstant character expectations are
+	the negatives of the coefficients of $R$, up to the choice
+	of origin.  They are integers of magnitude at most one, so the
+	characters constant on the support of the distribution are
+	exactly the zero class and the odd coefficient classes.  Those
+	characters must form a subgroup.  This contradiction gives
+	$\max R\geq3$, and hence $\Delta_{20,q}\geq11+3=14$.
+\end{proof}
+
+\paragraph{Eventual quadratic formulas.}
+For a fixed seed, let $\Delta^*_a$ be the minimum peak with the same
+label support and seed parities but with no coefficient size bounds.
+For a score $F$ of peak $\Delta^*_a$, every nonconstant Fourier
+coefficient has magnitude at most $\Delta^*_a$: up to sign, it is a
+Fourier coefficient of the nonnegative function $\Delta^*_a-F$, whose
+mean is $\Delta^*_a$.  Therefore $\Delta_{a,q}=\Delta^*_a$ as soon as
+$q$ is odd and $q^2\geq\Delta^*_a$.  Thus once $q^2$ reaches the
+displayed upper bound on the peak, the table gives a quadratic with a
+bounded constant correction.  It does not determine the corrections
+exactly.
+
+\paragraph{The nullity-$18$ row inherits the nullity-$16$ peak.}
+The checker verifies that the $101\times101$ quiet space is the direct
+sum of the reflected $5\times5$ and $33\times33$ quiet spaces.
+Its zero-label count is $197$, and its odd labels are exactly the
+pure $33\times33$ odd labels.  Their full pure-class capacities are
+at least those of the $33\times33$ seed.  Averaging over the
+two-dimensional factor preserves the parity-only lower bound $12$,
+and extending the $33\times33$ witness by zero gives the upper
+bound $68$.
+
+More precisely, averaging as above gives
+$\Delta^*_{34}\leq\Delta_{102,q}\leq\Delta_{34,q}$ for odd $q$.
+Since $\Delta^*_{34}\leq68$, the preceding argument gives
+$\Delta_{102,q}=\Delta_{34,q}=\Delta^*_{34}$ for odd $q\geq9$.
+In particular, the two families have the same eventual correction to
+their respective quadratics; its value is not yet determined.
+
+\begin{problem}[Remaining higher-nullity MCP cases]\label{prob:higher-mcp}
+	Determine exact MCP formulas for other fixed-nullity families, starting
+	with nullity $14$.  For a family of grids of size $aq-1$ with fixed
+	nullity, determine when a polynomial or quasi-polynomial gives the
+	exact answer at every eligible multiplier $q$.
 \end{problem}
 
-\section{Computational evidence and maintenance}
+\section{Computational evidence}
 
-The nullity data in \path{code/serialization/b159257.txt} contains every
-$d(n)$ for $1\leq n\leq100000$.  It verifies:
+The nullity data in \path{code/serialization/b159257.txt} verifies the
+following for $1\leq n\leq100000$:
 \begin{itemize}
 	\item Conjecture~\ref{conj:four-fifths}, with the stated equality cases,
 	      throughout that range;
 	\item Conjecture~\ref{conj:records} throughout that range;
-	\item all congruences in Theorem~\ref{thm:small-nullities};
-	\item the necessity of both nullity-$8$ classes (the first omitted old
-	      case is $d(69)=8$);
-	\item both mod-$340$ subprogressions of the single nullity-$12$ class
-	      $n\equiv84\pmod{170}$ (the first omitted old case is
-	      $d(594)=12$, with $594\equiv254\pmod{340}$).
+	\item all congruences in Theorem~\ref{thm:small-nullities}.
 \end{itemize}
 
-The old standalone $b$-factoring, maximum-nullity, and rule-90/rule-150
-notes have been removed from the conjectures directory.  Their valid
-content is either Theorem~\ref{thm:fixed-odd}, a cited published identity,
-or material in the dedicated manuscripts named above.  Generated PDFs and
-unused figures were removed with them so that this source remains the only
-status document in the directory.
+In particular, $d(84)=d(594)=12$ gives witnesses in both residue classes
+modulo $340$ contained in $n\equiv84\pmod{170}$.
+Exact MCP values and certified intervals are tabulated in
+\path{code/serialization/min_clicks_answers.txt}.
+The interval checker \path{code/verify_mcp_table.py} combines the seed
+certificates with bounds computed from the actual grid labels.
+If there are $Z$ cells with label zero and $S$ other cells, the sphere
+bound on the active coordinates is $\MCP(n)\geq Z+r$, where $r$ is the
+least integer such that $2^{d(n)}\sum_{j=0}^r\binom{S}{j}\geq2^S$.
+
+The checker also gives a lower bound using \eqref{eq:mcp-peak}.  If
+$k$ nonzero label classes have odd size and their labels span dimension
+$\ell$, assign independent uniform signs $\pm1$ to those classes and
+zero to the others.  At a fixed character argument the score has the
+distribution of $k$ independent signs.  There are only $2^\ell$
+distinct restrictions of the characters to these labels.  Thus if
+$2^\ell\sum_{j:\,k-2j>L}\binom{k}{j}<2^k$, some sign assignment has
+peak at most $L$, giving $\MCP(n)\geq Z+(S-L)/2$ for $L$ of the same
+parity as $S$.  The checker evaluates this inequality with integers,
+uses exact Walsh witnesses for small $\ell$, and applies the
+independent-label projection bound for upper endpoints.
 
 \bibliographystyle{amsalpha}
 \bibliography{refs.bib}

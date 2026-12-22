@@ -11,10 +11,10 @@ import LightsOut.NumberTheory.PrimePowerStabilization
 import LightsOut.NumberTheory.SignedCube
 import LightsOut.NumberTheory.WagstaffGeometry
 
-/-! Open problems from `tex/conjectures/conjectures.tex`, and the minimal
-statements they reduce to.
+/-! Open problems and results not yet formalized here from
+`tex/conjectures/conjectures.tex`, and the minimal statements they reduce to.
 
-**Conjectures about `d(n)` and `MCP(n)`**, in the second section below:
+**Statements about `d(n)` and `MCP(n)`**, in the second section below:
 * `wieferichEndpoint`: `d(p^k - 1) = d(p - 1)` for every prime `p > 5` and
   `k ≥ 1`; reduced by `fiveTermEndpointLemma` to a first failure, which
   the pair-sum bound forces onto the Wieferich plateau.
@@ -27,8 +27,9 @@ statements they reduce to.
 * `nullityRecordHolders`: the side lengths that set nullity records.
 * `finitelyManyImpossibleNullitySeeds`: only finitely many unattained even
   nullities are not inherited from a smaller one by doubling.
-* `empiricalMCPFits` and `higherNullityMCP`: the Most Clicks Problem beyond
-  nullity two.
+* `empiricalMCPFits` and `higherNullityMCP`: the former Most Clicks Problem
+  conjectures, settled by an external Lean proof and its consequences; see
+  the status note for references.
 
 **Minimal statements**, in the first section below because Lean requires them
 to be declared before the results proved from them:
@@ -39,9 +40,9 @@ to be declared before the results proved from them:
 * `infinitelyManyFermatMersenneOrWagstaffPrimes`: infinitude of primes in the
   union of the Fermat, Mersenne, and Wagstaff families.
 
-The unproved statements and the results that use them live here, including
-applications of the Stacks placeholder. The main `LightsOut` module does not
-import this file or that placeholder. -/
+This file contains statements not proved within this repository and results that
+use them, including applications of the Stacks placeholder. The main `LightsOut`
+module does not import this file or that placeholder. -/
 
 namespace LightsOut.Conjectures
 
@@ -341,7 +342,9 @@ def MCPFit (nullity base : ℕ) (f : ℤ → ℤ) : Prop :=
   ∀ q : ℕ, Odd q → nullitySquare (base * q - 1) = nullity →
     (squareMCP (base * q - 1) : ℤ) = f q
 
-/-- The five empirical fits (`conj:mcp-fits`), using the multiplier `q = (n + 1) / base`. -/
+/-- The five former empirical fits (`thm:mcp-fits`), using the multiplier
+`q = (n + 1) / base`. They are proved in the external Lean solution of OEIS
+A353071 in `lefttosolve2/open-math-agents` (PR 202610), not imported here. -/
 theorem empiricalMCPFits :
     MCPFit 4 5 (fun q => 17 * q ^ 2 - 10 * q) ∧
       MCPFit 6 12 (fun q => 88 * q ^ 2 - 24 * q + 1) ∧
@@ -350,9 +353,10 @@ theorem empiricalMCPFits :
       MCPFit 10 30 (fun q => 506 * q ^ 2 - 60 * q - 3) := by
   sorry
 
-/-- A concrete target for the higher-nullity MCP problem (`prob:higher-mcp`):
-give a quasipolynomial formula on some infinite fixed-nullity family of side
-lengths `base * q - 1`. Period one gives a polynomial formula. -/
+/-- The former existence question for higher-nullity MCP: give a quasipolynomial
+formula on some infinite fixed-nullity family of side lengths `base * q - 1`.
+It follows from the external nullity-four formula and `d(5^j - 1) = 4` for
+`j ≥ 1`, with base 5 and period one. This consequence is not formalized here. -/
 theorem higherNullityMCP :
     ∃ (nullity base period : ℕ) (f : ℕ → Polynomial ℚ),
       4 ≤ nullity ∧ 0 < base ∧ 0 < period ∧

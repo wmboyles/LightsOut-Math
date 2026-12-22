@@ -1,9 +1,14 @@
 \contentsline {section}{\numberline {1}Definitions and status conventions}{2}{section.1}%
 \contentsline {section}{\numberline {2}The fixed-odd-part theorem}{2}{section.2}%
-\contentsline {section}{\numberline {3}Resolved and retired claims}{3}{section.3}%
+\contentsline {section}{\numberline {3}Established results and sources}{3}{section.3}%
 \contentsline {section}{\numberline {4}Prime-power stabilization}{3}{section.4}%
 \contentsline {section}{\numberline {5}Prime mad numbers}{4}{section.5}%
-\contentsline {section}{\numberline {6}Maximum nullity}{5}{section.6}%
+\contentsline {section}{\numberline {6}Maximum nullity}{4}{section.6}%
 \contentsline {section}{\numberline {7}Impossible nullities}{5}{section.7}%
+\contentsline {paragraph}{Why the restricted sequence decides the seed question.}{5}{section*.2}%
 \contentsline {section}{\numberline {8}Small nullities and the Most Clicks Problem}{6}{section.8}%
-\contentsline {section}{\numberline {9}Computational evidence and maintenance}{7}{section.9}%
+\contentsline {subsection}{\numberline {8.1}The covering-radius calculation for a reflected seed}{7}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Certified bounds at nullities $14$ through $24$}{8}{subsection.8.2}%
+\contentsline {paragraph}{Eventual quadratic formulas.}{9}{section*.3}%
+\contentsline {paragraph}{The nullity-$18$ row inherits the nullity-$16$ peak.}{9}{section*.4}%
+\contentsline {section}{\numberline {9}Computational evidence}{9}{section.9}%
