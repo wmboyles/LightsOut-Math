@@ -145,28 +145,51 @@
 		
 		\begin{figure}[H]
 			\centering
-% Code the generate figure w/o Q's
-%			\begin{tikzpicture}[scale=0.33]
-%				\edef\M{3} % Width of each tile
-%				\edef\K{5} % Number of tiles in each direction
-%				\pgfmathparse{(\M+1)*\K - 1} % Size of large grid
-%				\edef\N{\pgfmathresult}
-%				
-%				\draw[black,thin] (0,0) grid (\N,\N);
-%				
-%				\foreach \i in {1,2,...,\K}{
-%					\foreach \j in {1,2,...,\K}{
-%						\pgfmathparse{(\i - 1) * (\M + 1)}
-%						\edef\X{\pgfmathresult}
-%						\pgfmathparse{(\j - 1) * (\M + 1)}
-%						\edef\Y{\pgfmathresult}
-%						
-%						\draw[fill,gray,opacity=0.707] (\X, \Y) rectangle (\X + \M, \Y + \M);
-%						%\node at (\X + \M/2, \Y + \M/2) {$Q$};
-%					}
-%				}
-%			\end{tikzpicture}
-			\includegraphics[width=0.5\textwidth]{tiling_q.png}
+			\begin{tikzpicture}[scale=0.33]
+				% Draw the 3x3 gray blocks
+				\foreach \r in {0,...,4} {
+					\foreach \c in {0,...,4} {
+
+						\pgfmathtruncatemacro{\ybase}{4*(4-\r)}
+
+						\fill[gray!65]
+							({4*\c},{\ybase})
+							rectangle
+							({4*\c+3},{\ybase+3});
+
+					}
+				}
+				% Draw vertical grid lines in the white horizontal gaps
+				\foreach \x in {0,3,4,7,8,11,12,15,16,19} {
+					\draw[black, line width=0.5pt]
+						(\x,0) -- (\x,19);
+				}
+				% Draw horizontal grid lines in the white vertical gaps
+				\foreach \y in {0,3,4,7,8,11,12,15,16,19} {
+					\draw[black, line width=0.5pt]
+						(0,\y) -- (19,\y);
+				}
+				% Place Q with alternating reflections
+				\foreach \r in {0,...,4} {
+					\foreach \c in {0,...,4} {
+
+						\pgfmathtruncatemacro{\ybase}{4*(4-\r)}
+						\pgfmathtruncatemacro{\sx}
+							{ifthenelse(mod(\c,2)==0,1,-1)}
+						\pgfmathtruncatemacro{\sy}
+							{ifthenelse(mod(\r,2)==0,1,-1)}
+
+						\begin{scope}[
+							shift={({4*\c+1.5},{\ybase+1.5})},
+							xscale=\sx,
+							yscale=\sy
+						]
+							\node[scale=6, transform shape] at (0,0) {$Q$};
+						\end{scope}
+
+					}
+				}
+			\end{tikzpicture}
 			\caption{Pattern $Q$ tiled 5 times.}	
 		\end{figure}
 	
