@@ -1,0 +1,16 @@
+\contentsline {section}{\numberline {1}Setup and geometric preliminaries}{2}{section.1}%
+\contentsline {section}{\numberline {2}External conjectures, recent theorems, and literature clarifications}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}The $abc$ conjecture and repeated prime factors of $2^f-1$}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}Poonen's semiabelian order conjecture over finite fields}{4}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}Dirichlet GRH versus Kummer-field ERH}{5}{subsection.2.3}%
+\contentsline {paragraph}{The Dedekind-zeta ERH preprint.}{6}{section*.2}%
+\contentsline {subsection}{\numberline {2.4}Special arithmetic conjectures on Mersenne, Fermat, and Wieferich primes}{6}{subsection.2.4}%
+\contentsline {section}{\numberline {3}Conditional stabilization and finiteness theorems}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Consequences of Poonen's conjecture alone}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Consequences of Kummer-field ERH, alone and with Poonen's conjecture}{7}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}Global finiteness from Poonen's conjecture and $abc$}{8}{subsection.3.3}%
+\contentsline {subsection}{\numberline {3.4}Consequences of special Mersenne, Fermat, and Wieferich hypotheses}{9}{subsection.3.4}%
+\contentsline {section}{\numberline {4}Converse Diophantine barrier and the zero-counterexample heuristic}{9}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Why any unconditional proof requires an exponential Mersenne cofactor bound}{10}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Why known unconditional Diophantine methods stop at polynomial cofactors}{11}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Summary table and heuristic expectation above $2^{64}$}{11}{subsection.4.3}%
