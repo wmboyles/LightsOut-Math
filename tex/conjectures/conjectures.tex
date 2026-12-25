@@ -3,6 +3,7 @@
 \usepackage{amsfonts, amsmath, amssymb, amsthm}
 \usepackage{booktabs}
 \usepackage{fullpage}
+\usepackage{tikz}
 \usepackage{hyperref}
 
 \newtheorem{theorem}{Theorem}[section]
@@ -19,6 +20,21 @@
 \newcommand{\abs}[1]{\left|#1\right|}
 \DeclareMathOperator{\MCP}{MCP}
 \renewcommand{\qedsymbol}{$\blacksquare$}
+
+\ExplSyntaxOn
+\NewExpandableDocumentCommand{\mcpgridcell}{mm}
+	{\exp_args:Ne \str_item:nn {#1} {#2 + 1}}
+\NewExpandableDocumentCommand{\mcpquietrow}{m}
+	{\exp_args:Ne \str_range:nnn {0000000000000000000
+		\int_to_bin:n {\exp_args:Ne \int_from_hex:n {#1}}} {-19} {-1}}
+\ExplSyntaxOff
+
+\newcommand{\drawmcpgrid}{%
+	\foreach \i in {1,...,18} {
+		\draw[gray,very thin] (\i,0) -- (\i,19) (0,\i) -- (19,\i);
+	}%
+	\draw (0,0) rectangle (19,19);
+}
 
 \setlength{\parindent}{0em}
 \setlength{\parskip}{1em}
@@ -540,6 +556,31 @@ press set presses all of them.  For odd $q$, the required parities are
 the seed parities.  In particular, a feasible seed witness remains
 feasible throughout its odd-multiplier family.
 
+\paragraph{Exact projection and delayed constraints.}
+For odd $q$, let $U$ be the span of the labels with odd multiplicity.
+Averaging a Walsh score over the annihilator of $U$ retains exactly
+the coefficients with labels in $U$ and cannot increase the maximum.
+Conversely, every class outside $U$ has even size, so the projected
+profile extends by setting those imbalances to zero.  The projected
+optimization therefore has the same value as
+\eqref{eq:mcp-peak}.  On the $23\times23$ seed, this reduces
+the dimension from $14$ to $13$ and the number of nonzero classes
+from $272$ to $204$; the discarded classes contain $224$ cells.
+On the $19\times19$ seed the odd labels span the full space.
+
+The PuLP solver in \path{code/mcp_solver.py} uses this projection,
+fixes the signs of the imbalances on an odd-label basis by a quiet
+translation, and starts from a subset of the quiet constraints.
+Its objective is the minimum press count: each constraint bounds it
+by the cost of one quiet translation.  After each solve it computes
+all costs by an integer Walsh transform and adds violated constraints
+in batches.  It starts from verified seed bounds when available and
+only searches for values above the verified lower bound.  An incumbent
+checked against every translation can raise the lower bound; an optimum
+of the relaxed model can lower the upper bound.  If the relaxation is
+infeasible above the lower bound, that bound is exact.  Stopping at a
+time or round limit need not return an exact value.
+
 \begin{theorem}[Exact MCP at nullity $12$]\label{thm:mcp-twelve}
 	If $d(n)=12$, write $n=85q-1$ with $q$ odd.  Then
 	\[
@@ -600,8 +641,8 @@ nullities.
 	\begin{array}{cclcc}
 	d(n)&a&B_a(q)&\text{bounds on }\Delta_{a,q}&\text{MCP at }q=1\\
 	\hline
-	14&24&316q^2-48q+1    &[6,32]   &[253,266]\\
-	16&20&220q^2-40q+1    &[14,36]  &[163,174]\\
+	14&24&316q^2-48q+1    &[10,16]  &[261,263]\\
+	16&20&220q^2-40q+1    &[16,32]  &[165,171]\\
 	16&34&612q^2-68q+1    &[12,68]  &[511,539]\\
 	18&102&5402q^2-204q+1 &[12,68]  &[5165,5193]\\
 	20&31&511q^2-62q+1    &[16,108] &[396,442]\\
@@ -619,8 +660,9 @@ nullities.
 	\path{code/verify_mcp_bounds.py} counts labels by light chasing,
 	assigns explicit signs $\pm1$ to the odd classes and evaluates the
 	resulting scores with an integer Walsh transform.  The even
-	coefficients are zero except for one coefficient of size two in
-	the $19\times19$ witness.  The nullity-$24$ witnesses encode the
+	coefficients are zero except for six coefficients of magnitude two
+	in the $19\times19$ witness and two of magnitude four in the
+	$23\times23$ witness.  The nullity-$24$ witnesses encode the
 	signs by quadratic functions of the labels.  These assignments are
 	feasible for every odd $q$.
 
@@ -655,6 +697,705 @@ nullities.
 	characters must form a subgroup.  This contradiction gives
 	$\max R\geq3$, and hence $\Delta_{20,q}\geq11+3=14$.
 \end{proof}
+
+\paragraph{The $23\times23$ bounds.}
+The same pair-mutation search used on the $19\times19$ board
+found a profile of peak $16$.  Its four row-and-column parity
+blocks have peaks $8,4,4,0$, respectively.  Both mixed-parity
+blocks have $32$ singleton labels forming an affine $5$-flat;
+each block uses one size-four class to offset its largest
+singleton Walsh sums.  The seed checker verifies the full
+spectrum against all $16{,}384$ quiet patterns.  Pressing the
+nine zero-label cells gives a board requiring $269-16/2=261$
+clicks.
+
+Changing only even-sized region counts cannot improve this
+witness.  The checker exhibits an affine set of $32$ quiet
+arguments on which every current score is $16$.  The character
+of each nonzero even label is nonconstant on that set, so
+changing its coefficient leaves the average score equal to $16$.
+
+The small-toggle replay for the $19\times19$ witness also applies
+here.  In the rank-$13$ odd-label projection there are $296$ active
+cells and $2{,}562$ arguments of score $16$.  Every seven retained
+cells contain four occurring together in a minimum solution,
+and every five contain three.  The replay also checks all
+noncomplementary pairs as in the $19\times19$ case.  Hence no set of
+at most eight changes among the retained cells improves the witness.
+Changes at discarded even labels cannot help: their contributions
+are removed by the projection.  Toggling zero-label cells only
+reduces the minimum.  Use \path{code/search_mcp_witness.py} with
+\texttt{23 --neighborhood-replay} and the same C++20 executable.
+
+For the opposite bound, project onto the span of the labels at
+odd-numbered rows and columns (indices start at one).  This core
+has dimension eight.  In the coordinates of
+\path{code/mcp23_peak_certificate.py}, its labels have two
+four-bit parts, dual to arguments $x,y$.  Its odd labels comprise
+six whole cosets of the first four-dimensional factor; its even
+labels lie over three other quotient labels forming the nonzero
+part of a $2$-space.  No core label is over the zero quotient.
+Write $C_x(y)$ for the core score and $b_i(x)$ for the six
+odd-coset amplitudes.  All nine amplitudes are even.  For each
+$i$, the residue of $b_i(x)/2\bmod2$ is constant in $x$, and
+Parseval gives $\sum_x b_i(x)^2\geq16\cdot16$.
+
+If the core has peak at most six, each amplitude has magnitude
+at most six, by applying the Fourier coefficient bound to the
+nonnegative deficit $6-C_x$.  The checker enumerates the six
+odd-coset amplitudes.  On the four fibers of the even labels,
+it subtracts the largest odd contribution from the cap and
+rounds each remaining allowance down to the common even-score
+residue modulo four.  Those four rounded allowances must sum
+to at least zero.  For each fixed residue vector, the surviving
+amplitudes have weighted squared norm strictly less than
+$16$ times the sum of the weights.  The weights are all one
+except for two residue vectors, for which amplitudes divisible
+by four receive weight two.  This contradicts Parseval, so
+the core alone has peak at least eight.
+
+If the full score has peak eight, the residual on each core
+fiber of score eight must vanish.  The checker uses residual
+coefficient groups consisting of two odd labels from each
+mixed-parity block and no other labels.  Within either pair
+the label difference lies in the first four-dimensional factor.
+The two pair amplitudes are each zero or two modulo four,
+with the choice controlled by their separate difference
+characters in $x$.  Vanishing requires their residues to
+agree.  Thus all core maxima lie in one half of the $x$ space.
+The core score is constant modulo four, so on the other half
+its cap is four.  Comparing the squared-norm bounds for
+caps four and eight excludes every residue vector except
+the all-zero vector.
+
+The half containing the maxima splits into two quadrants
+according to the two pair difference characters.  For each
+group, both pair amplitudes are two modulo four in one of
+those quadrants.  Cancellation there forces the character of
+their difference in $y$ to be constant on the maximizing
+$y$ values at each fixed $x$.  There are three such directions.
+For each allocation of directions to quadrants, the checker
+enumerates the cap-eight profiles satisfying those constraints
+and bounds their squared norms.  The two quadrant bounds sum
+to at most $240$, while the cap-four half has squared norm at
+most $48$ per point.  This gives at most $8\cdot48+4\cdot240$
+in total, less than the Parseval lower bound $16\cdot96$.
+The proof uses only support and multiplicity parities, so
+$\Delta_{24,q}\geq10$ for every eligible odd $q$.
+
+\paragraph{Excluding peak ten on the $23\times23$ board.}
+Project first onto the odd-label span, which retains the entire
+core.  The residual outside the core now has five quotient
+coordinates.  Write $B_\beta(x,y)$ for its coefficients in those
+coordinates.  All are even, and $B_\beta(x,y)/2\bmod2$ is
+independent of $y$.  Its dependence on $x$ is either constant or
+has the same nonzero linear part for every changing coefficient:
+expansion modulo four gives the XOR of the odd labels in each
+quotient class.  The checker verifies these facts from the labels.
+
+Suppose the full peak is at most ten.  If the core is zero modulo
+four, the core cap is eight.  At a core maximum the residual
+has peak at most two.  Dividing the residual by two gives integer
+coefficients and a cap of one.  As in the period-$20$ projection
+argument, the nonzero coefficients, together with zero, form a
+subspace: they are precisely the characters that are constant on
+the support of the probability distribution given by the deficit.
+Equivalently, they are the nonzero coefficients modulo four
+before division.  The checker enumerates the subspaces supported
+by the quotient labels.  None is taken to another by toggling
+all changing coefficients.  Thus all core maxima are again
+confined to a single $x$ half.  At least two of the three quartet
+directions still have a group whose coefficient must vanish:
+no supported subspace contains all the quartets for two distinct
+directions.  The cap-four and cap-eight energy argument above
+works with any two directions, excluding this case.
+
+If the core is two modulo four, its peak must be ten: a cap of
+six has already been excluded.  At core score ten the residual
+vanishes, so the same coefficient congruences confine the maxima
+to one $x$ half, now with cap six on the other half.  All three
+quartet directions are required, and each constrains one
+quadrant of the high half.  Even overlaps among the core quiet
+patterns make the core score modulo eight an affine character
+plus a constant.  The checker enumerates its possible phases
+and slopes, and the allowed absolute amplitude vectors on each
+of the sixteen $x$ slices.  Here it uses the original capacities:
+an odd-coset amplitude column must be the absolute Walsh
+transform of sixteen signs.  It enumerates those transforms
+and checks whether six columns can give the allowed amplitude
+vectors simultaneously at all $x$.  None can, so
+$\Delta_{24,1}\geq12$ and $\MCP(23)\leq263$.  This last check
+does not extend to larger odd $q$.
+
+\paragraph{Solution weights at $263$ clicks.}
+All quiet patterns have even weight: if $A$ is the move matrix
+over $\F_2$, then $v^\mathsf{T}Av=\sum_i v_i$ because $A$ is
+symmetric with diagonal entries one.  For quiet $v$ this
+expression vanishes.  Flipping one active cell changes the
+minimum by exactly one, because it changes it by at most one
+and switches its parity.  The maxima over odd and even
+solution lengths therefore differ by exactly one, but this
+does not specify which one is larger.
+
+For the $23\times23$ board, the overlap check also shows that
+the score modulo eight is either constant or split by a
+character $\ell$.  If a $263$-click board splits, its two
+score caps are twelve and eight.  The character $\ell$ must
+lie in the core.  Indeed, if it does not descend to the
+odd-label projection, averaging gives peak at most ten,
+already excluded.  Otherwise, suppose its component $\beta$
+in the residual quotient of the core is nonzero.  The cap
+has mean ten on each core fiber and a sole quotient term with
+coefficient $\pm2$ at $\beta$.  Subtract this term from the
+residual and apply the cap-ten argument.  For a core score
+of ten the adjusted residual vanishes.  There is still an
+unshifted quartet for each of the three directions, so the
+core phase two is excluded by the same amplitude test.
+
+For core phase zero, at score eight the adjusted residual is
+capped by two.  Its nonzero coefficients again form a subgroup
+after adjoining zero, and each is twice a signed character of
+one common quotient argument, with an overall minus sign.
+The subgroup may now include the shifted label $\beta$, which
+must be present if it was absent from the original support.
+The checker enumerates the enlarged lists.  If the subgroup
+cannot switch to another allowed subgroup on changing the
+$x$ half, the maxima are confined to one half as before.
+Even when only one unshifted quartet direction remains,
+the singleton amplitude test excludes caps four and eight
+on those two halves.
+
+In the exceptional subgroup pairs, the common subgroup
+contains a triangle of even labels, or two triangles sharing
+$\beta$.  The product of the three coefficient signs on a
+triangle is negative.  For the first kind, the three
+coefficients are single terms, so this forces a fixed
+original $x$ half.  For the second kind, every unshifted
+coefficient has at most two terms of distinct magnitude
+(one is two modulo four, the other zero).  Its sign is that
+of the larger term.  Comparing the two triangle products
+cancels the sign at $\beta$ and confines the maxima to
+another $x$ half, independent of both pair characters.
+That half meets each of the four pair quadrants in two
+points.  At least two quartet directions remain for each
+subgroup, so the two cap-eight energy bounds for each
+pair of quadrants sum to at most $240$, giving the same
+Parseval contradiction as before.
+
+Consequently, in any $263$-click board, two cells whose
+labels sum outside the core must occur together in a
+shortest solution.  Toggling both changes the modulo-eight
+character by that label sum, so the new board cannot
+require $263$ clicks.  It has odd minimum at most $261$.
+Only a shortest solution containing both toggled cells
+can reach that minimum after the change.
+
+\paragraph{A $165$-click witness on the $19\times19$ board.}
+Figure~\ref{fig:mcp19-witness} shows a shortest press pattern for one
+board whose minimum is $165$.  The starting board is obtained by
+applying the pictured presses to the all-off board.  Adding any of
+the $65{,}536$ quiet patterns gives another solution to that board;
+none has fewer than $165$ presses.
+
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[x=2.7mm,y=-2.7mm]
+		\foreach \row [count=\y from 0] in {
+			0010101111111111000,
+			1011011001001011110,
+			0101101000011110101,
+			0000100110011011110,
+			0000100011101010100,
+			1011011000001110011,
+			1101100000010100001,
+			1100100001010000001,
+			0010110111010001000,
+			1100100111001101100,
+			1010111110011001101,
+			0100110010000001000,
+			0110001101000111101,
+			1011000111001110101,
+			1101001000000001111,
+			0100001011110101010,
+			1001010011010000010,
+			0011001010010000110,
+			0101011000000000110%
+		} {
+			\foreach \x in {0,...,18} {
+				\ifnum\mcpgridcell{\row}{\x}=1\relax
+					\fill[black] (\x,\y) rectangle ++(1,1);
+				\fi
+			}
+		}
+		\drawmcpgrid
+	\end{tikzpicture}
+	\caption{A shortest $165$-click solution. Black squares are pressed; white squares are not.}
+	\label{fig:mcp19-witness}
+\end{figure}
+
+\paragraph{Testing up to eight changes to the witness.}
+Toggling a set $S$ of presses changes the corresponding starting
+board.  A solution $P$ of the original board gives a solution of the
+new board of weight $\abs{P}+\abs{S}-2\abs{P\cap S}$.
+The center is pressed in every original solution, so toggling it
+lowers all the new weights by one compared with leaving it alone.
+
+The replay verifies that every five active cells contain three that
+occur together in a $165$-click solution.  It also verifies that
+every seven active cells either contain four that occur together
+in a $165$-click solution, or contain six that occur together in a
+$169$-click solution.  These tests cover five or six and seven or
+eight toggles, respectively.  For fewer toggles it is enough that
+every pair of cells occurs in a shortest solution unless the two
+cells have the same label and opposite press choices.  In that
+case each solution presses exactly one of them.
+
+To check the five-cell statement, a set containing an opposite
+pair cannot fail: two of the other three cells occur together in
+some shortest solution, which also presses one cell of the pair.
+Otherwise, start with any two cells of the set and intersect their
+press conditions.  Every extension must be absent from all
+shortest solutions in that intersection.  The seven-cell check
+uses the same search starting with a triple known to occur together
+by the five-cell statement.  An opposite pair is again impossible
+in a failing set, because the other five cells contain a triple
+occurring together.  After this filter, the replay checks the
+remaining subsets against both weight layers.  Thus no change of
+at most eight presses improves the witness.  To reproduce the
+check, pass a C++20 build of \path{code/mcp19_witness_replay.cpp}
+to \path{code/search_mcp_witness.py} with
+\texttt{19 --neighborhood-replay}.
+
+Figure~\ref{fig:mcp19-region-sizes} shows region sizes alongside
+region IDs.  Two buttons are in the same region when they belong
+to exactly the same quiet patterns.  The IDs are assigned in order
+of first appearance, reading left to right and top to bottom.
+The center belongs to no quiet pattern and is shown in white.
+
+\begin{figure}[htbp]
+	\centering
+	\begin{tikzpicture}[x=3.6mm,y=-3.6mm]
+		\node[font=\small,anchor=south] at (9.5,-0.5) {Region sizes};
+		\foreach \row [count=\y from 0] in {
+			1112221122211222111,
+			1221111214121111221,
+			1211112212122111121,
+			2112121112111212112,
+			2111411112111141112,
+			2112121112111212112,
+			1121111112111111211,
+			1221111212121111221,
+			2111111112111111112,
+			2422222220222222242,
+			2111111112111111112,
+			1221111212121111221,
+			1121111112111111211,
+			2112121112111212112,
+			2111411112111141112,
+			2112121112111212112,
+			1211112212122111121,
+			1221111214121111221,
+			1112221122211222111%
+		} {
+			\foreach \x in {0,...,18} {
+				\pgfmathtruncatemacro{\shade}{20*\mcpgridcell{\row}{\x}}
+				\fill[black!\shade] (\x,\y) rectangle ++(1,1);
+			}
+		}
+		\drawmcpgrid
+		\foreach \x/\shade/\size in {0/0/None,5/20/1,10/40/2,15/80/4} {
+			\filldraw[fill=black!\shade,draw=gray,very thin] (\x,20) rectangle ++(1,1);
+			\node[anchor=west,font=\scriptsize] at (\x+1,20.5) {\size};
+		}
+		\begin{scope}[shift={(22,0)}]
+			\node[font=\small,anchor=south] at (9.5,-0.5) {Region IDs};
+			\definecolorset{HTML}{mcpregion}{}{%
+				000,FFFFFF;004,AFFDAF;005,FC7EA8;006,65C9FB;009,A87EFC;010,FBA365;011,91ABCF;%
+				014,65B0FB;015,65FBC9;016,E6CCC6;021,B5BFDE;022,FDD6AF;027,FDAFEA;%
+				029,FB65FB;031,FB658A;036,FC97C9;037,FBE265;044,96E4B0;045,EEEAD8;%
+				047,BCFB65;049,C8F5FE;050,FBC965;058,FB65D5;060,D7BDA3;064,CF9B91;%
+				068,DABEEE;070,CF72EE;076,65FB65;081,DA97FC;089,65E2FB;093,AFFDDD;%
+				097,AFDDFD;101,CFDF81;105,FB7E65;114,FCB897;128,E77EFC;130,9AF188;%
+				132,FB65B0;146,97B8FC;155,7E93FC;156,FCFC7E;157,B881DF;158,81DF81;%
+				159,F4ED9F;160,91CFCF;161,E3D2F3;162,FC979F;163,DF8191;180,CF91BF;%
+				182,91CFA1;183,F6B6C1;194,7EFCFC;195,FB6565;199,DFFEC8;212,FC97F4;%
+				217,9191CF;226,D7D2A3;229,AD9FF4;244,DAEE72;245,B5DECD;258,CFAAE9;%
+				260,DF81D7;271,FC7ED2%
+			}
+			\foreach \row [count=\y from 0] in {
+				{001,002,003,004,005,006,007,008,009,010,011,012,013,014,015,016,017,018,019},
+				{020,021,022,023,024,025,026,027,028,029,030,031,032,033,034,035,036,037,038},
+				{039,004,040,041,042,043,044,045,046,047,048,049,050,051,052,053,054,016,055},
+				{022,056,057,058,059,060,061,062,063,064,065,066,067,068,069,070,071,072,036},
+				{005,073,074,075,076,077,078,079,080,081,082,083,084,085,076,086,087,088,015},
+				{089,090,091,027,092,093,094,095,096,097,098,099,100,101,102,031,103,104,105},
+				{106,107,009,108,109,110,111,112,113,114,115,116,117,118,119,120,011,121,122},
+				{123,060,105,124,125,126,127,128,129,130,131,132,133,134,135,136,089,068,137},
+				{044,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,050},
+				{155,029,156,157,158,159,160,161,162,000,162,161,160,159,158,157,156,029,155},
+				{163,164,165,166,167,168,169,170,171,146,172,173,174,175,176,177,178,179,180},
+				{181,182,183,184,185,186,187,070,188,130,189,058,190,191,192,193,194,195,196},
+				{197,198,199,200,201,202,203,204,205,114,206,207,208,209,210,211,212,213,214},
+				{194,215,216,217,218,037,219,220,221,097,222,223,224,021,225,226,227,228,183},
+				{229,230,231,232,076,233,234,235,236,081,237,238,239,240,076,241,242,243,244},
+				{245,246,247,132,248,182,249,250,251,064,252,253,254,195,255,128,256,257,258},
+				{259,260,261,262,263,264,163,006,265,047,266,014,180,267,268,269,270,271,272},
+				{273,101,245,274,275,276,277,217,278,029,279,226,280,281,282,283,258,093,284},
+				{285,286,287,260,229,045,288,289,199,010,212,290,291,049,244,271,292,293,294}%
+			} {
+				\foreach \region [count=\x from 0] in \row {
+					\providecolor{mcpregion\region}{gray}{.93}
+					\fill[mcpregion\region] (\x,\y) rectangle ++(1,1);
+					\node[inner sep=0pt,font=\sffamily\fontsize{5.5}{6}\selectfont]
+						at (\x+.5,\y+.5) {\ifnum\region=0\relax\textendash\else\region\fi};
+				}
+			}
+			\drawmcpgrid
+			\node[font=\scriptsize] at (9.5,20.5) {Gray: singleton;\quad \textendash: no region};
+		\end{scope}
+	\end{tikzpicture}
+	\caption{The regions of the $19\times19$ board. The left panel shows
+	sizes. The right panel colors the $62$ multi-button regions and
+	labels all $294$ regions. Matching IDs identify the same region.}
+	\label{fig:mcp19-region-sizes}
+\end{figure}
+
+Figure~\ref{fig:mcp19-quiet-basis} shows a basis of the $16$-dimensional
+quiet space.  The first eight patterns leave the central cross
+untouched and are reflected copies of $9\times9$ quiet patterns.
+The first four are invariant under every square symmetry; the next
+eight each have a reflection symmetry.  The last four complete the
+basis.  In this case the individually symmetric patterns span only
+$12$ dimensions, so no basis can consist entirely of symmetric patterns.
+
+\begin{figure}[p]
+	\centering
+	\begin{tikzpicture}[x=1.65mm,y=-1.65mm]
+		\foreach \rows [count=\boardindex from 0,
+			evaluate=\boardindex as \boardx using {22*mod(\boardindex,4)},
+			evaluate=\boardindex as \boardy using {23*floor(\boardindex/4)}] in {
+			{00880,01dc0,02020,06db0,0a028,1dddc,228a2,6b06b,2a02a,00000,
+			 2a02a,6b06b,228a2,1dddc,0a028,06db0,02020,01dc0,00880},
+			{0a8a8,1adac,2888a,77077,0a028,6c01b,08008,70007,20002,00000,
+			 20002,70007,08008,6c01b,0a028,77077,2888a,1adac,0a8a8},
+			{318c6,4a529,4a529,318c6,00000,318c6,4a529,4a529,318c6,00000,
+			 318c6,4a529,4a529,318c6,00000,318c6,4a529,4a529,318c6},
+			{03560,04510,0d8d8,14014,3b8ee,45551,56db5,15554,638e3,00000,
+			 638e3,15554,56db5,45551,3b8ee,14014,0d8d8,04510,03560},
+			{20002,70007,08008,6c01b,0a028,77077,2888a,1adac,0a8a8,00000,
+			 0a8a8,1adac,2888a,77077,0a028,6c01b,08008,70007,20002},
+			{01540,03560,05050,0edb8,11044,35556,54515,638e3,41041,00000,
+			 41041,638e3,54515,35556,11044,0edb8,05050,03560,01540},
+			{41041,638e3,54515,35556,11044,0edb8,05050,03560,01540,00000,
+			 01540,03560,05050,0edb8,11044,35556,54515,638e3,41041},
+			{05050,0d8d8,15554,38d8e,40501,5800d,04510,56db5,54515,00000,
+			 54515,56db5,04510,5800d,40501,38d8e,15554,0d8d8,05050},
+			{08000,1c000,22000,6b000,2a800,01c00,28200,6db00,28280,01dc0,
+			 2aa20,6b6b0,22aa8,1dc1c,0a082,06ddb,02002,01ddc,00888},
+			{36000,41000,55800,15400,60e00,04100,6ed80,00140,6eee0,04510,
+			 60358,14154,5600e,45141,3bb6d,14140,0d80d,04551,03556},
+			{2a800,6ac00,20a00,1b700,00880,1aac0,222a0,6dc70,22808,1b06c,
+			 0208a,1c1b7,28288,7076b,00880,71aab,2aa28,1b1c7,0a082},
+			{60e00,11500,5bb80,50440,03560,54150,55638,01004,56e36,51545,
+			 0db5b,41505,6eed6,45114,03560,41404,6036e,51001,3bb6d},
+			{14000,36000,55000,63800,40400,03600,44500,6db80,44440,03560,
+			 40150,63638,54004,35636,11145,0ed5b,05005,03556,01554},
+			{41000,63800,54400,35600,11500,0e380,04040,00360,04450,0edb8,
+			 10444,36356,51015,6db63,51001,36360,10411,0ed5b,04551},
+			{02200,07700,08080,1b6c0,280a0,77770,0a288,6c1ac,080aa,70007,
+			 200a0,001b7,202a2,70700,08822,6db77,08800,70777,20222},
+			{45100,6db80,45040,00360,45450,6d5b8,44044,03556,40515,638e3,
+			 55041,36000,14041,000e3,14115,36356,55544,63638,41410}%
+		} {
+			\begin{scope}[shift={(\boardx,\boardy)}]
+				\foreach \hexrow [count=\y from 0] in \rows {
+					\edef\binaryrow{\mcpquietrow{\hexrow}}
+					\foreach \x in {0,...,18} {
+						\ifnum\mcpgridcell{\binaryrow}{\x}=1\relax
+							\fill[black] (\x,\y) rectangle ++(1,1);
+						\fi
+					}
+				}
+				\drawmcpgrid
+				\node[font=\small,anchor=north] at (9.5,19) {$q_{\number\numexpr\boardindex+1\relax}$};
+			\end{scope}
+		}
+	\end{tikzpicture}
+	\caption{A quiet basis for the $19\times19$ board. Pressing all black
+	squares of any panel leaves the lights unchanged.}
+	\label{fig:mcp19-quiet-basis}
+\end{figure}
+
+\paragraph{Excluding peak $14$ for the period-$20$ seed.}
+Suppose the score peaks at most at $14$.  The checker uses
+subspaces $W$ spanned by twelve independent odd labels.  In each
+quotient by $W$, some nonzero class contains an odd number of odd
+labels.  The score on every affine slice of the annihilator of $W$
+is therefore nonconstant: the Fourier coefficient for that class
+is odd, regardless of the signs on the slice.  The slice average
+retains just the coefficients in $W$.  In the subspaces used here,
+that average is even, so it is at most $12$.
+
+First consider subspaces with no other nonzero labels.  By making
+all twelve terms positive, the average is the sum of their
+absolute coefficients.  Thus each is $1$ in absolute value.
+The checked subspaces cover all $232$ odd labels.  Next consider a
+subspace with just one additional nonzero label $e$, of even
+multiplicity.  Write $e$ as the sum of a nonempty subset of the
+twelve basis labels.  Let $a$ be its signed contribution on the
+slice where the twelve odd terms are positive.  That slice and the
+slice obtained by flipping one basis sign from the subset have
+averages $12+a$ and $10-a$, respectively.  Consequently
+$-2\leq a\leq0$.  Every even label occurs in such a subspace, so
+every even coefficient has magnitude at most $2$.
+
+If $e$ is unbalanced, its contribution on every all-positive
+slice of this kind must be $-2$.  The parity of the number of
+negative odd coefficients in the representation of $e$ must
+therefore agree between any two such subspaces for $e$.  These
+are linear equations over $\mathbb F_2$ in the odd signs.
+The checker uses grid symmetries to expand the list of subspaces.
+It normalizes sixteen independent odd signs by a quiet
+translation, then tests which even labels can be unbalanced
+alone or together.  If the equations force enough odd terms to
+be positive, the score at the normalized origin exceeds $14$
+even after subtracting $2$ for every even label.
+For each remaining triple of unbalanced labels there are at most
+two free odd signs.  The checker enumerates their Walsh scores,
+allowing a loss of $2$ for each even label in the triple or
+compatible with all three.  No triple is possible.
+
+Finally, profiles with at most two unbalanced even labels are
+excluded by eight projections of dimension $14$.  Each keeps
+$24$ odd labels of rank $14$ and $23$ even labels.  Normalizing
+the basis signs leaves $2^{10}$ odd sign profiles to enumerate.
+The odd labels alone give peak at least $16$ in each projection.
+Enumerating single even imbalances in the projections leaves
+only ten candidate supports of size two.  Checking their signs
+and magnitudes in the first projection excludes all ten.
+This proves $\Delta_{20,q}\geq16$ using only coefficient parities,
+without relying on the capacities for $q=1$.
+
+\paragraph{Excluding peak $16$ on the $19\times19$ board.}
+A projection onto a $13$-dimensional subspace retains exactly $39$
+labels, all singleton classes.  Normalizing thirteen independent
+signs leaves $26$ binary variables.  A projected peak at most $16$
+requires at least twelve negative terms at each of the $2^{13}$
+characters.  The checker divides the variables into two groups of
+thirteen.  For each assignment in the first group, it filters the
+second-group assignments by their distances from the character masks
+and checks every survivor against all the inequalities.  No assignment
+passes.  The full score is even and is at least as large at its peak as
+the projected score, so $\Delta_{20,1}\geq18$ and $\MCP(19)\leq172$.
+This second certificate uses the singleton capacities and does not
+give the same improvement for larger odd $q$.
+
+The same projection constrains equality.  Quiet patterns have even
+pairwise overlap, as checked on a basis, so solution weights are
+constant modulo four or split according to a nonzero character of
+the quiet space.  In score units a split at peak $18$ puts one half
+at most at $18$ and the other half at most at $14$.  If the character
+is nonconstant on a projection fiber, its average is at most $16$.
+Since the projected peak is at least $17$, the character must descend
+to the projection.  Its high half would then have to contain every
+projected point of score at least $15$.  For each surviving sign
+profile at projected peak $17$, the checker verifies that those
+points affinely span the projection.  No nonzero character can
+contain them in one half.  Thus a score of peak $18$ would have
+to be $2\bmod8$ everywhere.
+
+\paragraph{Excluding peak $18$ on the $19\times19$ board.}
+Write the score as $F(y,z)$, where $y$ has thirteen coordinates and
+$z$ has three.  Let $A(y)$ be its projection and let $B_\beta(y)$
+be the coefficient of the $z$-character $\beta$ for $\beta\ne0$.
+If the peak is $18$, $D(y,z)=(18-F(y,z))/8$ is a nonnegative
+integer and $\sum_z D(y,z)=18-A(y)$.  Consequently
+$\abs{B_\beta(y)}\leq18-A(y)$.  At every $y$ with $A(y)=17$,
+the function $D(y,\cdot)$ is a point indicator.
+
+Modulo two, the multilinear polynomial for $D$ has degree at most
+three.  Its cubic coefficients are fixed by the label multiplicities:
+expanding a Walsh character as a product of factors $1-2w_i$
+gives the parity of the number of labels containing the three
+specified coordinates.  In particular, the coefficient $a_i(y)$
+of the product of the two $z$ coordinates other than $z_i$ is
+affine in $y$, with known linear part.  At a point-indicator slice,
+the coefficient of $z_i$ is $a_j(y)a_k(y)$ for $\{i,j,k\}=\{1,2,3\}$.
+The difference has a known quadratic part and unknown affine part,
+so its known part must agree with some affine function at the
+points where $A(y)=17$.  This leaves $10{,}842$ projected profiles.
+
+The support point of that indicator has coordinates $1+a_i(y)$.
+For $\beta=(1,1,1)$, it follows that $B_\beta(y)$ at those points
+is a fixed sign times a known $y$-character.  Absorb the character
+by shifting the labels and normalize the fixed sign to $+1$.
+The block has nineteen singleton classes and eight double classes.
+For each projected profile, the checker enumerates both halves of
+the block separately and matches their sums at the points where
+$A(y)=17$.  It then checks $\abs{B_\beta(y)}\leq18-A(y)$
+everywhere.  No profile extends, so $\Delta_{20,1}\geq20$ and
+$\MCP(19)\leq171$.  The replay in \path{code/verify_mcp_bounds.py}
+also accepts a C++20 build of \path{code/mcp19_peak20_replay.cpp}
+through \texttt{--mcp19-replay} to accelerate the block check.
+
+\paragraph{Solution weights at the $171$-click bound.}
+If a board requires $171$ clicks, all its solution weights are
+$3\bmod4$.  To exclude a split, let $\ell$ be the nonzero character
+distinguishing the two residues.  At peak $20$ the two halves have
+caps $20$ and $16$.  If $\ell$ is nonconstant on a projection fiber,
+its cap function $M(y,z)$ has average $18$ there and has just one
+nonconstant $z$-character, say $\beta_0$.  The integer deficit
+$(M-F)/8$ has the same cubic terms modulo two as before: the
+nonconstant term of $M$ has magnitude two, so its contribution to
+each cubic coefficient after division by eight is even.
+For $\beta\ne\beta_0$, the same block test with cap $18-A(y)$
+therefore applies.  The checker excludes extensions in both
+$\beta=(1,1,1)$ and $\beta=(0,1,1)$, where the triple lists the
+bits in increasing coordinate order.  At least one of these
+differs from $\beta_0$, so $\ell$ must descend to the projection.
+
+The intersection of this projection and its grid-symmetry images
+contains only fifteen nonzero label vectors, in nine symmetry
+orbits.  For each representative and each choice of the high
+half, the checker applies the same block test with the
+fiber-dependent cap $M(y)$, which is either $20$ or $16$.
+None of the projected profiles extends.  The optional
+\texttt{--mcp19-mixed} replay checks this restriction.
+
+There is also a necessary condition on the shortest press patterns
+of a $171$-click board.  Let $S$ contain two or four active cells
+whose labels have nonzero sum.  Toggling $S$ preserves the odd
+weight parity but makes the weights split modulo four: the parity
+of $\abs{S\cap P}$ changes under some quiet translation.
+By the exclusion of split residues, the new board has minimum
+at most $169$.  Original solutions longer than $171$ have at
+least $175$ presses and cannot drop to $169$ after at most four
+toggles.  Some shortest solution of the original board must
+therefore contain at least $\abs{S}/2+1$ cells of $S$.  In
+particular, every pair of cells with different labels must
+occur together in a shortest solution.
+
+\paragraph{Quotient-ring coordinates for the $19\times19$ seed.}
+Put $Q=x^2+x+1$.  The common Fibonacci factor at index $20$ is
+$Q^8$.  Coordinates for the cell labels are
+$F_i(x+1)F_j(x)\bmod Q^8$ for $1\leq i,j\leq19$.  Indeed, for
+the path adjacency operator $T$ one has $e_j=F_j(T)e_1$, and
+propagating a quiet first row multiplies its row operator by
+$F_i(I+T)$.  Restricting to the quiet space identifies the
+resulting polynomial labels modulo the common factor.  The
+checker also verifies the change of basis on every cell.
+
+The ideal $(Q^2)$ in this quotient gives a projection of
+dimension $12$ retaining $56$ odd labels and $22$ even labels.
+Outside the ideal the odd labels fall into eleven residue
+classes modulo $Q^2$, with sixteen odd singleton labels in
+each.  On a fiber of the projection, the score is a Walsh sum
+on the four quotient coordinates.  If only one outside residue
+class is retained along with the ideal, maximizing over its
+quotient character gives $A(x)+|B(x)|$, where $A$ is the ideal
+contribution and $B$ is that residue class's contribution.
+This gives necessary inequalities for peak $14$ and small blocks
+for witness searches, but does not by itself settle the MCP.
+
+\paragraph{Four parity blocks on the $19\times19$ board.}
+Let $E$ be the image of squaring in
+$\mathbb F_2[x]/(Q^8)$, spanned by the eight even powers of $x$
+from $1$ to $x^{14}$.  The identities
+$F_{2j}(x)=xF_j(x)^2$ and
+$F_{2j+1}(x)=F_j(x)^2+F_{j+1}(x)^2$
+put the cell labels in $E$, $xE$, $(x+1)E$, and $x(x+1)E$,
+according to the parities of the two cell indices.  These four
+eight-dimensional spaces are pairwise complementary.  For example,
+relative to $E\oplus xE$, the last two spaces are the graphs
+given by $a\mapsto(a,a)$ and $a\mapsto(x^2a,a)$;
+multiplication by both $x^2$ and $x^2+1$ is invertible.
+The checker verifies the four spans and even pairwise overlaps
+within each block on the actual label grid.
+
+Thus, for quiet-space coordinates $u,v$ dual to $E\oplus xE$,
+the score splits into four $256$-entry Walsh tables, evaluated at
+$u$, $v$, $u+v$, and $T^*u+v$, where $T$ multiplies by $x^2$ on $E$.
+Fixing three block profiles makes an exact refit of the fourth a
+problem with only $256$ score constraints: for each argument of
+that block, retain the maximum of the other three contributions.
+
+There is also a necessary condition on every such fiber: the sum
+of the three unfixed block scores peaks at least at $6$.  The
+checker groups the other labels by their images in the
+eight-dimensional quotient.  The aggregated coefficients have
+parities given by the sums of their original multiplicities,
+regardless of the fixed argument.  These parities alone exclude
+a residual peak of $4$ or less, as follows.
+
+The checker uses four-dimensional subspaces of the quotient with
+four independent odd labels and at most one additional even
+label.  With no even label, making the four odd terms positive
+gives an average at least $4$ on an affine slice of the annihilator.
+If the peak is at most $4$, the average must be $4$, and the
+outside contributions vanish on that slice.
+With an extra even label $e$, let $M$ be the sum of the four
+odd magnitudes and $a$ the signed contribution of $e$ when all
+four odd terms are positive.  Flipping any basis label in the
+representation of $e$, of magnitude $m_i$, gives the two
+inequalities $M+a\leq4$ and $M-2m_i-a\leq4$.
+If $M\geq6$, each such $m_i$ must be at least $3$.  Since at
+least two labels represent $e$, this contradicts $M-m_i\leq4$.
+Thus $M=4$ and $a$ is $0$ or $-2$.  In the first case the
+all-positive slice saturates at $4$; in the second, each indicated
+single flip gives a saturated slice.
+
+Every outside coefficient on a saturated slice must vanish.
+Reducing these equations modulo four gives affine equations over
+$\mathbb F_2$ in the press-count parities.  In the one-even-label
+case, the choice of which slices saturate is controlled by the
+parity of the imbalance divided by two.  The checker verifies
+that the resulting equations are inconsistent in each of the
+four quotients.  The residual score is even, so its peak is at
+least $6$.  In particular a full score of peak $20$ has
+each of its four projected block scores at most $14$.
+The quotient counts also have even overlaps on all triples of
+coordinates, so the integer deficit on a fiber with fixed score
+modulo eight has a quadratic, rather than cubic, parity function.
+
+At a block argument of score $14$ in a putative $171$-click board,
+the residual score $R$ has peak $6$ and is $6\bmod8$.  In fact the
+checker forces $R\equiv6\bmod16$ on that fiber.  To see this, put
+$D=(6-R)/8$ and write $h=D\bmod2$ as a quadratic Boolean
+function on the eight-dimensional quotient.  On each
+four-dimensional slice used in the rank check, the projection
+has four independent odd labels and no other odd labels.
+Its maximum is at least $4$ by the successive-maximization
+argument, so on a maximizing fiber the sum of $D$ is at most
+$4$.  A quadratic function with nonsingular alternating form
+in four variables has weight at least $6$.  The checker verifies
+that the $4\times4$ Pfaffians on these fibers span the tests for
+all $4\times4$ Pfaffians in eight variables.  Hence the alternating
+form of $h$ has rank at most two.
+
+The possible weights of such an $h$ are $0,64,128,192,256$.
+The last is impossible since $\sum D=192$.  Its Walsh
+coefficients are multiples of $64$, so replacing $D$ by $D-h$
+and restoring zero mean changes the score by even Fourier
+coefficients only.  If $\abs{h}\geq128$, the resulting score
+has peak at most $2$, contrary to the four-odd-label projection
+bound.  If $\abs{h}=64$, $h$ is the indicator of an affine
+codimension-two space.  The modified score has peak at most
+$4$, with its coefficients changed by $\pm2$ on the three
+nonzero labels of a two-dimensional space.  For each of the
+$10{,}795$ choices of this triangle, the checker uses slices
+disjoint from it and includes the corresponding modulo-four
+shifts in the affine equations.  All choices are excluded.
+This leaves $h=0$.
+
+The quadratic part of $(20-F)/8\bmod2$ along a parity-block
+fiber depends affinely on the fixed block argument.  Its slope
+comes from the mixed cubic terms (one block coordinate and two
+fiber coordinates) and has rank seven, as checked on the label
+grid.  It vanishes on any fiber with block score $14$ by the
+preceding argument.  Hence each block of a hypothetical
+$171$-click board can have score $14$ at \emph{at most two} of its
+$256$ arguments.  If there are two, their difference reverses
+exactly $32$ singleton terms and preserves all even-class terms.
 
 \paragraph{Eventual quadratic formulas.}
 For a fixed seed, let $\Delta^*_a$ be the minimum peak with the same

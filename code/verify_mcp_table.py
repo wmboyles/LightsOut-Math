@@ -1,5 +1,6 @@
 """Verify the intervals in serialization/min_clicks_answers.txt."""
 
+import argparse
 import re
 from math import comb
 from pathlib import Path
@@ -8,47 +9,11 @@ import numpy as np
 
 from kernel_size import f_pair
 from polynomials import GF2Polynomial
-from verify_mcp_bounds import SEED_BOUNDS, max_walsh, verify_bounds, verify_split
-
-
-def label_counts(n: int) -> tuple[int, dict[int, int]]:
-    mask = (1 << n) - 1
-    pivots: dict[int, tuple[int, int]] = {}
-    basis: list[list[int]] = []
-
-    def chase(first: int) -> tuple[list[int], int]:
-        previous, current = 0, first
-        rows = []
-        for _ in range(n):
-            rows.append(current)
-            previous, current = current, (
-                previous ^ current ^ (current << 1) ^ (current >> 1)
-            ) & mask
-        return rows, current
-
-    for i in range(n):
-        first = 1 << i
-        _, tail = chase(first)
-        while tail and tail.bit_length() in pivots:
-            p, x = pivots[tail.bit_length()]
-            tail, first = tail ^ p, first ^ x
-        if tail:
-            pivots[tail.bit_length()] = tail, first
-        else:
-            basis.append(chase(first)[0])
-
-    d = len(basis)
-    assert GF2Polynomial.gcd(*f_pair(n)).degree == d
-    if not d:
-        return 0, {0: n*n}
-    row_bytes = (n+7)//8
-    raw = b"".join(row.to_bytes(row_bytes, "little") for b in basis for row in b)
-    packed = np.frombuffer(raw, dtype=np.uint8).reshape(d, n, row_bytes)
-    bits = np.unpackbits(packed, axis=2, count=n, bitorder="little")
-    labels = np.packbits(bits.transpose(1, 2, 0), axis=2, bitorder="little")
-    codes = np.ascontiguousarray(labels).view(f"V{(d+7)//8}").ravel()
-    values, counts = np.unique(codes, return_counts=True)
-    return d, {int.from_bytes(bytes(g), "little"): int(c) for g, c in zip(values, counts)}
+from region_separator import label_counts
+from verify_mcp_bounds import (
+    SEED_BOUNDS, max_walsh, verify_bounds, verify_mcp19_board_peak, verify_mcp19_extended_peak,
+    verify_split,
+)
 
 
 def sphere_lower(active: int, dimension: int) -> int:
@@ -114,8 +79,11 @@ def projection_peak(odd: list[int]) -> int:
     return best
 
 
-def certified_interval(n: int, seeds: dict[int, tuple[int, int]]) -> tuple[int, int]:
+def certified_interval(
+    n: int, seeds: dict[int, tuple[int, int]], *, mcp19_peak: int | None = None,
+) -> tuple[int, int]:
     d, counts = label_counts(n)
+    assert GF2Polynomial.gcd(*f_pair(n)).degree == d
     zero = counts.get(0, 0)
     active = n*n-zero
     odd = sorted(g for g, count in counts.items() if g and count % 2)
@@ -132,6 +100,11 @@ def certified_interval(n: int, seeds: dict[int, tuple[int, int]]) -> tuple[int, 
     if d == 18 and (n+1) % 102 == 0 and (n+1)//102 % 2:
         lo, hi = seeds[33]
         lower_peak, upper_peak = max(lower_peak, lo), min(upper_peak, hi)
+    if n == 19:
+        lower_peak = max(lower_peak, verify_mcp19_board_peak() if mcp19_peak is None else mcp19_peak)
+    if n == 23:
+        seed_lower, seed_upper = verify_bounds(n, SEED_BOUNDS[n])
+        lower_peak, upper_peak = max(lower_peak, seed_lower), min(upper_peak, seed_upper)
 
     lower = zero + max(sphere_lower(active, d), (active-upper_peak)//2)
     upper = zero + (active-lower_peak)//2
@@ -142,7 +115,10 @@ def certified_interval(n: int, seeds: dict[int, tuple[int, int]]) -> tuple[int, 
 def main() -> None:
     if not __debug__:
         raise RuntimeError("Run without -O so the certificate checks are enabled.")
-    seeds = {side: verify_bounds(side, cert) for side, cert in SEED_BOUNDS.items()}
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mcp19-replay", type=Path, help="Compiled mcp19_peak20_replay accelerator")
+    args = parser.parse_args()
+    seeds = {side: verify_bounds(side, cert, transferable=True) for side, cert in SEED_BOUNDS.items()}
     verify_split(5, 33, 101, 197)
     _, five_counts = label_counts(5)
     assert all(count % 2 == 0 for g, count in five_counts.items() if g)
@@ -157,7 +133,8 @@ def main() -> None:
         assert n not in intervals, n
         intervals[n] = low, high - (match[3] == "<")
     for n, (low, high) in intervals.items():
-        proved_low, proved_high = certified_interval(n, seeds)
+        mcp19_peak = verify_mcp19_extended_peak(args.mcp19_replay) if n == 19 else None
+        proved_low, proved_high = certified_interval(n, seeds, mcp19_peak=mcp19_peak)
         assert low <= proved_low <= proved_high <= high, (n, low, high, proved_low, proved_high)
         print(f"{n} {proved_low} <= ? <= {proved_high}")
     print(f"Verified {len(intervals)} intervals.")

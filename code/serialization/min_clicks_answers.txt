@@ -18,11 +18,11 @@ This file is formatted as follows: (n Min_Moves_Problem(n)) OR (n lower_bound <=
 16 124
 17 199
 18 324
-19 163 <= ? <= 174
+19 165 <= ? <= 171
 20 400
 21 441
 22 484
-23 253 <= ? <= 266
+23 261 <= ? <= 263
 24 375
 25 625
 26 676
@@ -70,7 +70,7 @@ This file is formatted as follows: (n Min_Moves_Problem(n)) OR (n lower_bound <=
 68 4624
 69 2797
 70 4900
-71 2685 <= ? <= 2698
+71 2693 <= ? <= 2696
 72 5184
 73 5329
 74 3675
@@ -98,7 +98,7 @@ This file is formatted as follows: (n Min_Moves_Problem(n)) OR (n lower_bound <=
 96 9216
 97 9409
 98 4936 <= ? <= 4988
-99 5283 <= ? <= 5294
+99 5285 <= ? <= 5293
 100 10000
 101 5165 <= ? <= 5193
 102 10404
@@ -138,7 +138,7 @@ This file is formatted as follows: (n Min_Moves_Problem(n)) OR (n lower_bound <=
 136 18496
 137 13479
 138 19044
-139 10483 <= ? <= 10494
+139 10485 <= ? <= 10493
 140 19600
 141 19881
 142 20164
@@ -166,7 +166,7 @@ This file is formatted as follows: (n Min_Moves_Problem(n)) OR (n lower_bound <=
 164 13512 <= ? <= 13568
 165 27225
 166 27556
-167 15133 <= ? <= 15146
+167 15141 <= ? <= 15144
 168 28224
 169 14267 <= ? <= 14337
 170 13899 <= ? <= 14446
@@ -214,11 +214,11 @@ This file is formatted as follows: (n Min_Moves_Problem(n)) OR (n lower_bound <=
 212 44944
 213 45369
 214 31003
-215 25149 <= ? <= 25162
+215 25157 <= ? <= 25160
 216 24552 <= ? <= 24598
 217 47089
 218 47524
-219 26163 <= ? <= 26174
+219 26165 <= ? <= 26173
 220 26764
 221 35151
 222 49284

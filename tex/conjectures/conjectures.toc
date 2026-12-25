@@ -8,7 +8,15 @@
 \contentsline {paragraph}{Why the restricted sequence decides the seed question.}{5}{section*.2}%
 \contentsline {section}{\numberline {8}Small nullities and the Most Clicks Problem}{6}{section.8}%
 \contentsline {subsection}{\numberline {8.1}The covering-radius calculation for a reflected seed}{7}{subsection.8.1}%
+\contentsline {paragraph}{Exact projection and delayed constraints.}{7}{section*.3}%
 \contentsline {subsection}{\numberline {8.2}Certified bounds at nullities $14$ through $24$}{8}{subsection.8.2}%
-\contentsline {paragraph}{Eventual quadratic formulas.}{9}{section*.3}%
-\contentsline {paragraph}{The nullity-$18$ row inherits the nullity-$16$ peak.}{9}{section*.4}%
-\contentsline {section}{\numberline {9}Computational evidence}{9}{section.9}%
+\contentsline {paragraph}{A $165$-click witness on the $19\times 19$ board.}{9}{section*.4}%
+\contentsline {paragraph}{Excluding peak $14$ for the period-$20$ seed.}{11}{section*.5}%
+\contentsline {paragraph}{Excluding peak $16$ on the $19\times 19$ board.}{11}{section*.6}%
+\contentsline {paragraph}{Excluding peak $18$ on the $19\times 19$ board.}{13}{section*.7}%
+\contentsline {paragraph}{Solution weights at the $171$-click bound.}{13}{section*.8}%
+\contentsline {paragraph}{Quotient-ring coordinates for the $19\times 19$ seed.}{13}{section*.9}%
+\contentsline {paragraph}{Four parity blocks on the $19\times 19$ board.}{13}{section*.10}%
+\contentsline {paragraph}{Eventual quadratic formulas.}{15}{section*.11}%
+\contentsline {paragraph}{The nullity-$18$ row inherits the nullity-$16$ peak.}{15}{section*.12}%
+\contentsline {section}{\numberline {9}Computational evidence}{15}{section.9}%

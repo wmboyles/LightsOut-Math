@@ -5,12 +5,13 @@ This module contains a method for finding the minimum number of clicks needed to
 
 import numpy as np
 
-from region_separator import regions, region_transform
+from region_separator import regions
 from kernel_size import grid_nullity
 from board_math import kernel
+from mcp_solver import full_mcp_lp, solve_mcp_bounds
 
 from functools import cache
-from pulp import LpProblem, LpMaximize, LpVariable, lpSum, PULP_CBC_CMD
+from pulp import LpProblem
 
 
 def random_search(n: int, lower_bound: int, upper_bound: int):
@@ -100,37 +101,8 @@ def min_clicks(board: np.ndarray, n: int = None) -> int:
 
 @cache
 def min_clicks_lp(n: int) -> LpProblem:
-    """
-    Creates an integer program to find the minimum number of clicks needed to optimally solve any n x n board.
-    """
-
-    # [A|b], where Ax <= b and x is all positive integers.
-    regs = regions(n)
-    constraints = region_transform(regs)
-
-    # Maximize L^1(x) where Ax <= b, elements of x are non-negative integers.
-    A, b = constraints[:, :-1], constraints[:, -1]
-
-    # Create the LP problem max sum(x) s.t. Ax <= b
-    prob = LpProblem(f"Min_clicks_{n}x{n}", LpMaximize)
-    vars = LpVariable.dicts(
-        name="R",
-        indexs=range(len(regs)),
-        lowBound=0,
-        upBound=None,
-        cat="Integer",
-    )
-    prob += lpSum(vars[i] for i in range(len(regs)))
-
-    # Add constraints Ax <= b
-    for i in range(A.shape[0]):
-        prob += lpSum(vars[j] * A[i, j] for j in range(len(regs))) <= b[i]
-
-    # Add contraints based on the size of each region
-    for i, squares in enumerate(regs.values()):
-        prob += vars[i] <= len(squares)
-
-    return prob
+    """Build the full projected MCP model for a small square grid."""
+    return full_mcp_lp(n)
 
 
 # NOTE: This method relies on a currently unproved conjecture
@@ -176,9 +148,10 @@ def min_clicks_parabola(m: int, msg=0) -> np.ndarray:
     # Solve the min moves problem for these three boards
     min_moves = np.zeros(3, dtype=int)
     for i, (_, n) in enumerate(first_three_nullity_m):
-        prob = min_clicks_lp(n)
-        prob.solve(PULP_CBC_CMD(msg=msg))
-        min_moves[i] = prob.objective.value()
+        bounds = solve_mcp_bounds(n, msg=bool(msg))
+        if not bounds.exact:
+            raise RuntimeError(f"MCP({n}) is not exact: [{bounds.lower}, {bounds.upper}].")
+        min_moves[i] = bounds.lower
 
     # Solve A*x = min_moves for x
     x = np.linalg.solve(A, min_moves)

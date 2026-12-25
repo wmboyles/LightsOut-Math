@@ -1,14 +1,26 @@
 """Verify the finite seed checks used in tex/conjectures/conjectures.tex."""
 
+import argparse
 from collections import Counter
 from dataclasses import dataclass
 from functools import cache
+from itertools import combinations, product
+from pathlib import Path
 
 import numpy as np
 
 from board_math import kernel_basis
 from kernel_size import f_pair
+from mcp19_peak_certificate import (
+    verify_mcp19_peak_certificate, verify_mcp19_peak18_certificate, verify_mcp19_projection_phases,
+)
+from mcp19_peak20_certificate import verify_mcp19_mixed_171, verify_mcp19_peak20_certificate
+from mcp19_quotient_certificate import verify_mcp19_quotient_bounds
+from mcp23_peak_certificate import (
+    verify_mcp23_even_refit, verify_mcp23_peak, verify_mcp23_peak_twelve_residues,
+)
 from polynomials import GF2Polynomial
+from region_separator import walsh_transform
 
 
 @dataclass(frozen=True)
@@ -30,14 +42,15 @@ SEED_BOUNDS = {
         16, 1,
         (10400, 27392, 27676, 21824, 57358, 33081,
          8866, 10752, 6848, 33288, 5136),
-        0xCB36BEEE3F36B12E72D57C2D8CB839E2B5B41771E39A0B0F1B1F2383A4,
-        36, even_coefficients=((0x44, 2),), odd_quotient=True,
+        0x6F0F73AA1D14B12F5224210DC83411A0990E1748F3AF6B6753682BCF84,
+        32, even_coefficients=((4, -2), (896, 2), (1024, -2), (13696, 2), (27745, -2), (60942, 2)),
+        odd_quotient=True,
     ),
     23: Bounds(
         14, 9,
         (0x155, 0x1000, 0x2200, 0x280A, 0x2DAC, 0x371C),
-        0x6FF38FAE84C595506C97BCCCA90AF6A2C693DB4C,
-        32,
+        0x3B5508EEE41A9150E1CF85CE21C91AA7FAB3D9D4,
+        16, even_coefficients=((1088, -4), (1799, 4)),
     ),
     30: Bounds(
         20, 0,
@@ -138,17 +151,17 @@ def label_grid(n: int) -> tuple[int, np.ndarray]:
 
 
 def max_walsh(coefficients: np.ndarray) -> int:
-    width = 1
-    while width < coefficients.size:
-        blocks = coefficients.reshape(-1, 2 * width)
-        left, right = blocks[:, :width].copy(), blocks[:, width:].copy()
-        blocks[:, :width] = left + right
-        blocks[:, width:] = left - right
-        width *= 2
+    walsh_transform(coefficients)
     return int(coefficients.max())
 
 
-def verify_bounds(n: int, bounds: Bounds) -> tuple[int, int]:
+def verify_seed(
+    n: int, bounds: Bounds, *, transferable: bool = False,
+) -> tuple[Counter[int], np.ndarray, int, int]:
+    """Return the verified labels, witness imbalances, and peak interval.
+
+    With transferable=True, the lower peak bound must also hold for odd tile counts.
+    """
     dimension, labels = label_grid(n)
     counts = Counter(map(int, labels.flat))
     odd = sorted(g for g, count in counts.items() if g and count % 2)
@@ -173,6 +186,14 @@ def verify_bounds(n: int, bounds: Bounds) -> tuple[int, int]:
         )
         lower += 3
     lower += lower % 2
+    if n == 19:
+        if transferable:
+            verify_mcp19_peak()
+            lower = max(lower, 16)
+        else:
+            lower = max(lower, verify_mcp19_board_peak())
+    if n == 23:
+        lower = max(lower, verify_mcp23_peak(labels, transferable=transferable))
 
     coefficients = np.zeros(1 << dimension, dtype=np.int32)
     if bounds.quadratic_signs:
@@ -190,9 +211,192 @@ def verify_bounds(n: int, bounds: Bounds) -> tuple[int, int]:
         assert label and label in counts and counts[label] % 2 == value % 2 == 0
         assert abs(value) <= counts[label] and coefficients[label] == 0
         coefficients[label] = value
-    upper = max_walsh(coefficients)
+    upper = max_walsh(coefficients.copy())
     assert lower <= upper == bounds.peak
+    return counts, coefficients, lower, upper
+
+
+def verify_bounds(n: int, bounds: Bounds, *, transferable: bool = False) -> tuple[int, int]:
+    _, _, lower, upper = verify_seed(n, bounds, transferable=transferable)
     return lower, upper
+
+
+def verify_mcp19_equality_slices(counts: Counter[int]) -> None:
+    """Check the four slices that force a uniform mod-4 cost at MCP(19) = 174."""
+    bases = (
+        (107, 214, 448, 1025, 1712, 7196, 21825, 32930, 35328, 41000, 43528, 46849),
+        (85, 1040, 3424, 8328, 8866, 16388, 21840, 28123, 34848, 35490, 45175, 50860),
+        (512, 7019, 10280, 10754, 17412, 20548, 20560, 20736, 44487, 46811, 47799, 60928),
+        (260, 8328, 16452, 17493, 17669, 27831, 30471, 34824, 35370, 44032, 45164, 45175),
+    )
+    intersection = set(range(1 << 16))
+    for basis in bases:
+        span = {0}
+        for g in basis:
+            assert g not in span and counts[g] % 2 == 1
+            span |= {g ^ h for h in span}
+        assert span.intersection(counts) - {0} == set(basis)
+        quotient = Counter(min(g ^ h for h in span)
+                           for g, count in counts.items() if g not in span and count % 2)
+        assert any(count % 2 for count in quotient.values())
+        intersection.intersection_update(span)
+    assert intersection == {0}
+
+    for i in range(16):
+        for j in range(i + 1):
+            assert sum(count for g, count in counts.items()
+                       if (g >> i) & (g >> j) & 1) % 2 == 0
+
+
+def _mcp19_sparse_projection(
+    counts: Counter[int], first: int, second: int
+) -> tuple[set[int], dict[int, int], np.ndarray]:
+    labels = {g for g in counts if g and (g & first).bit_count() % 2 == 0
+              and (g & second).bit_count() % 2 == 0}
+    odd = sorted(g for g in labels if counts[g] % 2)
+    even = labels.difference(odd)
+    coordinates = {0: 0}
+    free = []
+    for g in odd:
+        assert counts[g] == 1
+        if g in coordinates:
+            free.append(g)
+        else:
+            pivot = len(coordinates)
+            coordinates.update({h ^ g: j ^ pivot for h, j in coordinates.items()})
+    assert len(odd) == 24 and len(even) == 23
+    assert len(coordinates) == 1 << 14 and len(free) == 10
+    assert labels <= coordinates.keys()
+
+    # Quiet translations fix the signs on the basis; only ten signs remain.
+    scores = np.zeros((1 << len(free), len(coordinates)), dtype=np.int16)
+    scores[:, [coordinates[g] for g in odd]] = 1
+    cases = np.arange(len(scores), dtype=np.int32)
+    for bit, g in enumerate(free):
+        scores[((cases >> bit) & 1) != 0, coordinates[g]] = -1
+    walsh_transform(scores)
+    return even, coordinates, scores
+
+
+def verify_mcp19_sparse_support(counts: Counter[int]) -> None:
+    """At peak 14, at least three even-multiplicity labels are unbalanced."""
+    equations = (
+        (10179, 33735), (20942, 41988), (7288, 41988), (27253, 41988),
+        (6820, 51645), (27817, 49072), (17579, 38834), (12966, 54041),
+    )
+    even_labels = sorted(g for g in counts if g and counts[g] % 2 == 0)
+    supports = {frozenset(s) for size in range(3) for s in combinations(even_labels, size)}
+    parity = np.fromiter((i.bit_count() & 1 for i in range(1 << 14)), dtype=np.int8)
+    points = np.arange(parity.size, dtype=np.int32)
+
+    def peak_possible(scores, coordinates, support):
+        for values in product(*(range(-counts[g], counts[g] + 1, 2) for g in support)):
+            if not all(values):
+                continue
+            change = np.zeros(parity.size, dtype=np.int16)
+            for g, value in zip(support, values):
+                change += value * (1 - 2*parity[points & coordinates[g]])
+            if np.any((scores + change).max(axis=1) <= 14):
+                return True
+        return False
+
+    for first, second in equations:
+        even, coordinates, scores = _mcp19_sparse_projection(counts, first, second)
+        assert scores.max(axis=1).min() == 16
+        allowed = {g for g in even if peak_possible(scores, coordinates, (g,))}
+        supports = {s for s in supports if len(s & even) == 2 or s & allowed}
+    assert len(supports) == 10 and all(len(s) == 2 for s in supports)
+
+    even, coordinates, scores = _mcp19_sparse_projection(counts, *equations[0])
+    assert all(s <= even and not peak_possible(scores, coordinates, tuple(sorted(s)))
+               for s in supports)
+
+
+@cache
+def verify_mcp19_peak() -> None:
+    _, grid = label_grid(19)
+    verify_mcp19_sparse_support(Counter(map(int, grid.flat)))
+    verify_mcp19_peak_certificate(grid)
+
+
+@cache
+def verify_mcp19_board_peak() -> int:
+    _, grid = label_grid(19)
+    verify_mcp19_peak18_certificate(Counter(map(int, grid.flat)))
+    return 18
+
+
+@cache
+def verify_mcp19_extended_peak(executable: Path | None = None) -> int:
+    _, grid = label_grid(19)
+    counts = Counter(map(int, grid.flat))
+    verify_mcp19_equality_slices(counts)
+    verify_mcp19_projection_phases(counts)
+    verify_mcp19_peak20_certificate(counts, executable)
+    return 20
+
+
+def mcp19_ring_labels() -> np.ndarray:
+    """Return canonical product labels, checking their change of basis."""
+    q = GF2Polynomial.from_number(0b111)
+    modulus = q**8
+    assert GF2Polynomial.gcd(*f_pair(19)) == modulus
+    factors = [f_pair(i) for i in range(19)]
+    labels = np.array([
+        [int.from_bytes(((y*x) % modulus).to_ntl(), "little") for x, _ in factors]
+        for _, y in factors
+    ], dtype=np.int32)
+    dimension, grid = label_grid(19)
+    basis: dict[int, tuple[int, int]] = {}
+
+    def reduce_pair(a: int, b: int) -> tuple[int, int]:
+        while a.bit_length() in basis:
+            x, y = basis[a.bit_length()]
+            a, b = a ^ x, b ^ y
+        return a, b
+
+    for x, y in zip(labels[0], grid[0]):
+        a, b = reduce_pair(int(x), int(y))
+        if a:
+            basis[a.bit_length()] = a, b
+        else:
+            assert not b
+    assert len(basis) == dimension == 16
+    assert all(reduce_pair(int(x), int(y)) == (0, 0)
+               for x, y in zip(labels.flat, grid.flat))
+    return labels
+
+
+def verify_mcp19_ring_census() -> None:
+    q_squared = GF2Polynomial.from_number(0b111)**2
+    counts = Counter(map(int, mcp19_ring_labels().flat))
+    grouped = Counter(
+        (int.from_bytes((GF2Polynomial.from_number(g) % q_squared).to_ntl(), "little"), count)
+        for g, count in counts.items() if g
+    )
+    assert grouped[0, 1] == 56
+    assert sum(n for (r, m), n in grouped.items() if r == 0 and m % 2 == 0) == 22
+    assert len([r for (r, m), n in grouped.items() if r and m == 1 and n == 16]) == 11
+    assert sum(n for (r, m), n in grouped.items() if r and m % 2) == 176
+
+
+def verify_mcp19_parity_blocks() -> None:
+    _, grid = label_grid(19)
+    spaces = []
+    for (i, j), expected_odd in zip(product(range(2), repeat=2), (72, 64, 64, 32), strict=True):
+        counts = Counter(map(int, grid[i::2, j::2].flat))
+        counts.pop(0, None)
+        assert sum(m % 2 for m in counts.values()) == expected_odd
+        span = {0}
+        for g in counts:
+            if g not in span:
+                span.update({g ^ h for h in span})
+        assert len(span) == 1 << 8
+        for a in range(16):
+            for b in range(a + 1):
+                assert sum(m for g, m in counts.items() if (g >> a) & (g >> b) & 1) % 2 == 0
+        spaces.append(span)
+    assert all(a & b == {0} for a, b in combinations(spaces, 2))
 
 
 def reflected_labels(source: np.ndarray, n: int) -> np.ndarray:
@@ -268,13 +472,28 @@ def verify_small_ranks() -> None:
 if __name__ == "__main__":
     if not __debug__:
         raise RuntimeError("Run without -O so the certificate checks are enabled.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mcp19-replay", type=Path, help="Compiled mcp19_peak20_replay accelerator")
+    parser.add_argument("--mcp19-mixed", action="store_true", help="Also exclude split residues at 171 clicks")
+    args = parser.parse_args()
     verify_small_ranks()
     verify_split(4, 16, 84, 128)
     verify_split(5, 33, 101, 197)
     _, five_labels = label_grid(5)
     assert all(mult % 2 == 0 for g, mult in Counter(map(int, five_labels.flat)).items() if g)
     for n, bounds in SEED_BOUNDS.items():
-        lower, upper = verify_bounds(n, bounds)
+        counts, witness, lower, upper = verify_seed(n, bounds)
+        if n == 19:
+            lower = max(lower, verify_mcp19_extended_peak(args.mcp19_replay))
+            if args.mcp19_mixed:
+                verify_mcp19_mixed_171(label_grid(19)[1], args.mcp19_replay)
+            verify_mcp19_peak()
+            verify_mcp19_ring_census()
+            verify_mcp19_parity_blocks()
+            verify_mcp19_quotient_bounds(label_grid(19)[1])
+        if n == 23:
+            verify_mcp23_even_refit(counts, witness)
+            verify_mcp23_peak_twelve_residues(label_grid(23)[1])
         mean = (n * n + bounds.zero_labels) // 2
         print(f"Seed {n} (nullity {bounds.dimension}): {lower} <= peak <= {upper}; "
               f"{mean - upper // 2} <= MCP <= {mean - lower // 2}")

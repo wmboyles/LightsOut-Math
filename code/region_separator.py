@@ -8,6 +8,59 @@ import numpy as np
 from board_math import kernel
 
 
+def label_counts(n: int) -> tuple[int, dict[int, int]]:
+    """Count basis labels by chasing packed first rows, without enumerating the kernel."""
+    if n < 1:
+        raise ValueError("Board side length must be positive.")
+    mask = (1 << n) - 1
+    pivots: dict[int, tuple[int, int]] = {}
+    basis: list[list[int]] = []
+
+    def chase(first: int) -> tuple[list[int], int]:
+        previous, current = 0, first
+        rows = []
+        for _ in range(n):
+            rows.append(current)
+            previous, current = current, (
+                previous ^ current ^ (current << 1) ^ (current >> 1)
+            ) & mask
+        return rows, current
+
+    for i in range(n):
+        first = 1 << i
+        _, tail = chase(first)
+        while tail and tail.bit_length() in pivots:
+            p, x = pivots[tail.bit_length()]
+            tail, first = tail ^ p, first ^ x
+        if tail:
+            pivots[tail.bit_length()] = tail, first
+        else:
+            basis.append(chase(first)[0])
+
+    d = len(basis)
+    if not d:
+        return 0, {0: n*n}
+    row_bytes = (n+7)//8
+    raw = b"".join(row.to_bytes(row_bytes, "little") for b in basis for row in b)
+    packed = np.frombuffer(raw, dtype=np.uint8).reshape(d, n, row_bytes)
+    bits = np.unpackbits(packed, axis=2, count=n, bitorder="little")
+    labels = np.packbits(bits.transpose(1, 2, 0), axis=2, bitorder="little")
+    codes = np.ascontiguousarray(labels).view(f"V{(d+7)//8}").ravel()
+    values, counts = np.unique(codes, return_counts=True)
+    return d, {int.from_bytes(bytes(g), "little"): int(c) for g, c in zip(values, counts)}
+
+
+def walsh_transform(coefficients: np.ndarray) -> None:
+    """Evaluate character sums in place along the final, power-of-two axis."""
+    width = 1
+    while width < coefficients.shape[-1]:
+        blocks = coefficients.reshape(-1, 2 * width)
+        left, right = blocks[:, :width].copy(), blocks[:, width:].copy()
+        blocks[:, :width] = left + right
+        blocks[:, width:] = left - right
+        width *= 2
+
+
 def regions(n: int, k=None) -> dict[tuple, list[int]]:
     """
     Group all squares in the n x n board into distinct regions based on which "quiet patterns" they are a part of.
